@@ -17,9 +17,11 @@ ALTER TABLE public.line_movements
 UPDATE public.model_predictions p
 SET match_title = COALESCE(p.match_title, f.home_team || ' vs ' || f.away_team),
     commence_time = COALESCE(p.commence_time, f.commence_time),
-    league_name = COALESCE(p.league_name, l.name)
+    league_name = COALESCE(
+        p.league_name,
+        (SELECT l.name FROM public.sports_leagues l WHERE l.id = p.league_id)
+    )
 FROM public.fixtures f
-LEFT JOIN public.sports_leagues l ON l.id = p.league_id
 WHERE p.fixture_id = f.id;
 
 UPDATE public.line_movements lm
