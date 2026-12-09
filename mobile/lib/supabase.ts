@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
 import { FixtureRow, mapFixtureRow, normalizePrediction, upcomingCutoffIso } from './fixtureMapper';
 import {
   CommunityPost,
@@ -29,14 +28,16 @@ const supabaseUrl = envUrl || 'https://placeholder-project.supabase.co';
 const supabaseAnonKey = envAnonKey || 'placeholder-anon-key';
 
 // Static web export renders once in Node, where there is no window/localStorage.
-const canPersist = Platform.OS !== 'web' || typeof window !== 'undefined';
+// (React Native defines a global window, so native always persists.)
+const canPersist = typeof window !== 'undefined';
+const isBrowser = typeof document !== 'undefined';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: canPersist ? AsyncStorage : undefined,
     persistSession: canPersist,
     autoRefreshToken: canPersist,
-    detectSessionInUrl: Platform.OS === 'web' && typeof window !== 'undefined',
+    detectSessionInUrl: isBrowser,
   },
 });
 

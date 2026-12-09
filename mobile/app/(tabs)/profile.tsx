@@ -20,6 +20,8 @@ import {
 } from 'lucide-react-native';
 import { CreatePostModal } from '../../components/CreatePostModal';
 import { Badge, Button, Card, MetricTile, Text } from '../../components/ui';
+import { useAuth } from '../../lib/auth';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import { useBetStore } from '../../stores/useBetStore';
 import { useCommunityStore } from '../../stores/useCommunityStore';
 import { ThemeContext, ThemeMode, useTheme } from '../../stores/useThemeStore';
@@ -27,6 +29,8 @@ import { lightTokens } from '../../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const authUser = useAuth((s) => s.user);
+  const authSignOut = useAuth((s) => s.signOut);
   const {
     isPro,
     toggleProMock,
@@ -102,6 +106,26 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        {/* Account */}
+        <View style={[styles.accountCard, { backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border }]}>
+          <View style={{ flex: 1 }}>
+            <Text variant="label" tone="secondary">ACCOUNT</Text>
+            <Text variant="body" style={{ fontWeight: '700', marginTop: 2 }} numberOfLines={1}>
+              {authUser?.email ?? (isSupabaseConfigured ? 'Not signed in' : 'Accounts not configured')}
+            </Text>
+            <Text variant="bodySm" tone="tertiary">
+              {authUser ? 'Watchlist syncs to your account.' : 'Sign in to sync your Watchlist across devices.'}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={[styles.accountBtn, { borderColor: tokens.colors.primary }]}
+            onPress={() => (authUser ? authSignOut() : router.push('/auth'))}
+            activeOpacity={0.7}
+          >
+            <Text variant="badge" tone="brand">{authUser ? 'Sign out' : 'Sign in'}</Text>
+          </TouchableOpacity>
+        </View>
+
       {/* 0. Hub & Sub-Screens Navigation */}
       <Card style={styles.card}>
         <Text variant="title" style={styles.cardHeaderTitle}>
@@ -476,6 +500,22 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  accountCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 12,
+  },
+  accountBtn: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   screen: {
     flex: 1,
   },
