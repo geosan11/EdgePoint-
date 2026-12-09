@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import { FixtureRow, mapFixtureRow, normalizePrediction, upcomingCutoffIso } from './fixtureMapper';
 import {
   CommunityPost,
   CuratedParlay,
@@ -13,14 +15,28 @@ import {
   TipsterProfile,
 } from './types';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://placeholder-project.supabase.co';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key';
+const envUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const envAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+/**
+ * True when the app was built with real Supabase credentials. Then core screens
+ * show only the shared live board (or an honest empty state) -- never mock data.
+ * Without credentials (local layout work) the labelled sample slate is used.
+ */
+export const isSupabaseConfigured = Boolean(envUrl && envAnonKey);
+
+const supabaseUrl = envUrl || 'https://placeholder-project.supabase.co';
+const supabaseAnonKey = envAnonKey || 'placeholder-anon-key';
+
+// Static web export renders once in Node, where there is no window/localStorage.
+const canPersist = Platform.OS !== 'web' || typeof window !== 'undefined';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: false,
+    storage: canPersist ? AsyncStorage : undefined,
+    persistSession: canPersist,
+    autoRefreshToken: canPersist,
+    detectSessionInUrl: Platform.OS === 'web' && typeof window !== 'undefined',
   },
 });
 
@@ -528,53 +544,56 @@ export const MOCK_INSIGHTS: LeagueTrendInsight[] = [
   },
 ];
 
-// Data service helpers with automatic fallback
-export async function getFixtures(sportFilter?: Sport | 'all'): Promise<MatchFixture[]> {
-  const sanitizeFixture = (f: MatchFixture): MatchFixture => ({
-    ...f,
-    dataSource: f.dataSource === 'live' ? 'live' : 'sample',
-  });
+// Data service helpers.
+// Configured build: read the shared board that the scheduled ingest writes (no mock fallback;
+// errors surface so screens can show a retry state). Unconfigured build: labelled sample slate.
 
-  try {
-    const { data, error } = await supabase.from('fixtures').select('*');
-    if (error || !data || data.length === 0) {
-      const fixtures = sportFilter && sportFilter !== 'all'
-        ? MOCK_FIXTURES.filter((f) => f.sport === sportFilter)
-        : MOCK_FIXTURES;
-      return fixtures.map(sanitizeFixture);
-    }
-    return (data as MatchFixture[]).map(sanitizeFixture);
-  } catch {
-    const fixtures = sportFilter && sportFilter !== 'all'
-      ? MOCK_FIXTURES.filter((f) => f.sport === sportFilter)
-      : MOCK_FIXTURES;
-    return fixtures.map(sanitizeFixture);
+const filterBySport = <T extends { sport: Sport }>(items: T[], sportFilter?: Sport | 'all') =>
+  sportFilter && sportFilter !== 'all' ? items.filter((i) => i.sport === sportFilter) : items;
+
+export async function getFixtures(sportFilter?: Sport | 'all'): Promise<MatchFixture[]> {
+  if (!isSupabaseConfigured) {
+    return filterBySport(MOCK_FIXTURES, sportFilter).map((f) => ({ ...f, dataSource: 'sample' as const }));
   }
+  let query = supabase
+    .from('fixtures')
+    .select('*')
+    .gte('commence_time', upcomingCutoffIso())
+    .neq('status', 'finished')
+    .order('commence_time', { ascending: true })
+    .limit(300);
+  if (sportFilter && sportFilter !== 'all') query = query.eq('sport', sportFilter);
+  const { data, error } = await query;
+  if (error) throw new Error(`fixtures: ${error.message}`);
+  return ((data ?? []) as FixtureRow[]).map(mapFixtureRow);
 }
 
 export async function getPredictions(sportFilter?: Sport | 'all'): Promise<Prediction[]> {
-  try {
-    let query = supabase.from('model_predictions').select('*').order('edge_score', { ascending: false });
-    if (sportFilter && sportFilter !== 'all') {
-      query = query.eq('sport', sportFilter);
-    }
-    const { data, error } = await query;
-    if (error || !data || data.length === 0) {
-      return sportFilter && sportFilter !== 'all'
-        ? MOCK_PREDICTIONS.filter((p) => p.sport === sportFilter)
-        : MOCK_PREDICTIONS;
-    }
-    return data as Prediction[];
-  } catch {
-    return sportFilter && sportFilter !== 'all'
-      ? MOCK_PREDICTIONS.filter((p) => p.sport === sportFilter)
-      : MOCK_PREDICTIONS;
+  if (!isSupabaseConfigured) {
+    return filterBySport(MOCK_PREDICTIONS, sportFilter);
   }
+  let query = supabase
+    .from('model_predictions')
+    .select('*')
+    .gte('commence_time', upcomingCutoffIso())
+    .eq('status', 'pending')
+    .order('edge_score', { ascending: false })
+    .limit(200);
+  if (sportFilter && sportFilter !== 'all') query = query.eq('sport', sportFilter);
+  const { data, error } = await query;
+  if (error) throw new Error(`predictions: ${error.message}`);
+  return (data ?? []).map(normalizePrediction);
 }
 
 export async function getDailySlip(): Promise<CuratedParlay> {
+  if (!isSupabaseConfigured) return MOCK_DAILY_SLIP;
   try {
-    const { data, error } = await supabase.from('curated_parlays').select('*').limit(1).single();
+    const { data, error } = await supabase
+      .from('curated_parlays')
+      .select('*')
+      .order('slate_date', { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (error || !data) return MOCK_DAILY_SLIP;
     return data as CuratedParlay;
   } catch {
@@ -1253,20 +1272,22 @@ export interface TrackRecordResponse {
 }
 
 export async function getTrackRecord(): Promise<TrackRecordResponse> {
-  try {
-    const { data, error } = await supabase
-      .from('pick_record')
-      .select('*')
-      .order('posted_at', { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      return { picks: MOCK_PICK_RECORD, isMock: true };
-    }
-
-    return { picks: data as RecordPick[], isMock: false };
-  } catch {
+  if (!isSupabaseConfigured) {
     return { picks: MOCK_PICK_RECORD, isMock: true };
   }
+  const { data, error } = await supabase
+    .from('pick_record')
+    .select('*')
+    .order('posted_at', { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(`track record: ${error.message}`);
+  const picks = (data ?? []).map((row: any) => ({
+    ...row,
+    posted_odds: Number(row.posted_odds),
+    closing_odds: row.closing_odds === null || row.closing_odds === undefined ? undefined : Number(row.closing_odds),
+    model_probability: Number(row.model_probability),
+  })) as RecordPick[];
+  return { picks, isMock: false };
 }
 
 /**

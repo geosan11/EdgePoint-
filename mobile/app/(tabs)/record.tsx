@@ -30,11 +30,20 @@ export default function RecordScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState<RecordPeriod>('30d');
 
+  const [error, setError] = useState<string | null>(null);
+
   const loadData = async () => {
-    const res = await getTrackRecord();
-    setPicks(res.picks);
-    setIsMock(res.isMock);
-    setLoading(false);
+    try {
+      setError(null);
+      const res = await getTrackRecord();
+      setPicks(res.picks);
+      setIsMock(res.isMock);
+    } catch (err) {
+      console.error('Track record load error:', err);
+      setError('Could not load the track record. Pull to retry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -91,6 +100,20 @@ export default function RecordScreen() {
         }
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          loading ? null : (
+            <View style={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24, gap: 6 }}>
+              <Info size={18} color={tokens.colors.textSecondary} />
+              <Text variant="title" tone="secondary">
+                {error ? 'Track record unavailable' : 'No picks posted yet'}
+              </Text>
+              <Text variant="bodySm" tone="tertiary" style={{ textAlign: 'center' }}>
+                {error ??
+                  'Every edge the model posts is recorded here at its first price and graded from final scores. Losses stay.'}
+              </Text>
+            </View>
+          )
+        }
         ListHeaderComponent={
           <View style={styles.headerArea}>
             {/* 1. Example Data Banner (when using mock data) */}

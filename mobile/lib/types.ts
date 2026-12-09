@@ -19,7 +19,7 @@ export type Tier = 'free' | 'pro';
 export interface MatchFixture {
   id: string;
   sport: Sport;
-  league: 'NBA' | 'Premier League';
+  league: string; // display name, e.g. 'NBA', 'Premier League', 'NCAA Basketball'
   homeTeam: string;
   awayTeam: string;
   homeScore?: number;
@@ -48,11 +48,14 @@ export interface MatchFixture {
       bestBook: string;
     };
   };
-  bookOdds?: Partial<Record<BookId, {
-    moneyline?: { home: number; away: number; draw?: number };
-    spread?: { line: number; homeOdds: number; awayOdds: number };
-    total?: { line: number; overOdds: number; underOdds: number };
-  }>>;
+  /**
+   * Per-book prices at the consensus line. Keys are BookIds for the sample slate
+   * and The Odds API bookmaker keys (e.g. 'pinnacle', 'williamhill') for live data.
+   * A spread 'line' is the AWAY team's point.
+   */
+  bookOdds?: Partial<Record<BookId | string, BookMarketOdds>>;
+  /** ISO time of the ingest run that produced these odds (live data only). */
+  oddsUpdatedAt?: string;
   dataSource?: 'sample' | 'live';
   modelEdge?: {
     market: string;
@@ -61,7 +64,19 @@ export interface MatchFixture {
     modelProb: number;
     marketKey?: 'moneyline' | 'spread' | 'total';
     side?: 'home' | 'away' | 'over' | 'under' | 'draw';
+    /** Book offering the edge price (live data), its label and price. */
+    book?: string;
+    bookLabel?: string;
+    price?: number;
+    /** Where the fair price came from: a sharp book key (e.g. 'pinnacle') or 'consensus'. */
+    source?: string;
   };
+}
+
+export interface BookMarketOdds {
+  moneyline?: { home: number; away: number; draw?: number };
+  spread?: { line: number; homeOdds: number; awayOdds: number };
+  total?: { line: number; overOdds: number; underOdds: number };
 }
 
 export interface Prediction {
@@ -74,7 +89,7 @@ export interface Prediction {
   player_name?: string;
   team_name?: string;
   match_title: string;
-  selection: 'Over' | 'Under' | 'Home' | 'Away' | 'Yes' | 'No';
+  selection: 'Over' | 'Under' | 'Home' | 'Away' | 'Draw' | 'Yes' | 'No';
   line?: number;
   best_bookmaker: string;
   sportsbook_odds: number;
@@ -88,7 +103,7 @@ export interface Prediction {
   edge_score: number; // 0 - 100
   recommended_units: number;
   tier: Tier;
-  status: 'pending' | 'won' | 'lost' | 'push';
+  status: 'pending' | 'won' | 'lost' | 'push' | 'void';
   commence_time: string;
   analysis_notes?: Record<string, any>;
 }
@@ -246,5 +261,5 @@ export interface RecordPick {
   posted_odds: number;
   closing_odds?: number;
   model_probability: number;
-  result: 'won' | 'lost' | 'pending';
+  result: 'won' | 'lost' | 'push' | 'void' | 'pending';
 }

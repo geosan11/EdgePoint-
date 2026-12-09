@@ -13,10 +13,18 @@ export default function EdgesScreen() {
   const { tokens } = useTheme();
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = async () => {
-    const data = await getPredictions(selectedSport);
-    setPredictions(data);
+    try {
+      setError(null);
+      const data = await getPredictions(selectedSport);
+      setPredictions(data);
+    } catch (err) {
+      console.error('Analysis load error:', err);
+      setPredictions([]);
+      setError('Could not load analysis. Pull to retry.');
+    }
   };
 
   useEffect(() => {
@@ -36,21 +44,25 @@ export default function EdgesScreen() {
 
   const sportsOptions: { label: string; value: Sport | 'all' }[] = [
     { label: 'All Slates', value: 'all' },
-    { label: 'NBA 🏀', value: 'basketball' },
-    { label: 'Premier League ⚽', value: 'football' },
+    { label: 'Basketball 🏀', value: 'basketball' },
+    { label: 'Football ⚽', value: 'football' },
   ];
 
   const marketOptions: { label: string; value: MarketType | 'all' }[] =
     selectedSport === 'football'
       ? [
           { label: 'All Markets', value: 'all' },
+          { label: 'Match Result', value: 'moneyline' },
+          { label: 'Handicap', value: 'spread' },
           { label: 'Match Totals', value: 'match_total' },
           { label: 'BTTS', value: 'btts' },
-          { label: 'Shots on Target', value: 'shots_on_target' },
         ]
       : selectedSport === 'basketball'
         ? [
             { label: 'All Markets', value: 'all' },
+            { label: 'Spread', value: 'spread' },
+            { label: 'Totals', value: 'match_total' },
+            { label: 'Moneyline', value: 'moneyline' },
             { label: 'Points (PTS)', value: 'player_points' },
             { label: 'Assists (AST)', value: 'player_assists' },
             { label: 'Rebounds (REB)', value: 'player_rebounds' },
@@ -58,8 +70,10 @@ export default function EdgesScreen() {
           ]
         : [
             { label: 'All Markets', value: 'all' },
+            { label: 'Spread', value: 'spread' },
+            { label: 'Totals', value: 'match_total' },
+            { label: 'Moneyline', value: 'moneyline' },
             { label: 'Points', value: 'player_points' },
-            { label: 'Match Totals', value: 'match_total' },
             { label: 'BTTS', value: 'btts' },
             { label: 'PRA Combo', value: 'pra_combo' },
             { label: 'Shots on Target', value: 'shots_on_target' },
@@ -141,7 +155,7 @@ export default function EdgesScreen() {
         <View style={styles.alertLeft}>
           <Sparkles size={13} color={tokens.colors.primary} />
           <Text variant="label" tone="brand" style={{ letterSpacing: 0.6 }}>
-            {filteredPredictions.length} ARBITRAGE & +EV EDGES
+            {filteredPredictions.length} +EV EDGES
           </Text>
         </View>
         <Text variant="label" tone="tertiary">
@@ -158,10 +172,10 @@ export default function EdgesScreen() {
           <View style={styles.emptyContainer}>
             <Sparkles size={32} color={tokens.colors.borderStrong} />
             <Text variant="title" tone="secondary" style={{ marginTop: 10, marginBottom: 4 }}>
-              No Picks in Selected Market
+              {error ? 'Analysis unavailable' : 'No Picks in Selected Market'}
             </Text>
             <Text variant="bodySm" tone="tertiary" style={{ textAlign: 'center', marginBottom: 12 }}>
-              No current +EV predictions match your active sport or market filters.
+              {error ?? 'No game is priced above its no-vig fair line right now for these filters. Edges refresh with every odds ingest.'}
             </Text>
             <TouchableOpacity
               style={[styles.emptyResetBtn, { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary }]}

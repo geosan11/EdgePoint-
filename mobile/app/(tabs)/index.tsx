@@ -41,7 +41,7 @@ import {
   formatKickoffWAT,
   generateKeyInsight,
   getFixtureMarketEdge,
-  getSportyBetOdds,
+  getPrimaryOdds,
   getTeamMonogram,
   todaysPicks,
   winProb,
@@ -106,11 +106,9 @@ export default function HomeScreen() {
 
   // Hero calculations via single-source edge selector
   const heroProb = winProb(heroPick) || winProb(heroFixture);
-  const heroSportyOdds = getSportyBetOdds(
-    heroFixture,
-    heroFixture?.modelEdge?.marketKey,
-    heroFixture?.modelEdge?.side
-  ) ?? heroPick?.sportsbook_odds ?? null;
+  const heroPrimary = getPrimaryOdds(heroFixture, heroFixture?.modelEdge?.marketKey, heroFixture?.modelEdge?.side);
+  const heroSportyOdds = heroPrimary.odds ?? heroPick?.sportsbook_odds ?? null;
+  const heroBookLabel = heroPrimary.odds !== null ? heroPrimary.label : heroPick?.best_bookmaker || heroPrimary.label;
 
   const heroMarketEdge = useMemo(() => {
     return getFixtureMarketEdge(heroFixture, heroPick, predictions);
@@ -128,8 +126,10 @@ export default function HomeScreen() {
       modelProb: heroProb,
       sportyOdds: heroSportyOdds,
       edgePct: heroEdgePct,
+      bookName: heroBookLabel,
+      summary: typeof heroPick?.analysis_notes?.summary === 'string' ? heroPick.analysis_notes.summary : undefined,
     });
-  }, [heroPick, heroFixture, heroProb, heroSportyOdds, heroEdgePct]);
+  }, [heroPick, heroFixture, heroProb, heroSportyOdds, heroEdgePct, heroBookLabel]);
 
   // Monogram Crests for Hero
   const heroTeams = useMemo(() => {
@@ -175,7 +175,7 @@ export default function HomeScreen() {
       selection: heroPickName,
       odds: heroSportyOdds ?? 1.9,
       ev: `+${heroEdgePct.toFixed(1)}% EV`,
-      bookmaker: 'SportyBet',
+      bookmaker: heroBookLabel,
       edge_score: heroEdgeScore ?? undefined,
     });
   };
@@ -307,7 +307,7 @@ export default function HomeScreen() {
             <View className="flex-row items-center flex-1 mr-2">
               <Info size={14} color="#B45309" />
               <Text className="text-xs text-amber-900 ml-2 font-medium" numberOfLines={1}>
-                Sample data active • Live SportyBet lines sync when connected
+                Sample data active • Live odds appear once the board is connected
               </Text>
             </View>
             <Badge variant="amber" className="px-2 py-0.5 border-amber-300">
@@ -436,7 +436,7 @@ export default function HomeScreen() {
                 <View className="h-7 w-[1px] bg-[#E2E8F0]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">SportyBet</Text>
+                  <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>{heroBookLabel}</Text>
                   <Text className="text-base font-black text-[#0F172A]">
                     {heroSportyOdds ? heroSportyOdds.toFixed(2) : '—'}
                   </Text>

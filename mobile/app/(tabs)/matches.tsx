@@ -2,22 +2,35 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AlertCircle, Check, Flame, Radio, Sparkles, TrendingUp, Zap } from 'lucide-react-native';
 import { MatchCard } from '../../components/ui/MatchCard';
+import { getBookColumns } from '../../lib/books';
+import { getPrimaryOdds } from '../../lib/homeSelectors';
 import { getFixtures } from '../../lib/supabase';
 import { MatchFixture } from '../../lib/types';
 import { useBetStore } from '../../stores/useBetStore';
 import { todayTheme } from '../../theme/todayTheme';
 
-type FilterType = 'all' | 'nba' | 'epl' | 'live';
+// 'all' | 'live' | a league display name
+type FilterType = string;
 
 export default function MatchesScreen() {
   const [fixtures, setFixtures] = useState<MatchFixture[]>([]);
   const [filter, setFilter] = useState<FilterType>('all');
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { toggleCustomLeg, isLegInSlip } = useBetStore();
 
   const loadData = async () => {
-    const data = await getFixtures();
-    setFixtures(data);
+    try {
+      setError(null);
+      const data = await getFixtures();
+      setFixtures(data);
+    } catch (err) {
+      console.error('Matches load error:', err);
+      setError('Could not load the board. Pull to retry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -34,9 +47,7 @@ export default function MatchesScreen() {
     return fixtures.filter((f) => {
       if (filter === 'all') return true;
       if (filter === 'live') return f.status === 'live';
-      if (filter === 'nba') return f.league === 'NBA';
-      if (filter === 'epl') return f.league === 'Premier League';
-      return true;
+      return f.league === filter;
     });
   }, [fixtures, filter]);
 
@@ -61,12 +72,26 @@ export default function MatchesScreen() {
     }, candidates[0]);
   }, [fixtures]);
 
+  // One chip per league on the board, busiest first
+  const leagueOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    fixtures.forEach((f) => counts.set(f.league, (counts.get(f.league) ?? 0) + 1));
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([league, count]) => ({ label: league.toUpperCase(), count, value: league }));
+  }, [fixtures]);
+
   const filterOptions: { label: string; count: number; value: FilterType }[] = [
     { label: 'ALL SLATES', count: fixtures.length, value: 'all' },
     { label: 'LIVE IN-PLAY', count: liveFixtures.length, value: 'live' },
-    { label: 'NBA', count: fixtures.filter((f) => f.league === 'NBA').length, value: 'nba' },
-    { label: 'PREMIER LEAGUE', count: fixtures.filter((f) => f.league === 'Premier League').length, value: 'epl' },
+    ...leagueOptions,
   ];
+
+  const bookCount = useMemo(() => {
+    const ids = new Set<string>();
+    fixtures.forEach((f) => getBookColumns(f, 99).forEach((b) => ids.add(String(b.id))));
+    return ids.size;
+  }, [fixtures]);
 
   const edgeCount = fixtures.filter((f) => !!f.modelEdge).length;
 
@@ -79,12 +104,8 @@ export default function MatchesScreen() {
   const handleToggleSharpAction = () => {
     if (!sharpActionFixture || !sharpActionFixture.modelEdge) return;
     const edge = sharpActionFixture.modelEdge;
-    const sportyPrice =
-      (edge.marketKey === 'total'
-        ? sharpActionFixture.bookOdds?.sportybet?.total?.overOdds
-        : edge.marketKey === 'spread'
-          ? sharpActionFixture.bookOdds?.sportybet?.spread?.awayOdds
-          : sharpActionFixture.bookOdds?.sportybet?.moneyline?.home) ?? 1.91;
+    const primary = getPrimaryOdds(sharpActionFixture, edge.marketKey, edge.side);
+    const sportyPrice = primary.odds ?? edge.price ?? 1.91;
 
     toggleCustomLeg({
       prediction_id: sharpLegId,
@@ -93,7 +114,7 @@ export default function MatchesScreen() {
       selection: edge.pick,
       odds: sportyPrice,
       ev: `+${edge.edgePct.toFixed(1)}% EV`,
-      bookmaker: 'SportyBet',
+      bookmaker: primary.label,
     });
   };
 
@@ -118,7 +139,7 @@ export default function MatchesScreen() {
         <View style={styles.statusLeft}>
           <View style={styles.pulseDot} />
           <Text style={styles.statusLabel}>QUANT SCANNER ACTIVE</Text>
-          <Text style={styles.statusSubtext}>· 4 BOOKS</Text>
+          <Text style={styles.statusSubtext}>· {bookCount} BOOKS</Text>
         </View>
 
         <View style={styles.statusRight}>
@@ -345,9 +366,13 @@ export default function MatchesScreen() {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Radio size={28} color={todayTheme.colors.textTertiary} />
-            <Text style={styles.emptyTitle}>No Fixtures in Selected Filter</Text>
+            <Text style={styles.emptyTitle}>
+              {error ? 'Board unavailable' : loading ? 'Loading board…' : fixtures.length === 0 ? 'No games on the board yet' : 'No Fixtures in Selected Filter'}
+            </Text>
             <Text style={styles.emptyDesc}>
-              There are currently no active matches matching this filter. Switch to all slates to view upcoming games.
+              {error ?? (fixtures.length === 0
+                ? 'Odds refresh on a schedule. New fixtures appear here after the next ingest run.'
+                : 'There are currently no active matches matching this filter. Switch to all slates to view upcoming games.')}
             </Text>
             <TouchableOpacity
               style={styles.emptyResetBtn}
