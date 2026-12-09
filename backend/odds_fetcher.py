@@ -4,7 +4,7 @@ Fetches live bookmaker lines from The Odds API / API-Sports or generates realist
 multi-league simulated slates (NBA, EuroLeague, CBA, PBA, NBL, EPL, UCL) in Mock Mode.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import random
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
@@ -12,66 +12,142 @@ import httpx
 from config import settings
 from models import Fixture, OddsSnapshot, Outcome, Sport
 
+# Display names for the mobile client. Falls back to The Odds API's sport_title.
+LEAGUE_NAMES: Dict[str, str] = {
+    "basketball_nba": "NBA",
+    "basketball_ncaab": "NCAA Basketball",
+    "basketball_wnba": "WNBA",
+    "basketball_euroleague": "EuroLeague",
+    "basketball_nbl": "NBL Australia",
+    "basketball_cba": "Chinese Basketball Association (CBA)",
+    "basketball_pba": "Philippine Basketball Association (PBA)",
+    "soccer_epl": "Premier League",
+    "soccer_spain_la_liga": "La Liga",
+    "soccer_uefa_champs_league": "UEFA Champions League",
+    "soccer_italy_serie_a": "Serie A",
+    "soccer_germany_bundesliga": "Bundesliga",
+    "soccer_france_ligue_one": "Ligue 1",
+}
+
+
+def _split_csv(value: str) -> List[str]:
+    return [v.strip() for v in (value or "").split(",") if v.strip()]
+
+
+def sport_for_key(sport_key: str) -> Sport:
+    return Sport.BASKETBALL if sport_key.startswith("basketball") else Sport.FOOTBALL
+
+
+def league_name_for_key(sport_key: str, sport_title: Optional[str] = None) -> str:
+    return LEAGUE_NAMES.get(sport_key) or sport_title or sport_key
+
 
 class OddsFetcher:
     """
-    Manages live data polling across sportsbooks (Pinnacle, Bet365, DraftKings, SportyBet, 1xBet).
+    Pulls fixtures + odds (and final scores for settlement) from The Odds API.
+
+    Cost rule: this is only ever called by the scheduled ingest job, which writes
+    one shared copy to Supabase. Clients never call The Odds API.
+    Each odds call costs (number of markets x number of regions) credits per sport;
+    each scores call with daysFrom costs 2 credits per sport.
     """
 
     BASE_ODDS_URL = "https://api.the-odds-api.com/v4/sports"
 
-    def __init__(self, api_key: Optional[str] = None, mock_mode: bool = True):
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        mock_mode: bool = True,
+        sports: Optional[List[str]] = None,
+        regions: Optional[str] = None,
+        markets: Optional[str] = None,
+    ):
         self.api_key = api_key or settings.THE_ODDS_API_KEY
-        self.mock_mode = mock_mode if api_key else True
+        # No key -> always mock, whatever was requested.
+        self.mock_mode = mock_mode if self.api_key else True
+        self.sports = sports or _split_csv(settings.ODDS_SPORTS)
+        self.regions = regions or settings.ODDS_REGIONS
+        self.markets = markets or settings.ODDS_MARKETS
+        self.requests_remaining: Optional[int] = None
+        self.requests_used: Optional[int] = None
+
+    def _track_quota(self, resp: Any) -> None:
+        headers = getattr(resp, "headers", None) or {}
+        try:
+            if "x-requests-remaining" in headers:
+                self.requests_remaining = int(float(headers["x-requests-remaining"]))
+            if "x-requests-used" in headers:
+                self.requests_used = int(float(headers["x-requests-used"]))
+        except (TypeError, ValueError):
+            pass
 
     async def fetch_fixtures_and_odds(self) -> Tuple[List[Fixture], List[Dict[str, Any]]]:
         """
-        Main entrypoint: returns list of active fixtures and their associated odds boards.
+        Main entrypoint: returns active fixtures and their raw odds payloads.
+        Live payloads are The Odds API event objects (they carry a 'bookmakers' key).
         """
         if self.mock_mode or not self.api_key:
             return self._generate_mock_slate()
 
-        # Real Odds API polling implementation
         fixtures: List[Fixture] = []
         odds_payloads: List[Dict[str, Any]] = []
+        now = datetime.now(timezone.utc)
 
-        sports = [
-            "basketball_nba",
-            "basketball_euroleague",
-            "soccer_epl",
-            "soccer_uefa_champs_league"
-        ]
-
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            for sport_key in sports:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            for sport_key in self.sports:
                 try:
                     url = f"{self.BASE_ODDS_URL}/{sport_key}/odds/"
                     params = {
                         "apiKey": self.api_key,
-                        "regions": "us,eu,uk",
-                        "markets": "h2h,spreads,totals",
-                        "oddsFormat": "decimal"
+                        "regions": self.regions,
+                        "markets": self.markets,
+                        "oddsFormat": "decimal",
+                        "dateFormat": "iso",
                     }
                     resp = await client.get(url, params=params)
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        for event in data:
-                            sport_type = Sport.BASKETBALL if "basketball" in sport_key else Sport.FOOTBALL
-                            f = Fixture(
-                                id=event["id"],
-                                sport=sport_type,
-                                league_id=sport_key,
-                                home_team=event["home_team"],
-                                away_team=event["away_team"],
-                                commence_time=datetime.fromisoformat(event["commence_time"].replace("Z", "+00:00")),
-                                status="scheduled"
-                            )
-                            fixtures.append(f)
-                            odds_payloads.append(event)
+                    self._track_quota(resp)
+                    if resp.status_code != 200:
+                        print(f"[Odds API] {sport_key}: HTTP {resp.status_code}")
+                        continue
+                    for event in resp.json():
+                        commence = datetime.fromisoformat(event["commence_time"].replace("Z", "+00:00"))
+                        fixtures.append(Fixture(
+                            id=event["id"],
+                            sport=sport_for_key(sport_key),
+                            league_id=sport_key,
+                            league_name=league_name_for_key(sport_key, event.get("sport_title")),
+                            home_team=event["home_team"],
+                            away_team=event["away_team"],
+                            commence_time=commence,
+                            status="scheduled" if commence > now else "live",
+                            data_source="live",
+                        ))
+                        odds_payloads.append({**event, "sport_key": event.get("sport_key", sport_key)})
                 except Exception as e:
                     print(f"Error fetching live odds for {sport_key}: {e}")
 
         return fixtures, odds_payloads
+
+    async def fetch_scores(self, sport_keys: List[str], days_from: int = 3) -> List[Dict[str, Any]]:
+        """Recent results for settlement (2 credits per sport). Empty in mock mode."""
+        if self.mock_mode or not self.api_key or not sport_keys:
+            return []
+        results: List[Dict[str, Any]] = []
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            for sport_key in sport_keys:
+                try:
+                    resp = await client.get(
+                        f"{self.BASE_ODDS_URL}/{sport_key}/scores/",
+                        params={"apiKey": self.api_key, "daysFrom": days_from, "dateFormat": "iso"},
+                    )
+                    self._track_quota(resp)
+                    if resp.status_code == 200:
+                        results.extend(resp.json())
+                    else:
+                        print(f"[Odds API] scores {sport_key}: HTTP {resp.status_code}")
+                except Exception as e:
+                    print(f"Error fetching scores for {sport_key}: {e}")
+        return results
 
     def _generate_mock_slate(self) -> Tuple[List[Fixture], List[Dict[str, Any]]]:
         """

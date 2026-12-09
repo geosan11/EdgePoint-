@@ -38,7 +38,7 @@ class MarketType(str, Enum):
     MATCH_TOTAL = "match_total"
     SPREAD = "spread"
     BTTS = "btts"
-    MONEYLINE = "h2h"
+    MONEYLINE = "moneyline"
 
 
 class Selection(str, Enum):
@@ -48,6 +48,7 @@ class Selection(str, Enum):
     AWAY = "Away"
     YES = "Yes"
     NO = "No"
+    DRAW = "Draw"
 
 
 class Tier(str, Enum):
@@ -74,6 +75,13 @@ class Fixture(BaseModel):
     home_score: Optional[int] = None
     away_score: Optional[int] = None
     venue: Optional[str] = None
+    # Board fields consumed directly by the mobile app (see supabase migration 06).
+    league_name: Optional[str] = None
+    markets: Optional[Dict[str, Any]] = None
+    book_odds: Optional[Dict[str, Any]] = None
+    model_edge: Optional[Dict[str, Any]] = None
+    data_source: str = "sample"
+    odds_updated_at: Optional[datetime] = None
 
 
 class Outcome(BaseModel):
