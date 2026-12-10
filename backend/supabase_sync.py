@@ -571,7 +571,7 @@ class PipelineOrchestrator:
             recommended_units=0.50,
             tier=Tier.PRO,
             status=PredictionStatus.PENDING,
-            summary_analysis="The highest-EdgeScore legs from distinct games on today's slate. Each leg is priced above its no-vig fair line; a parlay multiplies risk, so treat it as analysis, not a stake recommendation."
+            summary_analysis="The highest-EdgeScore legs from distinct games on today's slate. Each leg is priced above its no-vig fair line; a multi-leg combination multiplies variance, so treat it as analysis only."
         )
 
     # ------------------------------------------------------------------

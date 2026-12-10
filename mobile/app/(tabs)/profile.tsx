@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   BarChart3,
   ChevronRight,
-  CircleDollarSign,
   Crown,
   Layers,
   MessageSquareQuote,
@@ -35,14 +34,8 @@ export default function ProfileScreen() {
     isPro,
     toggleProMock,
     openPaywall,
-    bankroll,
-    setBankroll,
-    unitSize,
-    setUnitSize,
     currency,
     setCurrency,
-    kellyFraction,
-    setKellyFraction,
     minEdgeScore,
     setMinEdgeScore,
     slipLegs,
@@ -51,52 +44,14 @@ export default function ProfileScreen() {
   const tokens = lightTokens;
   const { tipsters, subscribedTipsterIds, unsubscribeFromTipster } = useCommunityStore();
 
-  const [bankrollInput, setBankrollInput] = useState(bankroll.toString());
-  const [unitInput, setUnitInput] = useState(unitSize.toString());
   const [createPostVisible, setCreatePostVisible] = useState(false);
 
   const subscribedTipsters = tipsters.filter((t) => subscribedTipsterIds.includes(t.id));
-
-  React.useEffect(() => {
-    setBankrollInput(bankroll.toString());
-  }, [bankroll]);
-
-  React.useEffect(() => {
-    setUnitInput(unitSize.toString());
-  }, [unitSize]);
-
-  const handleUpdateBankroll = () => {
-    const b = parseFloat(bankrollInput);
-    const u = parseFloat(unitInput);
-    if (isNaN(b) || b <= 0) {
-      Alert.alert('Invalid Bankroll', 'Please enter a positive bankroll amount.');
-      return;
-    }
-    if (isNaN(u) || u <= 0) {
-      Alert.alert('Invalid Unit Size', 'Please enter a positive unit size.');
-      return;
-    }
-    if (u > b) {
-      Alert.alert('Unit Size Exceeded', '1 unit cannot exceed your total bankroll.');
-      return;
-    }
-    setBankroll(b);
-    setUnitSize(u);
-    Alert.alert('Parameters Saved', 'Your bankroll and Kelly staking model parameters have been updated.');
-  };
-
-  const currencySymbol = currency === 'NGN' ? '₦' : '$';
 
   const modeOptions: { label: string; value: ThemeMode }[] = [
     { label: 'Dark', value: 'dark' },
     { label: 'Light', value: 'light' },
     { label: 'System', value: 'system' },
-  ];
-
-  const kellyOptions = [
-    { label: '1/4 Kelly (Conservative)', value: 0.25 },
-    { label: '1/2 Kelly (Balanced)', value: 0.5 },
-    { label: 'Full Kelly (Aggressive)', value: 1.0 },
   ];
 
   return (
@@ -132,7 +87,7 @@ export default function ProfileScreen() {
           Hub & Quick Links
         </Text>
         <Text variant="bodySm" tone="secondary" style={styles.cardHeaderSub}>
-          Access your tracked tickets, analytical record, and community intel
+          Access your watchlist, analytical record, and community intel
         </Text>
 
         <View style={styles.quickLinksContainer}>
@@ -145,8 +100,8 @@ export default function ProfileScreen() {
               <Layers size={18} color={tokens.colors.primary} />
             </View>
             <View style={styles.quickLinkText}>
-              <Text variant="headlineSm" style={styles.quickLinkTitle}>Watchlist & Betslip</Text>
-              <Text variant="bodySm" tone="secondary">Active legs and ticket builder</Text>
+              <Text variant="headlineSm" style={styles.quickLinkTitle}>Watchlist</Text>
+              <Text variant="bodySm" tone="secondary">Saved picks and analysis</Text>
             </View>
             {slipLegs.length > 0 && (
               <Badge
@@ -202,9 +157,9 @@ export default function ProfileScreen() {
             <User size={24} color={tokens.colors.primary} />
           </View>
           <View style={styles.userInfo}>
-            <Text variant="headlineSm">Quantitative Bettor</Text>
+            <Text variant="headlineSm">EdgePoint Analyst</Text>
             <Text variant="dataSm" tone="secondary">
-              user@edgepointplus.ai
+              {authUser?.email ?? 'Analysis & Odds Comparison'}
             </Text>
           </View>
           {isPro ? (
@@ -231,67 +186,45 @@ export default function ProfileScreen() {
           >
             <ShieldCheck size={16} color={tokens.colors.primary} />
             <Text variant="title" tone="brand" style={{ fontSize: 12 }}>
-              All +EV Models, Sharp Steam & Parlays Unlocked
+              All +EV Models & Sharp Steam Unlocked
             </Text>
           </View>
         )}
       </Card>
 
-      {/* 2. Bankroll & Kelly Staking Engine */}
+      {/* 2. Appearance & Display Currency */}
       <Card style={styles.card}>
         <View style={styles.sectionHeader}>
-          <CircleDollarSign size={18} color={tokens.colors.primary} />
-          <Text variant="headlineSm">Bankroll & Kelly Sizing</Text>
+          <Palette size={18} color={tokens.colors.primary} />
+          <Text variant="headlineSm">Appearance & Currency</Text>
+        </View>
+        <View style={styles.themeChoices}>
+          {modeOptions.map((opt) => {
+            const active = mode === opt.value;
+            return (
+              <TouchableOpacity
+                key={opt.value}
+                style={[
+                  styles.themeTab,
+                  {
+                    backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surfaceInset,
+                    borderColor: active ? tokens.colors.primary : tokens.colors.border,
+                  },
+                ]}
+                onPress={() => setMode(opt.value)}
+                activeOpacity={0.7}
+              >
+                <Text variant="title" tone={active ? 'brand' : 'secondary'} style={{ fontSize: 12 }}>
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <View style={styles.inputsRow}>
-          <View style={styles.inputCol}>
-            <Text variant="label" tone="secondary" style={styles.inputLabel}>
-              Total Bankroll ({currencySymbol})
-            </Text>
-            <TextInput
-              style={[
-                styles.textInput,
-                {
-                  backgroundColor: tokens.colors.surfaceInset,
-                  borderColor: tokens.colors.border,
-                  color: tokens.colors.textPrimary,
-                },
-              ]}
-              value={bankrollInput}
-              onChangeText={setBankrollInput}
-              keyboardType="numeric"
-              placeholder="100000"
-              placeholderTextColor={tokens.colors.textTertiary}
-            />
-          </View>
-
-          <View style={styles.inputCol}>
-            <Text variant="label" tone="secondary" style={styles.inputLabel}>
-              1 Unit Size ({currencySymbol})
-            </Text>
-            <TextInput
-              style={[
-                styles.textInput,
-                {
-                  backgroundColor: tokens.colors.surfaceInset,
-                  borderColor: tokens.colors.border,
-                  color: tokens.colors.textPrimary,
-                },
-              ]}
-              value={unitInput}
-              onChangeText={setUnitInput}
-              keyboardType="numeric"
-              placeholder="1000"
-              placeholderTextColor={tokens.colors.textTertiary}
-            />
-          </View>
-        </View>
-
-        {/* Currency Switch */}
-        <View style={styles.currencyRow}>
+        <View style={[styles.currencyRow, { marginTop: 8 }]}>
           <Text variant="bodySm" tone="secondary">
-            Primary Currency:
+            Display Currency:
           </Text>
           <View style={styles.currencyButtons}>
             <TouchableOpacity
@@ -322,64 +255,6 @@ export default function ProfileScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
-
-        {/* Kelly Fraction Choice */}
-        <View style={styles.kellyWrap}>
-          <Text variant="label" tone="secondary" style={styles.inputLabel}>
-            Fractional Kelly Model
-          </Text>
-          {kellyOptions.map((k) => (
-            <TouchableOpacity
-              key={k.value}
-              style={[
-                styles.choiceRow,
-                {
-                  backgroundColor: kellyFraction === k.value ? tokens.colors.primarySoft : tokens.colors.surfaceInset,
-                  borderColor: kellyFraction === k.value ? tokens.colors.primary : tokens.colors.border,
-                },
-              ]}
-              onPress={() => setKellyFraction(k.value)}
-              activeOpacity={0.7}
-            >
-              <Text variant="title" tone={kellyFraction === k.value ? 'brand' : 'primary'} style={{ fontSize: 12 }}>
-                {k.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <Button label="Save Parameters" variant="ghost" fullWidth onPress={handleUpdateBankroll} style={{ marginTop: 10 }} />
-      </Card>
-
-      {/* 3. Appearance */}
-      <Card style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Palette size={18} color={tokens.colors.primary} />
-          <Text variant="headlineSm">Appearance</Text>
-        </View>
-        <View style={styles.themeChoices}>
-          {modeOptions.map((opt) => {
-            const active = mode === opt.value;
-            return (
-              <TouchableOpacity
-                key={opt.value}
-                style={[
-                  styles.themeTab,
-                  {
-                    backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surfaceInset,
-                    borderColor: active ? tokens.colors.primary : tokens.colors.border,
-                  },
-                ]}
-                onPress={() => setMode(opt.value)}
-                activeOpacity={0.7}
-              >
-                <Text variant="title" tone={active ? 'brand' : 'secondary'} style={{ fontSize: 12 }}>
-                  {opt.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
         </View>
       </Card>
 
@@ -559,25 +434,6 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 4,
   },
-  inputsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  inputCol: {
-    flex: 1,
-    gap: 4,
-  },
-  inputLabel: {
-    fontSize: 10,
-  },
-  textInput: {
-    height: 42,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    fontWeight: '700',
-  },
   currencyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -592,15 +448,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
-    borderWidth: 1,
-  },
-  kellyWrap: {
-    gap: 6,
-    marginTop: 4,
-  },
-  choiceRow: {
-    padding: 10,
-    borderRadius: 8,
     borderWidth: 1,
   },
   themeChoices: {

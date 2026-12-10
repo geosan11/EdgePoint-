@@ -40,7 +40,7 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
     } else {
       Alert.alert(
         `Subscribe to @${tipster.username}`,
-        `Unlock verified VIP predictions, closing line alerts, and unit sizing for ${currencySymbol}${price}/month?`,
+        `Unlock verified VIP predictions, closing line alerts, and model analytics for ${currencySymbol}${price}/month?`,
         [
           { text: 'Cancel', style: 'cancel' },
           {

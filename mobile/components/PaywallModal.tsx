@@ -93,7 +93,7 @@ export function PaywallModal() {
       subtitle: 'Push notification the minute a line opens',
     },
     {
-      title: 'Show the math always open',
+      title: 'Model breakdown always open',
       subtitle: 'Fair odds, model probabilities, and edge score',
     },
     {

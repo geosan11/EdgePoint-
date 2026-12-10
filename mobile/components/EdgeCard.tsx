@@ -180,7 +180,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
             activeOpacity={0.7}
           >
             <Text variant="badge" tone="tertiary">
-              {expanded ? 'HIDE THE MATH' : 'SHOW THE MATH'}
+              {expanded ? 'HIDE BREAKDOWN' : 'EDGE BREAKDOWN'}
             </Text>
             {expanded ? (
               <ChevronUp size={13} color={tokens.colors.textTertiary} />
@@ -195,11 +195,6 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
                 label="Fair odds vs book"
                 value={`${prediction.fair_odds.toFixed(2)} vs ${prediction.sportsbook_odds.toFixed(2)}`}
                 sublabel={`Model ${(prediction.model_probability * 100).toFixed(1)}% · Book ${(prediction.implied_probability * 100).toFixed(1)}%`}
-              />
-              <StatRow
-                label="Suggested size (¼ Kelly)"
-                value={`${prediction.recommended_units}u`}
-                sublabel="Pro figure: share of bankroll the model's edge supports"
               />
               {prediction.analysis_notes?.l5_avg !== undefined ? (
                 <StatRow
@@ -306,7 +301,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
             </Text>
           </View>
           <Text variant="bodySm" tone="secondary" style={styles.lockDesc}>
-            Unlock sharp probability models, true fair odds, and 1/4 Kelly sizing.
+            Unlock sharp probability models, true fair odds, and full model breakdowns.
           </Text>
           <Button
             label="Unlock EdgePoint+ Pro"

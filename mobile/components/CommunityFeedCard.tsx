@@ -63,7 +63,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
   const handleSubscribe = () => {
     Alert.alert(
       `Subscribe to @${post.authorUsername}`,
-      `Unlock all VIP syndicate predictions, line alerts, and staking models for ${currencySymbol}${subPrice}?`,
+      `Unlock all VIP syndicate predictions and line alerts for ${currencySymbol}${subPrice}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -208,15 +208,6 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
                 </Text>
                 <Text variant="dataSm" tone="primary">
                   {post.predictionData.bookmaker}
-                </Text>
-              </View>
-
-              <View style={styles.ticketStat}>
-                <Text variant="label" tone="tertiary">
-                  STAKE
-                </Text>
-                <Text variant="dataSm" tone="warning">
-                  {post.predictionData.units} Units
                 </Text>
               </View>
 
