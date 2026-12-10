@@ -357,7 +357,7 @@ export default function MatchDetailScreen() {
           <View className="flex-row items-center justify-between bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0] mb-4">
             {/* Edge Rating / Score */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase mb-1">
                 {marketLabel} Edge
               </Text>
               {hasValidEdgeScore ? (
@@ -385,7 +385,7 @@ export default function MatchDetailScreen() {
 
             {/* Primary book line */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase mb-1" numberOfLines={1}>
                 {primaryLabel}
               </Text>
               <Text className="text-base font-black text-[#0F172A]">

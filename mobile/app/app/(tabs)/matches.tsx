@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tickerCard: {
-    width: 148,
+    width: 172,
     padding: 10,
     borderRadius: 8,
     backgroundColor: todayTheme.colors.surface,
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     borderLeftColor: todayTheme.colors.liveCyan,
   },
   tickerTopRow: {
-    flexDirection: 'row',
+    flexDirection: "row", flexWrap: "wrap", gap: 4,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 6,

@@ -46,7 +46,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
             tone={leagueTone}
             size="sm"
           />
-          <Text variant="bodySm" tone="secondary" style={styles.matchTitleText} numberOfLines={1}>
+          <Text variant="bodySm" tone="secondary" style={styles.matchTitleText} numberOfLines={2}>
             {prediction.match_title}
           </Text>
         </View>
