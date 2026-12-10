@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bookText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.3,
   },

@@ -620,7 +620,7 @@ export const MOCK_TIPSTERS: TipsterProfile[] = [
     displayName: 'Marcus Vance',
     avatar: '🎯',
     badge: 'verified_sharp',
-    bio: 'Quantitative NBA pace & usage specialist. Only bet props with ≥ 4% model edge against Pinnacle fair lines.',
+    bio: 'Quantitative NBA pace & usage specialist. Only tracks props with >= 4% model edge against Pinnacle fair lines.',
     specialty: 'NBA Player Props 🏀',
     winRate: 68.4,
     roiPct: 22.4,

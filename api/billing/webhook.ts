@@ -78,7 +78,16 @@ export async function POST(request: Request): Promise<Response> {
   });
 
   if (inserted.status === 409) {
-    return jsonResponse({ ok: true, duplicate: true }, 200);
+    // Only skip events that finished processing. If an earlier attempt failed, Paystack's
+    // retry must be processed again, otherwise the failure would be permanent.
+    const previous = await selectOne<{ processed_at: string | null }>(
+      config,
+      'billing_events',
+      'id=eq.' + encodeURIComponent(eventId)
+    );
+    if (!previous || previous.processed_at) {
+      return jsonResponse({ ok: true, duplicate: true }, 200);
+    }
   }
 
   const eventFilter = `id=eq.${encodeURIComponent(eventId)}`;

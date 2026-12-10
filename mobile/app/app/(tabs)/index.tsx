@@ -304,15 +304,15 @@ export default function HomeScreen() {
       <View className="w-full max-w-[560px]">
         {/* 1. Slim Sample Data Notice Banner */}
         {hasSampleData && (
-          <View className="flex-row items-center justify-between bg-amber-50/80 border border-amber-200/90 rounded-xl px-3 py-2 mb-3">
+          <View className="flex-row items-start justify-between bg-amber-50/80 border border-amber-200/90 rounded-xl px-3 py-2 mb-3">
             <View className="flex-row items-center flex-1 mr-2">
               <Info size={14} color="#B45309" />
-              <Text className="text-xs text-amber-900 ml-2 font-medium" numberOfLines={1}>
-                Sample data active • Live odds appear once the board is connected
+              <Text className="text-xs text-amber-900 ml-2 font-medium flex-1">
+                Sample data active · Live odds appear once the board is connected
               </Text>
             </View>
             <Badge variant="amber" className="px-2 py-0.5 border-amber-300">
-              <Text className="text-[11px] font-bold text-amber-800">Sample</Text>
+              <Text className="text-xs font-bold text-amber-800">Sample</Text>
             </Badge>
           </View>
         )}
@@ -325,7 +325,7 @@ export default function HomeScreen() {
               <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-[#F1F5F9]">
                 <View className="flex-row items-center flex-wrap gap-1.5 shrink">
                   <Badge variant="outline" className="border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5">
-                    <Text className="text-[11px] font-bold text-[#475569]">{heroTeams.league}</Text>
+                    <Text className="text-xs font-bold text-[#475569]">{heroTeams.league}</Text>
                   </Badge>
                   <View className="flex-row items-center ml-1 shrink-0">
                     <Clock size={12} color="#64748B" />
@@ -335,11 +335,11 @@ export default function HomeScreen() {
 
                 <View className="flex-row items-center flex-wrap gap-1.5 shrink-0">
                   <View className="bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    <Text className="text-[11px] font-bold text-emerald-800">PICK OF THE DAY</Text>
+                    <Text className="text-xs font-bold text-emerald-800">PICK OF THE DAY</Text>
                   </View>
                   {heroFixture?.dataSource !== 'live' && (
                     <Badge variant="amber" className="px-1.5 py-0.5">
-                      <Text className="text-[11px] font-bold text-amber-800">Sample</Text>
+                      <Text className="text-xs font-bold text-amber-800">Sample</Text>
                     </Badge>
                   )}
                 </View>
@@ -379,7 +379,7 @@ export default function HomeScreen() {
 
                 {/* Center Edge Rating Ring */}
                 <View className="px-3 items-center">
-                  <Text className="text-[11px] font-extrabold text-[#64748B] uppercase tracking-wider mb-1">
+                  <Text className="text-xs font-extrabold text-[#64748B] uppercase tracking-wider mb-1">
                     Edge Rating
                   </Text>
                   {hasValidHeroScore ? (
@@ -391,7 +391,7 @@ export default function HomeScreen() {
                       <Text className="text-sm font-black text-[#059669]">+{heroEdgePct.toFixed(1)}%</Text>
                     </View>
                   )}
-                  <Text className="text-[11px] text-[#94A3B8] mt-0.5 font-medium">Model Conf</Text>
+                  <Text className="text-xs text-[#94A3B8] mt-0.5 font-medium">Model Conf</Text>
                 </View>
 
                 {/* Home Team */}
@@ -428,7 +428,7 @@ export default function HomeScreen() {
               {/* Metrics Row: Win Prob, SportyBet, Fair Odds */}
               <View className="flex-row items-center justify-between bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0] my-3">
                 <View className="items-center flex-1">
-                  <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">Win Prob</Text>
+                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider">Win Prob</Text>
                   <Text className="text-base font-black text-[#0F172A]">
                     {heroProb > 0 ? `${Math.round(heroProb * 100)}%` : '—'}
                   </Text>
@@ -437,7 +437,7 @@ export default function HomeScreen() {
                 <View className="h-7 w-[1px] bg-[#E2E8F0]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>{heroBookLabel}</Text>
+                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>{heroBookLabel}</Text>
                   <Text className="text-base font-black text-[#0F172A]">
                     {heroSportyOdds ? heroSportyOdds.toFixed(2) : '—'}
                   </Text>
@@ -446,7 +446,7 @@ export default function HomeScreen() {
                 <View className="h-7 w-[1px] bg-[#E2E8F0]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>
+                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>
                     {heroMarketLabel}
                   </Text>
                   <Text className="text-base font-black text-[#059669]">+{heroEdgePct.toFixed(1)}%</Text>
@@ -506,7 +506,7 @@ export default function HomeScreen() {
               <View className="flex-row items-center">
                 <Text className="text-base font-extrabold text-[#0F172A]">Featured Matches</Text>
                 <Badge variant="outline" className="border-[#E2E8F0] bg-white ml-2 px-2 py-0.5">
-                  <Text className="text-[11px] font-bold text-[#64748B]">{featuredList.length}</Text>
+                  <Text className="text-xs font-bold text-[#64748B]">{featuredList.length}</Text>
                 </Badge>
               </View>
               <TouchableOpacity onPress={() => router.push('/app/(tabs)/matches')}>
@@ -536,14 +536,14 @@ export default function HomeScreen() {
                   >
                     {/* Top row: league and live or kickoff */}
                     <View className="flex-row items-center justify-between mb-2.5">
-                      <Text className="text-[11px] font-bold text-[#64748B]">{m.league}</Text>
+                      <Text className="text-xs font-bold text-[#64748B]">{m.league}</Text>
                       {isMatchLive ? (
                         <View className="flex-row items-center bg-sky-50 px-1.5 py-0.5 rounded-full border border-sky-200">
                           <View className="w-1.5 h-1.5 rounded-full bg-[#0284C7] mr-1" />
-                          <Text className="text-[11px] font-bold text-[#0284C7]">{m.gameClock || 'LIVE'}</Text>
+                          <Text className="text-xs font-bold text-[#0284C7]">{m.gameClock || 'LIVE'}</Text>
                         </View>
                       ) : (
-                        <Text className="text-[11px] text-[#94A3B8]" numberOfLines={1}>
+                        <Text className="text-xs text-[#94A3B8]" numberOfLines={1}>
                           {formatKickoffWAT(m.commenceTime)}
                         </Text>
                       )}
@@ -575,7 +575,7 @@ export default function HomeScreen() {
                             {awayM.initials}
                           </Text>
                         </View>
-                        <Text className="text-[11px] font-bold text-[#0F172A] text-center" numberOfLines={1}>
+                        <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={1}>
                           {m.awayTeam.split(' ').pop()}
                         </Text>
                         {isMatchLive && m.awayScore !== undefined && (
@@ -583,7 +583,7 @@ export default function HomeScreen() {
                         )}
                       </View>
 
-                      <Text className="text-[11px] font-bold text-[#CBD5E1] px-1">
+                      <Text className="text-xs font-bold text-[#CBD5E1] px-1">
                         {isMatchLive ? '–' : 'vs'}
                       </Text>
 
@@ -611,7 +611,7 @@ export default function HomeScreen() {
                             {homeM.initials}
                           </Text>
                         </View>
-                        <Text className="text-[11px] font-bold text-[#0F172A] text-center" numberOfLines={1}>
+                        <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={1}>
                           {m.homeTeam.split(' ').pop()}
                         </Text>
                         {isMatchLive && m.homeScore !== undefined && (
@@ -622,13 +622,13 @@ export default function HomeScreen() {
 
                     {/* Bottom Edge Pill */}
                     <View className="mt-2 pt-2 border-t border-[#F1F5F9] flex-row items-center justify-between">
-                      <Text className="text-[11px] text-[#64748B] font-semibold" numberOfLines={1}>
+                      <Text className="text-xs text-[#64748B] font-semibold" numberOfLines={1}>
                         {edgeMarketLabel}
                       </Text>
                       {edge > 0 ? (
-                        <Text className="text-[11px] font-extrabold text-[#059669]">+{edge.toFixed(1)}%</Text>
+                        <Text className="text-xs font-extrabold text-[#059669]">+{edge.toFixed(1)}%</Text>
                       ) : (
-                        <Text className="text-[11px] font-semibold text-[#94A3B8]">Review</Text>
+                        <Text className="text-xs font-semibold text-[#94A3B8]">Review</Text>
                       )}
                     </View>
                   </TouchableOpacity>
@@ -667,16 +667,16 @@ export default function HomeScreen() {
                     <View className="flex-1 mr-3">
                       <View className="flex-row items-center gap-1.5 mb-1">
                         <Badge variant="outline" className="border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2">
-                          <Text className="text-[11px] font-bold text-[#64748B]">{p.league_name || p.sport}</Text>
+                          <Text className="text-xs font-bold text-[#64748B]">{p.league_name || p.sport}</Text>
                         </Badge>
-                        <Text className="text-[11px] text-[#94A3B8]">{formatKickoffWAT(p.commence_time)}</Text>
+                        <Text className="text-xs text-[#94A3B8]">{formatKickoffWAT(p.commence_time)}</Text>
                       </View>
 
                       <Text className="text-xs font-bold text-[#0F172A] mb-0.5" numberOfLines={1}>
                         {p.match_title}
                       </Text>
                       <Text className="text-xs font-extrabold text-[#059669]">
-                        {p.selection} {p.line ? p.line : ''} <Text className="text-[11px] font-normal text-[#64748B]">({p.market_type})</Text>
+                        {p.selection} {p.line ? p.line : ''} <Text className="text-xs font-normal text-[#64748B]">({p.market_type})</Text>
                       </Text>
                     </View>
 
@@ -684,7 +684,7 @@ export default function HomeScreen() {
                     <View className="items-end gap-1">
                       <View className="flex-row items-center gap-2">
                         <View className="items-end">
-                          <Text className="text-[11px] text-[#64748B] font-bold">ODDS</Text>
+                          <Text className="text-xs text-[#64748B] font-bold">ODDS</Text>
                           <Text className="text-xs font-black text-[#0F172A]">{sporty.toFixed(2)}</Text>
                         </View>
                         <View className="h-6 w-10 rounded-lg bg-emerald-50 border border-emerald-200 items-center justify-center">
@@ -693,7 +693,7 @@ export default function HomeScreen() {
                           </Text>
                         </View>
                       </View>
-                      <Text className="text-[11px] font-semibold text-[#0284C7]">
+                      <Text className="text-xs font-semibold text-[#0284C7]">
                         Win {Math.round(pickProb * 100)}%
                       </Text>
                     </View>

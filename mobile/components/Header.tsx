@@ -93,7 +93,7 @@ export function Header() {
             activeOpacity={0.7}
           >
             <Text variant="label" style={{ color: activeTokens.colors.primary }}>
-              {currency === 'NGN' ? '₦ NGN' : '$ USD'}
+              {currency === 'NGN' ? 'NGN' : 'USD'}
             </Text>
           </TouchableOpacity>
 
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   liveText: {
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.6,
   },
   rightControls: {
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   slipCount: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
   },
 });

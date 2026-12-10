@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   },
   liveText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.liveCyan,
     letterSpacing: 0.4,
   },
@@ -417,12 +417,12 @@ const styles = StyleSheet.create({
   },
   inlineSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
   },
   commenceText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   edgePill: {
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   },
   edgeSampleTag: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
     marginLeft: 2,
   },
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   teamRoleText: {
     fontFamily: todayTheme.fonts.mono.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   stadiumRow: {
@@ -500,13 +500,13 @@ const styles = StyleSheet.create({
   },
   boardHeaderTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textTertiary,
   },
   boardHeaderBook: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.5,
   },
   oddsContainer: {
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   oddLabel: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.3,
     color: todayTheme.colors.textSecondary,
   },
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   matrixToggle: {

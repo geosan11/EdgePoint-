@@ -1,59 +1,137 @@
-import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   BarChart3,
   ChevronRight,
+  CreditCard,
   Crown,
   Layers,
-  MessageSquareQuote,
   Palette,
   PenSquare,
-  Settings2,
   ShieldCheck,
-  Trash2,
   User,
   Users,
   X,
   Zap,
 } from 'lucide-react-native';
 import { CreatePostModal } from '../../../components/CreatePostModal';
-import { InstallApp } from '../../../components/InstallApp';
-import { Badge, Button, Card, MetricTile, Text } from '../../../components/ui';
-import { useAuth } from '../../../lib/auth';
+import { Badge, Button, Card, Text } from '../../../components/ui';
+import { refreshProFromProfile, useAuth } from '../../../lib/auth';
+import { BillingState, cancelSubscription, getBillingStatus } from '../../../lib/billing';
+import { PAYMENTS_ENABLED } from '../../../lib/pricing';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useBetStore } from '../../../stores/useBetStore';
+import { InstallApp } from '../../../components/InstallApp';
 import { useCommunityStore } from '../../../stores/useCommunityStore';
 import { ThemeContext, ThemeMode, useTheme } from '../../../stores/useThemeStore';
 import { lightTokens } from '../../../theme/tokens';
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return 'N/A';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'N/A';
+  return d.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function statusLabel(billing: BillingState | null, isPro: boolean): string {
+  if (!billing) return isPro ? 'Active' : 'Free';
+  if (billing.cancel_at_period_end) return 'Cancelled';
+  switch (billing.status) {
+    case 'trialing':
+      return 'Free trial';
+    case 'active':
+      return 'Active';
+    case 'past_due':
+      return 'Payment issue';
+    case 'canceled':
+      return 'Cancelled';
+    default:
+      return isPro ? 'Active' : 'Free';
+  }
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
   const authUser = useAuth((s) => s.user);
   const authSignOut = useAuth((s) => s.signOut);
-  const {
-    isPro,
-    toggleProMock,
-    openPaywall,
-    currency,
-    setCurrency,
-    minEdgeScore,
-    setMinEdgeScore,
-    slipLegs,
-  } = useBetStore();
+  const { isPro, openPaywall, slipLegs } = useBetStore();
   const { mode, setMode } = useTheme();
   const tokens = lightTokens;
   const { tipsters, subscribedTipsterIds, unsubscribeFromTipster } = useCommunityStore();
 
   const [createPostVisible, setCreatePostVisible] = useState(false);
+  const [billing, setBilling] = useState<BillingState | null>(null);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [billingError, setBillingError] = useState('');
 
   const subscribedTipsters = tipsters.filter((t) => subscribedTipsterIds.includes(t.id));
+
+  const loadBilling = useCallback(async () => {
+    if (!authUser || !PAYMENTS_ENABLED) {
+      setBilling(null);
+      return;
+    }
+    try {
+      const status = await getBillingStatus();
+      setBilling(status);
+      setBillingError('');
+    } catch {
+      // Silently keep null if billing endpoint is not configured in this environment
+      setBilling(null);
+    }
+  }, [authUser]);
+
+  useEffect(() => {
+    loadBilling();
+  }, [loadBilling]);
+
+  const performCancel = async () => {
+    setCancelLoading(true);
+    setBillingError('');
+    try {
+      const updated = await cancelSubscription();
+      setBilling(updated);
+      await refreshProFromProfile(authUser);
+    } catch (err) {
+      setBillingError(err instanceof Error ? err.message : 'Unable to cancel subscription.');
+    } finally {
+      setCancelLoading(false);
+    }
+  };
+
+  const handleCancelSubscription = () => {
+    const endIso = billing?.trial_ends_at ?? billing?.current_period_end;
+    const msg = `Your access will remain active until ${formatDate(endIso)}, and you will not be billed again.`;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Cancel subscription?\n\n${msg}`)) {
+        performCancel();
+      }
+      return;
+    }
+    Alert.alert('Cancel subscription', msg, [
+      { text: 'Keep subscription', style: 'cancel' },
+      { text: 'Cancel subscription', style: 'destructive', onPress: performCancel },
+    ]);
+  };
 
   const modeOptions: { label: string; value: ThemeMode }[] = [
     { label: 'Dark', value: 'dark' },
     { label: 'Light', value: 'light' },
     { label: 'System', value: 'system' },
   ];
+
+  const effectiveStatus = statusLabel(billing, isPro);
+  const endDateIso = billing?.trial_ends_at ?? billing?.current_period_end ?? null;
+  const canCancel =
+    Boolean(authUser) &&
+    Boolean(billing) &&
+    (billing?.status === 'trialing' || billing?.status === 'active') &&
+    !billing?.cancel_at_period_end;
 
   return (
     <ThemeContext.Provider value={lightTokens}>
@@ -67,10 +145,10 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text variant="label" tone="secondary">ACCOUNT</Text>
             <Text variant="body" style={{ fontWeight: '700', marginTop: 2 }} numberOfLines={1}>
-              {authUser?.email ?? (isSupabaseConfigured ? 'Not signed in' : 'Accounts not configured')}
+              {authUser?.email ?? (isSupabaseConfigured ? 'Guest' : 'Accounts not configured')}
             </Text>
             <Text variant="bodySm" tone="tertiary">
-              {authUser ? 'Watchlist syncs to your account.' : 'Sign in to sync your Watchlist across devices.'}
+              {authUser ? 'Watchlist syncs to your account.' : 'Sign in to sync your Watchlist and subscription.'}
             </Text>
           </View>
           <TouchableOpacity
@@ -82,300 +160,304 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-      <View style={{ marginBottom: 12 }}>
         <InstallApp dismissible variant="card" />
-      </View>
 
-      {/* 0. Hub & Sub-Screens Navigation */}
-      <Card style={styles.card}>
-        <Text variant="title" style={styles.cardHeaderTitle}>
-          Hub & Quick Links
-        </Text>
-        <Text variant="bodySm" tone="secondary" style={styles.cardHeaderSub}>
-          Access your watchlist, analytical record, and community intel
-        </Text>
+        {/* Hub & Quick Links */}
+        <Card style={styles.card}>
+          <Text variant="title" style={styles.cardHeaderTitle}>
+            Hub & Quick Links
+          </Text>
+          <Text variant="bodySm" tone="secondary" style={styles.cardHeaderSub}>
+            Your saved picks, past results and community notes
+          </Text>
 
-        <View style={styles.quickLinksContainer}>
-          <TouchableOpacity
-            style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
-            onPress={() => router.push('/app/(tabs)/tracker')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.primarySoft }]}>
-              <Layers size={18} color={tokens.colors.primary} />
+          <View style={styles.quickLinksContainer}>
+            <TouchableOpacity
+              style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
+              onPress={() => router.push('/app/(tabs)/tracker')}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.primarySoft }]}>
+                <Layers size={18} color={tokens.colors.primary} />
+              </View>
+              <View style={styles.quickLinkText}>
+                <Text variant="headlineSm" style={styles.quickLinkTitle}>Watchlist & Pick Log</Text>
+                <Text variant="bodySm" tone="secondary">Saved picks and closing line tracking</Text>
+              </View>
+              {slipLegs.length > 0 && (
+                <Badge
+                  label={`${slipLegs.length} ${slipLegs.length === 1 ? 'pick' : 'picks'}`}
+                  tone="positive"
+                  style={styles.badgeMargin}
+                />
+              )}
+              <ChevronRight size={18} color={tokens.colors.textTertiary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
+              onPress={() => router.push('/app/(tabs)/record')}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.secondarySoft }]}>
+                <BarChart3 size={18} color={tokens.colors.secondary} />
+              </View>
+              <View style={styles.quickLinkText}>
+                <Text variant="headlineSm" style={styles.quickLinkTitle}>Track Record</Text>
+                <Text variant="bodySm" tone="secondary">Historical CLV and model verification</Text>
+              </View>
+              <ChevronRight size={18} color={tokens.colors.textTertiary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.quickLinkRow, { borderBottomWidth: 0 }]}
+              onPress={() => router.push('/app/(tabs)/insights')}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.quickLinkIcon, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
+                <Users size={18} color="#F59E0B" />
+              </View>
+              <View style={styles.quickLinkText}>
+                <Text variant="headlineSm" style={styles.quickLinkTitle}>Community Intel</Text>
+                <Text variant="bodySm" tone="secondary">Community notes and discussion</Text>
+              </View>
+              <ChevronRight size={18} color={tokens.colors.textTertiary} />
+            </TouchableOpacity>
+          </View>
+        </Card>
+
+        {/* Subscription Card */}
+        <Card style={styles.card}>
+          <View style={styles.userHeader}>
+            <View
+              style={[
+                styles.avatar,
+                { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
+              ]}
+            >
+              <User size={24} color={tokens.colors.primary} />
             </View>
-            <View style={styles.quickLinkText}>
-              <Text variant="headlineSm" style={styles.quickLinkTitle}>Watchlist</Text>
-              <Text variant="bodySm" tone="secondary">Saved picks and analysis</Text>
+            <View style={styles.userInfo}>
+              <Text variant="headlineSm">Subscription</Text>
+              <Text variant="dataSm" tone="secondary" numberOfLines={1}>
+                {authUser?.email ?? 'Guest'}
+              </Text>
             </View>
-            {slipLegs.length > 0 && (
+            {isPro ? (
               <Badge
-                label={`${slipLegs.length} ${slipLegs.length === 1 ? 'leg' : 'legs'}`}
+                label={effectiveStatus.toUpperCase()}
                 tone="positive"
-                style={styles.badgeMargin}
+                filled
+                icon={<Crown size={12} color={tokens.colors.onPrimary} />}
+              />
+            ) : (
+              <Badge
+                label={effectiveStatus.toUpperCase()}
+                tone="warning"
+                icon={<Crown size={12} color={tokens.colors.tertiary} />}
               />
             )}
-            <ChevronRight size={18} color={tokens.colors.textTertiary} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
-            onPress={() => router.push('/app/(tabs)/record')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.secondarySoft }]}>
-              <BarChart3 size={18} color={tokens.colors.secondary} />
-            </View>
-            <View style={styles.quickLinkText}>
-              <Text variant="headlineSm" style={styles.quickLinkTitle}>Track Record</Text>
-              <Text variant="bodySm" tone="secondary">Every posted pick and its result</Text>
-            </View>
-            <ChevronRight size={18} color={tokens.colors.textTertiary} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.quickLinkRow, { borderBottomWidth: 0 }]}
-            onPress={() => router.push('/app/(tabs)/insights')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.quickLinkIcon, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
-              <Users size={18} color="#F59E0B" />
-            </View>
-            <View style={styles.quickLinkText}>
-              <Text variant="headlineSm" style={styles.quickLinkTitle}>Community Intel</Text>
-              <Text variant="bodySm" tone="secondary">Community notes and discussion</Text>
-            </View>
-            <ChevronRight size={18} color={tokens.colors.textTertiary} />
-          </TouchableOpacity>
-        </View>
-      </Card>
-
-      {/* 1. Account Summary Card */}
-      <Card style={styles.card}>
-        <View style={styles.userHeader}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
-            ]}
-          >
-            <User size={24} color={tokens.colors.primary} />
           </View>
-          <View style={styles.userInfo}>
-            <Text variant="headlineSm">EdgePoint Analyst</Text>
-            <Text variant="dataSm" tone="secondary">
-              {authUser?.email ?? 'Analysis & Odds Comparison'}
-            </Text>
-          </View>
-          {isPro ? (
-            <Badge label="PRO ACTIVE" tone="positive" filled icon={<Crown size={12} color={tokens.colors.onPrimary} />} />
-          ) : (
-            <Badge label="FREE" tone="warning" icon={<Crown size={12} color={tokens.colors.tertiary} />} />
-          )}
-        </View>
 
-        {!isPro ? (
-          <Button
-            label="Upgrade to EdgePoint+ Pro"
-            variant="primary"
-            fullWidth
-            onPress={openPaywall}
-            icon={<Zap size={16} color={tokens.colors.onPrimary} />}
-          />
-        ) : (
-          <View
-            style={[
-              styles.proBanner,
-              { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
-            ]}
-          >
-            <ShieldCheck size={16} color={tokens.colors.primary} />
-            <Text variant="title" tone="brand" style={{ fontSize: 12 }}>
-              All +EV Models & Sharp Steam Unlocked
-            </Text>
-          </View>
-        )}
-      </Card>
-
-      {/* 2. Appearance & Display Currency */}
-      <Card style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Palette size={18} color={tokens.colors.primary} />
-          <Text variant="headlineSm">Appearance & Currency</Text>
-        </View>
-        <View style={styles.themeChoices}>
-          {modeOptions.map((opt) => {
-            const active = mode === opt.value;
-            return (
-              <TouchableOpacity
-                key={opt.value}
-                style={[
-                  styles.themeTab,
-                  {
-                    backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surfaceInset,
-                    borderColor: active ? tokens.colors.primary : tokens.colors.border,
-                  },
-                ]}
-                onPress={() => setMode(opt.value)}
-                activeOpacity={0.7}
-              >
-                <Text variant="title" tone={active ? 'brand' : 'secondary'} style={{ fontSize: 12 }}>
-                  {opt.label}
+          {billing && billing.status !== 'free' ? (
+            <View style={[styles.subDetailsBox, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
+              <View style={styles.subDetailRow}>
+                <Text variant="label" tone="secondary">PLAN</Text>
+                <Text variant="dataSm" tone="primary">
+                  {billing.plan === 'annual' ? 'Annual Pass' : billing.plan === 'weekly' ? 'Weekly Access' : 'EdgePoint+ Pro'}
                 </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <View style={[styles.currencyRow, { marginTop: 8 }]}>
-          <Text variant="bodySm" tone="secondary">
-            Display Currency:
-          </Text>
-          <View style={styles.currencyButtons}>
-            <TouchableOpacity
-              style={[
-                styles.choicePill,
-                currency === 'NGN' && { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
-                { borderColor: tokens.colors.border },
-              ]}
-              onPress={() => setCurrency('NGN')}
-              activeOpacity={0.7}
-            >
-              <Text variant="badge" tone={currency === 'NGN' ? 'brand' : 'secondary'}>
-                ₦ NGN
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.choicePill,
-                currency === 'USD' && { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
-                { borderColor: tokens.colors.border },
-              ]}
-              onPress={() => setCurrency('USD')}
-              activeOpacity={0.7}
-            >
-              <Text variant="badge" tone={currency === 'USD' ? 'brand' : 'secondary'}>
-                $ USD
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Card>
-
-      {/* 4. Subscribed Tipsters Management */}
-      <Card style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Users size={18} color={tokens.colors.primary} />
-          <Text variant="headlineSm">Subscribed Tipsters ({subscribedTipsters.length})</Text>
-        </View>
-
-        {subscribedTipsters.length === 0 ? (
-          <View style={[styles.emptySubBox, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-            <Text variant="bodySm" tone="secondary" style={{ textAlign: 'center' }}>
-              You have no active tipster subscriptions. Explore the Community tab to subscribe to verified quantitative cappers.
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.subsList}>
-            {subscribedTipsters.map((tipster) => (
-              <View
-                key={tipster.id}
-                style={[
-                  styles.subItem,
-                  { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border },
-                ]}
-              >
-                <View style={styles.subLeft}>
-                  <View style={[styles.subAvatar, { backgroundColor: tokens.colors.surface, borderColor: tokens.colors.primary }]}>
-                    <Text style={{ fontSize: 16 }}>{tipster.avatar}</Text>
-                  </View>
-                  <View style={{ gap: 2 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text variant="title">{tipster.displayName}</Text>
-                      <Badge label="VIP ACTIVE" tone="positive" size="sm" />
-                    </View>
-                    <Text variant="label" tone="secondary">
-                      @{tipster.username} · {tipster.winRate}% Win Rate · +{tipster.roiPct}% ROI
+              </View>
+              <View style={styles.subDetailRow}>
+                <Text variant="label" tone="secondary">STATUS</Text>
+                <Text variant="dataSm" tone={billing.status === 'past_due' ? 'negative' : 'brand'}>
+                  {effectiveStatus}
+                </Text>
+              </View>
+              {endDateIso ? (
+                <View style={styles.subDetailRow}>
+                  <Text variant="label" tone="secondary">
+                    {billing.cancel_at_period_end
+                      ? 'ACCESS ENDS'
+                      : billing.status === 'trialing'
+                        ? 'TRIAL ENDS'
+                        : 'RENEWS'}
+                  </Text>
+                  <Text variant="dataSm" tone="primary">{formatDate(endDateIso)}</Text>
+                </View>
+              ) : null}
+              {billing.card_last4 ? (
+                <View style={styles.subDetailRow}>
+                  <Text variant="label" tone="secondary">CARD</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <CreditCard size={13} color={tokens.colors.textSecondary} />
+                    <Text variant="dataSm" tone="primary">
+                      {(billing.card_brand || 'Card').toUpperCase()} ending in {billing.card_last4}
                     </Text>
                   </View>
                 </View>
+              ) : null}
+            </View>
+          ) : null}
 
+          {billing?.cancel_at_period_end && endDateIso ? (
+            <Text variant="bodySm" tone="secondary">
+              Cancelled. Access ends on {formatDate(endDateIso)}.
+            </Text>
+          ) : null}
+
+          {billingError ? (
+            <Text variant="bodySm" tone="negative">{billingError}</Text>
+          ) : null}
+
+          {!isPro ? (
+            <Button
+              label="Upgrade to EdgePoint+ Pro"
+              variant="primary"
+              fullWidth
+              onPress={openPaywall}
+              icon={<Zap size={16} color={tokens.colors.onPrimary} />}
+            />
+          ) : (
+            <View style={{ gap: 10 }}>
+              <View
+                style={[
+                  styles.proBanner,
+                  { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
+                ]}
+              >
+                <ShieldCheck size={16} color={tokens.colors.primary} />
+                <Text variant="title" tone="brand" style={{ fontSize: 12 }}>
+                  Pro analysis unlocked
+                </Text>
+              </View>
+              {canCancel ? (
+                <Button
+                  label="Cancel subscription"
+                  variant="ghost"
+                  fullWidth
+                  loading={cancelLoading}
+                  onPress={handleCancelSubscription}
+                />
+              ) : null}
+            </View>
+          )}
+        </Card>
+
+        {/* Appearance */}
+        <Card style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <Palette size={18} color={tokens.colors.primary} />
+            <Text variant="headlineSm">Appearance</Text>
+          </View>
+          <View style={styles.themeChoices}>
+            {modeOptions.map((opt) => {
+              const active = mode === opt.value;
+              return (
                 <TouchableOpacity
-                  style={[styles.cancelSubBtn, { borderColor: tokens.colors.border }]}
-                  onPress={() => {
-                    Alert.alert(
-                      'Unsubscribe',
-                      `Cancel subscription to @${tipster.username}?`,
-                      [
-                        { text: 'Keep Active', style: 'cancel' },
-                        {
-                          text: 'Unsubscribe',
-                          style: 'destructive',
-                          onPress: () => unsubscribeFromTipster(tipster.id),
-                        },
-                      ]
-                    );
-                  }}
+                  key={opt.value}
+                  style={[
+                    styles.themeTab,
+                    {
+                      backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surfaceInset,
+                      borderColor: active ? tokens.colors.primary : tokens.colors.border,
+                    },
+                  ]}
+                  onPress={() => setMode(opt.value)}
                   activeOpacity={0.7}
                 >
-                  <X size={14} color={tokens.colors.negative} />
+                  <Text variant="title" tone={active ? 'brand' : 'secondary'} style={{ fontSize: 12 }}>
+                    {opt.label}
+                  </Text>
                 </TouchableOpacity>
-              </View>
-            ))}
+              );
+            })}
           </View>
-        )}
-      </Card>
+        </Card>
 
-      {/* 5. Creator Hub & Personal Record */}
-      <Card style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Crown size={18} color={tokens.colors.primary} />
-          <Text variant="headlineSm">Creator Hub & Personal Record</Text>
-        </View>
-
-        <View style={styles.creatorMetrics}>
-          <MetricTile label="WIN RATE" value="65.5%" sublabel="Tracked" tone="primary" />
-          <MetricTile label="30D YIELD" value="+19.8%" sublabel="ROI" tone="primary" />
-          <MetricTile label="UNITS WON" value="+18.5u" sublabel="Net" tone="primary" />
-          <MetricTile label="SUBSCRIBERS" value="12" sublabel="Paying" tone="secondary" />
-        </View>
-
-        <Button
-          label="+ Publish Pick to Community Feed"
-          variant="ghost"
-          fullWidth
-          icon={<PenSquare size={15} color={tokens.colors.primary} />}
-          onPress={() => setCreatePostVisible(true)}
-          style={{ marginTop: 4 }}
-        />
-      </Card>
-
-      {/* 6. Model Testing Simulator */}
-      <Card style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Settings2 size={18} color={tokens.colors.secondary} />
-          <Text variant="headlineSm">Developer & Mock Sandbox</Text>
-        </View>
-        <View style={styles.switchRow}>
-          <View style={{ flex: 1 }}>
-            <Text variant="title">Toggle EdgePoint+ Pro Entitlement</Text>
-            <Text variant="bodySm" tone="secondary">
-              Instantly unlock all NBA, EuroLeague, and Premier League model predictions.
-            </Text>
+        {/* Subscribed Analysts Management */}
+        <Card style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <Users size={18} color={tokens.colors.primary} />
+            <Text variant="headlineSm">Followed Analysts ({subscribedTipsters.length})</Text>
           </View>
-          <Switch
-            value={isPro}
-            onValueChange={toggleProMock}
-            trackColor={{ false: tokens.colors.borderStrong, true: tokens.colors.primary }}
-            thumbColor={tokens.colors.textPrimary}
+
+          {subscribedTipsters.length === 0 ? (
+            <View style={[styles.emptySubBox, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
+              <Text variant="bodySm" tone="secondary" style={{ textAlign: 'center' }}>
+                You have no active analyst subscriptions. Open Community Intel to follow analysts.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.subsList}>
+              {subscribedTipsters.map((tipster) => (
+                <View
+                  key={tipster.id}
+                  style={[
+                    styles.subItem,
+                    { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border },
+                  ]}
+                >
+                  <View style={styles.subLeft}>
+                    <View style={[styles.subAvatar, { backgroundColor: tokens.colors.surface, borderColor: tokens.colors.primary }]}>
+                      <Text style={{ fontSize: 16 }}>{tipster.avatar}</Text>
+                    </View>
+                    <View style={{ gap: 2 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text variant="title">{tipster.displayName}</Text>
+                        <Badge label="VIP ACTIVE" tone="positive" size="sm" />
+                      </View>
+                      <Text variant="label" tone="secondary">
+                        @{tipster.username} · {tipster.winRate}% Hit Rate · +{tipster.roiPct}% Edge
+                      </Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[styles.cancelSubBtn, { borderColor: tokens.colors.border }]}
+                    onPress={() => {
+                      Alert.alert(
+                        'Unsubscribe',
+                        `Cancel subscription to @${tipster.username}?`,
+                        [
+                          { text: 'Keep Active', style: 'cancel' },
+                          {
+                            text: 'Unsubscribe',
+                            style: 'destructive',
+                            onPress: () => unsubscribeFromTipster(tipster.id),
+                          },
+                        ]
+                      );
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <X size={14} color={tokens.colors.negative} />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+        </Card>
+
+        {/* Community */}
+        <Card style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <Crown size={18} color={tokens.colors.primary} />
+            <Text variant="headlineSm">Community</Text>
+          </View>
+
+          <Button
+            label="+ Publish Pick to Community Feed"
+            variant="ghost"
+            fullWidth
+            icon={<PenSquare size={15} color={tokens.colors.primary} />}
+            onPress={() => setCreatePostVisible(true)}
+            style={{ marginTop: 4 }}
           />
-        </View>
-      </Card>
+        </Card>
 
-      <CreatePostModal visible={createPostVisible} onClose={() => setCreatePostVisible(false)} />
-    </ScrollView>
-  </ThemeContext.Provider>
+        <CreatePostModal visible={createPostVisible} onClose={() => setCreatePostVisible(false)} />
+      </ScrollView>
+    </ThemeContext.Provider>
   );
 }
 
@@ -425,6 +507,17 @@ const styles = StyleSheet.create({
   userInfo: {
     flex: 1,
   },
+  subDetailsBox: {
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 10,
+    gap: 6,
+  },
+  subDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   proBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -439,22 +532,6 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 4,
   },
-  currencyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-  },
-  currencyButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  choicePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    borderWidth: 1,
-  },
   themeChoices: {
     flexDirection: 'row',
     gap: 8,
@@ -465,12 +542,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
   },
   emptySubBox: {
     padding: 16,

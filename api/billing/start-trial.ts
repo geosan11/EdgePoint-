@@ -16,9 +16,9 @@ export async function POST(request: Request): Promise<Response> {
   const user = await getUserFromRequest(request, config);
   if (!user) return jsonResponse({ error: 'unauthorized' }, 401);
 
-  let body: { plan?: unknown };
+  let body: { plan?: unknown; confirm_paid?: unknown };
   try {
-    body = (await request.json()) as { plan?: unknown };
+    body = (await request.json()) as { plan?: unknown; confirm_paid?: unknown };
   } catch {
     return jsonResponse({ error: 'invalid_json' }, 400);
   }
@@ -41,6 +41,11 @@ export async function POST(request: Request): Promise<Response> {
 
   const reference = `ep_${globalThis.crypto.randomUUID()}`;
   const callbackUrl = `${config.appUrl}/billing/return`;
+
+  if (!trialCheck.ok && body.confirm_paid !== true) {
+    // This user (or card) already had a free trial. Never charge the full price without an explicit yes.
+    return jsonResponse({ error: 'trial_already_used' }, 409);
+  }
 
   if (!trialCheck.ok) {
     const planCode = config.plans[plan];

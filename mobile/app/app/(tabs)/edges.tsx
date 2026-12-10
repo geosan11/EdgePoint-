@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   alertText: {
-    fontSize: 11,
+    fontSize: 12,
   },
   listContainer: {
     paddingTop: 4,

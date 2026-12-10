@@ -163,12 +163,25 @@ export async function finalizeTrialFromVerifiedTransaction(
   const nowIso = now.toISOString();
   const trialEndsIso = trialEnds.toISOString();
 
-  const subData = await createSubscription(config, {
-    customer: customerCode,
-    plan: config.plans[checkout.plan],
-    authorization: auth.authorization_code,
-    start_date: trialEndsIso,
-  });
+  let subData: Awaited<ReturnType<typeof createSubscription>>;
+  try {
+    subData = await createSubscription(config, {
+      customer: customerCode,
+      plan: config.plans[checkout.plan],
+      authorization: auth.authorization_code,
+      start_date: trialEndsIso,
+    });
+  } catch (err) {
+    // The card check was charged but no trial was created: refund it and fail cleanly.
+    const refundStatus = await tryRefund(config, reference);
+    await updateRows(config, 'billing_checkouts', refFilter, {
+      status: 'failed',
+      refund_status: refundStatus,
+      error: err instanceof Error ? err.message : 'subscription_create_failed',
+      updated_at: new Date().toISOString(),
+    });
+    return { subscription: null, error: 'subscription_create_failed', statusCode: 502 };
+  }
 
   const savedSub = await upsertRow<BillingRow>(
     config,

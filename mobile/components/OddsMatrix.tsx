@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   sampleBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.sampleAmber,
   },
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   },
   colHeaderLabel: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.7,
     color: todayTheme.colors.textTertiary,
   },
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
   soonPillText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textMuted,
   },
   dataRow: {
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   },
   marketRowText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textSecondary,
   },
   cell: {
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
 });

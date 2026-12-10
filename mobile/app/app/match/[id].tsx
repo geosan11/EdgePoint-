@@ -357,7 +357,7 @@ export default function MatchDetailScreen() {
           <View className="flex-row items-center justify-between bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0] mb-4">
             {/* Edge Rating / Score */}
             <View className="items-center flex-1">
-              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
                 {marketLabel} Edge
               </Text>
               {hasValidEdgeScore ? (
@@ -373,7 +373,7 @@ export default function MatchDetailScreen() {
 
             {/* Win Probability */}
             <View className="items-center flex-1">
-              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
+              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1">
                 Win Prob
               </Text>
               <Text className="text-base font-black text-[#0F172A]">
@@ -385,7 +385,7 @@ export default function MatchDetailScreen() {
 
             {/* Primary book line */}
             <View className="items-center flex-1">
-              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
                 {primaryLabel}
               </Text>
               <Text className="text-base font-black text-[#0F172A]">
@@ -397,7 +397,7 @@ export default function MatchDetailScreen() {
 
             {/* Fair Odds */}
             <View className="items-center flex-1">
-              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
+              <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider mb-1">
                 Fair Odds
               </Text>
               <Text className="text-base font-black text-[#0284C7]">
@@ -448,7 +448,7 @@ export default function MatchDetailScreen() {
               </Text>
             </View>
             <Badge variant="outline" className="border-[#E2E8F0] bg-white px-2 py-0.5">
-              <Text className="text-[11px] font-bold text-[#475569]">Multi-Book</Text>
+              <Text className="text-xs font-bold text-[#475569]">Multi-Book</Text>
             </Badge>
           </View>
 
@@ -463,7 +463,7 @@ export default function MatchDetailScreen() {
           <Text className="text-xs text-[#94A3B8] text-center">
             Analysis, not betting advice. Edges can lose.
           </Text>
-          <Text className="text-[11px] text-[#CBD5E1] text-center mt-1">
+          <Text className="text-xs text-[#CBD5E1] text-center mt-1">
             EdgePoint+ Quantitative Research Engine • Lagos WAT
           </Text>
         </View>

@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   },
   eyebrowText: {
     color: '#059669',
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.7,
   },
   heroTitle: {
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   },
   sectionKicker: {
     color: '#059669',
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.8,
   },
   sectionTitle: {

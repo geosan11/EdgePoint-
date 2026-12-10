@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   barValText: {
-    fontSize: 11,
+    fontSize: 12,
     marginBottom: 2,
   },
   barTrack: {
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   barLabelText: {
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 4,
   },
   legendRow: {

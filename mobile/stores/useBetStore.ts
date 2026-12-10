@@ -28,7 +28,6 @@ interface BetStoreState {
   // Subscription State
   isPro: boolean;
   setPro: (isPro: boolean) => void;
-  toggleProMock: () => void;
 
   // Paywall Modal State
   isPaywallVisible: boolean;
@@ -102,7 +101,6 @@ export const useBetStore = create<BetStoreState>()(
 
       isPro: false,
       setPro: (isPro) => set({ isPro }),
-      toggleProMock: () => set((state) => ({ isPro: !state.isPro })),
 
       isPaywallVisible: false,
       openPaywall: () => set({ isPaywallVisible: true }),
@@ -141,7 +139,6 @@ export const useBetStore = create<BetStoreState>()(
       partialize: (state) => ({
         currency: state.currency,
         slipLegs: state.slipLegs,
-        isPro: state.isPro,
       }),
     }
   )

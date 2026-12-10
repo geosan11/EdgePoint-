@@ -104,12 +104,12 @@ const typography: Typography = {
   title: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 14, lineHeight: 20, letterSpacing: -0.1 },
   body: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 14, lineHeight: 20 },
   bodySm: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 12, lineHeight: 17 },
-  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 0.5 },
+  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 14, letterSpacing: 0.5 },
   dataHero: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
   dataLg: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
   dataMd: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
   dataSm: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 11, lineHeight: 13, letterSpacing: 0.4 },
+  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 13, letterSpacing: 0.4 },
 };
 
 const spacing: Spacing = {
