@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { CreatePostModal } from '../../components/CreatePostModal';
+import { InstallApp } from '../../components/InstallApp';
 import { Badge, Button, Card, MetricTile, Text } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { isSupabaseConfigured } from '../../lib/supabase';
@@ -80,6 +81,10 @@ export default function ProfileScreen() {
             <Text variant="badge" tone="brand">{authUser ? 'Sign out' : 'Sign in'}</Text>
           </TouchableOpacity>
         </View>
+
+      <View style={{ marginBottom: 12 }}>
+        <InstallApp dismissible variant="card" />
+      </View>
 
       {/* 0. Hub & Sub-Screens Navigation */}
       <Card style={styles.card}>

@@ -23,6 +23,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react-native';
+import { InstallApp } from '../../components/InstallApp';
 import {
   Badge,
   Button,
@@ -683,7 +684,7 @@ export default function HomeScreen() {
                     <View className="items-end gap-1">
                       <View className="flex-row items-center gap-2">
                         <View className="items-end">
-                          <Text className="text-[9px] text-[#94A3B8] font-bold">ODDS</Text>
+                          <Text className="text-[11px] text-[#64748B] font-bold">ODDS</Text>
                           <Text className="text-xs font-black text-[#0F172A]">{sporty.toFixed(2)}</Text>
                         </View>
                         <View className="h-6 w-10 rounded-lg bg-emerald-50 border border-emerald-200 items-center justify-center">
@@ -692,7 +693,7 @@ export default function HomeScreen() {
                           </Text>
                         </View>
                       </View>
-                      <Text className="text-[9px] font-semibold text-[#0284C7]">
+                      <Text className="text-[11px] font-semibold text-[#0284C7]">
                         Win {Math.round(pickProb * 100)}%
                       </Text>
                     </View>
@@ -703,12 +704,17 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {/* Install PWA Card (dismissible) */}
+        <View className="mb-4">
+          <InstallApp dismissible variant="card" />
+        </View>
+
         {/* 5. Footer Line */}
         <View className="items-center py-4">
-          <Text className="text-xs text-[#94A3B8] text-center">
+          <Text className="text-xs text-[#64748B] text-center">
             Analysis, not betting advice. Edges can lose.
           </Text>
-          <Text className="text-[11px] text-[#CBD5E1] text-center mt-1">
+          <Text className="text-xs text-[#94A3B8] text-center mt-1">
             EdgePoint+ Quantitative Research Engine • Lagos WAT
           </Text>
         </View>
