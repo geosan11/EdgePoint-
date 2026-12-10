@@ -105,11 +105,8 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
           <View style={styles.edgePill}>
             <Zap size={11} color={todayTheme.colors.primary} />
             <Text style={styles.edgePillText}>
-              +{match.modelEdge.edgePct.toFixed(1)}% EDGE
+              +{match.modelEdge.edgePct.toFixed(1)}% EDGE{isSample ? ' · SAMPLE' : ''}
             </Text>
-            {isSample ? (
-              <Text style={styles.edgeSampleTag}>[SAMPLE]</Text>
-            ) : null}
           </View>
         ) : null}
       </View>
@@ -378,6 +375,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: todayTheme.colors.borderSubtle,
+    flexWrap: 'wrap',
+    rowGap: 6,
   },
   badgeWrap: {
     flexDirection: 'row',
@@ -403,7 +402,7 @@ const styles = StyleSheet.create({
   },
   liveText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 12,
     color: todayTheme.colors.liveCyan,
     letterSpacing: 0.4,
   },
@@ -418,12 +417,12 @@ const styles = StyleSheet.create({
   },
   inlineSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7.5,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
   },
   commenceText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   edgePill: {
@@ -439,13 +438,13 @@ const styles = StyleSheet.create({
   },
   edgePillText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.primary,
     letterSpacing: 0.3,
   },
   edgeSampleTag: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 8,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
     marginLeft: 2,
   },
@@ -475,7 +474,7 @@ const styles = StyleSheet.create({
   },
   teamRoleText: {
     fontFamily: todayTheme.fonts.mono.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   stadiumRow: {
@@ -486,7 +485,7 @@ const styles = StyleSheet.create({
   },
   stadiumText: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   oddsBoard: {
@@ -501,13 +500,13 @@ const styles = StyleSheet.create({
   },
   boardHeaderTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 9,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textTertiary,
   },
   boardHeaderBook: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 12,
     letterSpacing: 0.5,
   },
   oddsContainer: {
@@ -546,7 +545,7 @@ const styles = StyleSheet.create({
   },
   oddLabel: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 9.5,
+    fontSize: 12,
     letterSpacing: 0.3,
     color: todayTheme.colors.textSecondary,
   },
@@ -570,7 +569,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8.5,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   matrixToggle: {
@@ -585,7 +584,7 @@ const styles = StyleSheet.create({
   },
   matrixToggleText: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.6,
     color: todayTheme.colors.textSecondary,
   },

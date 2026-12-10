@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Sparkles, TrendingUp } from 'lucide-react-native';
-import { EdgeCard } from '../../components/EdgeCard';
-import { Text } from '../../components/ui';
-import { getPredictions } from '../../lib/supabase';
-import { MarketType, Prediction, Sport } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
-import { useTheme } from '../../stores/useThemeStore';
+import { EdgeCard } from '../../../components/EdgeCard';
+import { Text } from '../../../components/ui';
+import { getPredictions } from '../../../lib/supabase';
+import { MarketType, Prediction, Sport } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
+import { useTheme } from '../../../stores/useThemeStore';
 
 export default function EdgesScreen() {
   const { selectedSport, setSport, selectedMarket, setMarket } = useBetStore();
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   alertText: {
-    fontSize: 11,
+    fontSize: 12,
   },
   listContainer: {
     paddingTop: 4,

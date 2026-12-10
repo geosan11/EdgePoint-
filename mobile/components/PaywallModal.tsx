@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Modal,
   ScrollView,
   StyleSheet,
@@ -9,21 +8,18 @@ import {
   View,
 } from 'react-native';
 import {
-  Check,
   CheckCircle2,
-  Clock,
+  CreditCard,
   Mail,
-  ShieldCheck,
-  Sparkles,
   X,
   Zap,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../lib/auth';
+import { startTrial, TRIAL_ALREADY_USED } from '../lib/billing';
 import {
   ANNUAL_NGN,
-  FOUNDING_WEEKLY_NGN,
   PAYMENTS_ENABLED,
-  PRICING_PLANS,
   TRIAL_DAYS,
   WEEKLY_NGN,
 } from '../lib/pricing';
@@ -36,19 +32,24 @@ import { Badge, Button, Card, Text } from './ui';
 export function PaywallModal() {
   const router = useRouter();
   const { isPaywallVisible, closePaywall } = useBetStore();
+  const authUser = useAuth((s) => s.user);
   const { tokens } = useTheme();
 
   const [selectedPlanId, setSelectedPlanId] = useState<'weekly' | 'annual'>('annual');
   const [email, setEmail] = useState('');
   const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [needsPaidConfirm, setNeedsPaidConfirm] = useState(false);
   const [realRecord, setRealRecord] = useState<{ beatClosingPct: string } | null>(null);
 
   // Fetch record on open to check if real data exists
   useEffect(() => {
     if (isPaywallVisible) {
       setWaitlistStatus('idle');
+      setCheckoutLoading(false);
       setErrorMessage('');
+      setNeedsPaidConfirm(false);
       getTrackRecord().then((res) => {
         if (!res.isMock && res.picks.length > 0) {
           const stats = calculateRecordStats(res.picks);
@@ -59,6 +60,38 @@ export function PaywallModal() {
       });
     }
   }, [isPaywallVisible]);
+
+  const handleStartTrial = async () => {
+    if (!authUser) {
+      closePaywall();
+      router.push('/auth');
+      return;
+    }
+
+    setCheckoutLoading(true);
+    setErrorMessage('');
+    try {
+      await startTrial(selectedPlanId, needsPaidConfirm);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to start checkout. Please try again.';
+      if (msg === TRIAL_ALREADY_USED) {
+        setNeedsPaidConfirm(true);
+      } else {
+        setErrorMessage(msg);
+      }
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
+
+  const selectedPrice = selectedPlanId === 'annual' ? ANNUAL_NGN : WEEKLY_NGN;
+  const selectedPeriodWord = selectedPlanId === 'annual' ? 'year' : 'week';
+  const trialEndDate = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Africa/Lagos',
+  });
 
   const handleJoinWaitlist = async () => {
     if (!email.trim() || !email.includes('@')) {
@@ -80,28 +113,24 @@ export function PaywallModal() {
 
   const handleViewFullRecord = () => {
     closePaywall();
-    router.push('/(tabs)/record');
+    router.push('/app/(tabs)/record');
   };
 
   const benefits = [
     {
-      title: 'Every pick and league',
-      subtitle: 'Free tier gets 3 picks a day',
+      title: 'Every Pro pick, unlocked',
+      subtitle: 'Free accounts see a limited set of picks',
     },
     {
-      title: 'Instant edge alerts',
-      subtitle: 'Push notification the minute a line opens',
+      title: 'Model breakdown always open',
+      subtitle: 'Fair odds, model probability and edge score',
     },
     {
-      title: 'Show the math always open',
-      subtitle: 'Fair odds, model probabilities, and edge score',
+      title: 'Multi-book Odds Matrix',
+      subtitle: 'Compare prices across the books in our feed',
     },
     {
-      title: 'Props and line-move radar',
-      subtitle: 'Player props and market-wide steam tracker',
-    },
-    {
-      title: 'SportyBet / Bet9ja / 1xBet lines vs fair odds',
+      title: 'SportyBet / Bet9ja / 1xBet comparison',
       subtitle: 'Local bookmaker price comparison',
       comingSoon: true,
     },
@@ -290,29 +319,76 @@ export function PaywallModal() {
               </TouchableOpacity>
             </View>
 
-            {/* Founding Price Note */}
-            <View
-              style={[
-                styles.foundingNoteBox,
-                {
-                  backgroundColor: tokens.colors.surfaceInset,
-                  borderColor: tokens.colors.border,
-                },
-              ]}
-            >
-              <Sparkles size={14} color={tokens.colors.tertiary} />
-              <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
-                First 200 subscribers get Founding Member rate of{' '}
-                <Text variant="dataSm" tone="brand" style={{ fontWeight: '700' }}>
-                  ₦{FOUNDING_WEEKLY_NGN.toLocaleString()}/week
-                </Text>{' '}
-                for life ({TRIAL_DAYS}-day free trial, no card needed).
-              </Text>
-            </View>
-
-            {/* Waitlist Mode Form (PAYMENTS_ENABLED = false) */}
-            {!PAYMENTS_ENABLED ? (
+            {/* Trial / Payment Action or Waitlist Fallback */}
+            {PAYMENTS_ENABLED ? (
               <View style={styles.waitlistContainer}>
+                <View
+                  style={[
+                    styles.foundingNoteBox,
+                    {
+                      backgroundColor: tokens.colors.surfaceInset,
+                      borderColor: tokens.colors.border,
+                    },
+                  ]}
+                >
+                  <CreditCard size={15} color={tokens.colors.primary} />
+                  {needsPaidConfirm ? (
+                    <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
+                      You have already used your free trial, so there is no trial this time. Subscribing now charges ₦{selectedPrice.toLocaleString()} to your card today, then ₦{selectedPrice.toLocaleString()} per {selectedPeriodWord}. Cancel any time in More.
+                    </Text>
+                  ) : (
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text variant="title" style={{ fontSize: 13 }}>
+                        {TRIAL_DAYS} days free, then ₦{selectedPrice.toLocaleString()} per {selectedPeriodWord}
+                      </Text>
+                      <Text variant="bodySm" tone="secondary">
+                        Add your card now to start. Your trial ends on {trialEndDate} and you pay ₦0 until then. Cancel any time before that date and you pay nothing.
+                      </Text>
+                      <Text variant="bodySm" tone="secondary">
+                        To confirm your card, Paystack takes a ₦50 check. We refund it straight away (your bank can take a few days to show it). One free trial per account and per card.
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {errorMessage ? (
+                  <Text
+                    variant="bodySm"
+                    tone="negative"
+                    style={{ marginLeft: 4, marginBottom: 8 }}
+                  >
+                    {errorMessage}
+                  </Text>
+                ) : null}
+
+                <Button
+                  label={
+                    !authUser
+                      ? 'Sign in to start your free trial'
+                      : needsPaidConfirm
+                        ? `Subscribe now for ₦${selectedPrice.toLocaleString()}`
+                        : 'Add card with Paystack'
+                  }
+                  variant="primary"
+                  fullWidth
+                  loading={checkoutLoading}
+                  onPress={handleStartTrial}
+                  icon={<Zap size={16} color={tokens.colors.onPrimary} />}
+                />
+              </View>
+            ) : (
+              <View style={styles.waitlistContainer}>
+                <View
+                  style={[
+                    styles.foundingNoteBox,
+                    { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border, marginBottom: 10 },
+                  ]}
+                >
+                  <CreditCard size={15} color={tokens.colors.textTertiary} />
+                  <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
+                    Payments are not live yet (card payments are not configured on this site). Nothing can be charged. Join the waitlist and we will email you when the {TRIAL_DAYS}-day free trial opens.
+                  </Text>
+                </View>
                 {waitlistStatus === 'success' ? (
                   <Card
                     elevation="inset"
@@ -330,7 +406,7 @@ export function PaywallModal() {
                       tone="secondary"
                       style={{ textAlign: 'center', marginTop: 4 }}
                     >
-                      We'll email you the moment the founding member spots open.
+                      We'll email you the moment early access spots open.
                     </Text>
                   </Card>
                 ) : (
@@ -388,7 +464,7 @@ export function PaywallModal() {
                   </View>
                 )}
               </View>
-            ) : null}
+            )}
 
             {/* Secondary Button */}
             <TouchableOpacity
@@ -397,12 +473,15 @@ export function PaywallModal() {
               activeOpacity={0.7}
             >
               <Text variant="body" tone="secondary" style={styles.secondaryBtnText}>
-                Keep free: 3 picks a day + full record
+                Keep using the free version
               </Text>
             </TouchableOpacity>
 
             {/* Footer Disclaimer */}
             <View style={styles.footerWrap}>
+              <Text variant="bodySm" tone="secondary" style={[styles.footerText, { marginBottom: 4 }]}>
+                EdgePoint is an analysis and odds-comparison tool. You can't place bets or stake money on EdgePoint.
+              </Text>
               <Text variant="bodySm" tone="tertiary" style={styles.footerText}>
                 Analysis, not betting advice. Edges can lose.
               </Text>

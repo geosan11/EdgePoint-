@@ -101,7 +101,6 @@ export interface Prediction {
   edge_delta?: number;
   ev_percentage: number;
   edge_score: number; // 0 - 100
-  recommended_units: number;
   tier: Tier;
   status: 'pending' | 'won' | 'lost' | 'push' | 'void';
   commence_time: string;
@@ -129,7 +128,6 @@ export interface CuratedParlay {
   model_win_probability: number;
   combined_ev_percentage: number;
   correlation_score: number;
-  recommended_units: number;
   tier: Tier;
   status: 'pending' | 'won' | 'lost';
   summary_analysis?: string;
@@ -154,21 +152,6 @@ export interface LineMovement {
   created_at: string;
 }
 
-export interface TrackerBet {
-  id: string;
-  date: string;
-  fixture: string;
-  prop: string;
-  sport: Sport;
-  odds: number;
-  stake: number; // in unit or currency
-  stakeUnits: number;
-  result: 'won' | 'lost' | 'pending';
-  pnl: number;
-  modelEdge: number;
-  closingLineValue?: number; // CLV %
-}
-
 export interface LeagueTrendInsight {
   id: string;
   sport: Sport;
@@ -188,8 +171,6 @@ export interface UserProfile {
   subscriptionTier: 'free' | 'edgepoint_pro';
   subscriptionStatus: 'free' | 'active' | 'trialing' | 'past_due' | 'canceled';
   currentPeriodEnd?: string;
-  bankroll: number;
-  unitSize: number;
   currency: 'USD' | 'NGN';
 }
 
@@ -218,8 +199,8 @@ export interface CommunityPost {
   authorName: string;
   authorUsername: string;
   authorBadge: 'verified_sharp' | 'pro_capper' | 'algo_model';
-  authorWinRate: number;
-  authorRoi: number;
+  authorWinRate?: number;
+  authorRoi?: number;
   createdAt: string;
   type: 'prediction' | 'news';
   league: 'NBA' | 'Premier League';

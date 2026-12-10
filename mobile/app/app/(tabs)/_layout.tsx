@@ -24,7 +24,10 @@ export default function TabLayout() {
           bottom: Platform.select({ ios: 24, default: 12 }),
           left: 10,
           right: 10,
-          height: 60,
+          maxWidth: 500,
+          alignSelf: 'center',
+          ...(Platform.OS === 'web' ? { marginHorizontal: 'auto' as any } : {}),
+          height: 62,
           borderRadius: 20,
           backgroundColor: '#FFFFFF',
           borderWidth: 1,
@@ -44,7 +47,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: inactiveColor,
         tabBarLabelStyle: {
           fontWeight: '600',
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: -0.2,
           marginTop: 1,
         },
@@ -94,11 +97,11 @@ export default function TabLayout() {
         }}
       />
 
-      {/* 4. Scanner (placeholder) */}
+      {/* 4. Odds Scanner */}
       <Tabs.Screen
         name="scanner"
         options={{
-          title: 'Scanner',
+          title: 'Odds Scanner',
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
               <ScanSearch size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />

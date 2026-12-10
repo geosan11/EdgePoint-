@@ -16,11 +16,11 @@ import {
   TrendingUp,
   XCircle,
 } from 'lucide-react-native';
-import { Badge, Card, MetricTile, Text } from '../../components/ui';
-import { calculateRecordStats, filterPicksByPeriod, RecordPeriod } from '../../lib/record';
-import { getTrackRecord } from '../../lib/supabase';
-import { RecordPick } from '../../lib/types';
-import { useTheme } from '../../stores/useThemeStore';
+import { Badge, Card, MetricTile, Text } from '../../../components/ui';
+import { calculateRecordStats, filterPicksByPeriod, RecordPeriod } from '../../../lib/record';
+import { getTrackRecord } from '../../../lib/supabase';
+import { RecordPick } from '../../../lib/types';
+import { useTheme } from '../../../stores/useThemeStore';
 
 export default function RecordScreen() {
   const { tokens } = useTheme();
@@ -65,6 +65,7 @@ export default function RecordScreen() {
   const stats = useMemo(() => {
     return calculateRecordStats(filteredPicks);
   }, [filteredPicks]);
+  const noData = stats.settledPicks === 0;
 
   const periods: { label: string; value: RecordPeriod }[] = [
     { label: '30 days', value: '30d' },
@@ -129,7 +130,7 @@ export default function RecordScreen() {
               >
                 <Info size={13} color={tokens.colors.textSecondary} />
                 <Text variant="bodySm" tone="secondary">
-                  Example data · Sample audited history while live sync connects.
+                  Sample view · live picks appear here once the board is connected.
                 </Text>
               </View>
             ) : null}
@@ -186,7 +187,7 @@ export default function RecordScreen() {
                     BEAT CLOSING LINE
                   </Text>
                   <Text variant="dataHero" tone="brand" style={styles.metricVal}>
-                    {stats.beatClosingFormatted}
+                    {noData ? '—' : stats.beatClosingFormatted}
                   </Text>
                   <Text variant="bodySm" tone="tertiary">
                     {stats.beatClosingCount} of {stats.settledWithClosingCount} settled picks
@@ -206,10 +207,10 @@ export default function RecordScreen() {
                     HIT RATE
                   </Text>
                   <Text variant="dataHero" style={styles.metricVal}>
-                    {stats.hitRateFormatted}
+                    {noData ? '—' : stats.hitRateFormatted}
                   </Text>
                   <Text variant="bodySm" tone="tertiary">
-                    vs {stats.avgModelProbFormatted} expected
+                    {noData ? 'No settled picks yet' : 'vs ' + stats.avgModelProbFormatted + ' expected'}
                   </Text>
                 </View>
               </View>
@@ -232,10 +233,10 @@ export default function RecordScreen() {
                     tone={stats.returnPerPickUnits >= 0 ? 'brand' : 'negative'}
                     style={styles.metricVal}
                   >
-                    {stats.returnPerPickFormatted}
+                    {noData ? '—' : stats.returnPerPickFormatted}
                   </Text>
                   <Text variant="bodySm" tone="tertiary">
-                    Flat 1 unit ({stats.roiFormatted} ROI)
+                    {noData ? 'Shown once picks settle' : 'Average per pick (' + stats.roiFormatted + ' ROI)'}
                   </Text>
                 </View>
 

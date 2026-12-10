@@ -115,7 +115,7 @@ export const useCommunityStore = create<CommunityState>()(
         const newPost: CommunityPost = {
           id: `post-user-${Date.now()}`,
           authorId: 'user-me',
-          authorName: 'Quantitative Bettor',
+          authorName: 'Quantitative Analyst',
           authorUsername: 'You',
           authorBadge: 'pro_capper',
           authorWinRate: 65.5,

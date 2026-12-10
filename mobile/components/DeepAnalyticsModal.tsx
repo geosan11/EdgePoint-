@@ -245,18 +245,6 @@ export function DeepAnalyticsModal({ visible, onClose, prediction }: DeepAnalyti
                     +{prediction.ev_percentage.toFixed(1)}% EV Edge
                   </Text>
                 </View>
-
-                <View style={[styles.bookCol, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-                  <Text variant="label" tone="tertiary">
-                    1/4 KELLY
-                  </Text>
-                  <Text variant="dataMd" tone="warning">
-                    {prediction.recommended_units} Units
-                  </Text>
-                  <Text variant="label" tone="secondary">
-                    Risk-Managed
-                  </Text>
-                </View>
               </View>
             </Card>
           </ScrollView>
@@ -372,7 +360,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   barValText: {
-    fontSize: 9,
+    fontSize: 12,
     marginBottom: 2,
   },
   barTrack: {
@@ -387,7 +375,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   barLabelText: {
-    fontSize: 8,
+    fontSize: 12,
     marginTop: 4,
   },
   legendRow: {

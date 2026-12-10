@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AlertCircle, Check, Flame, Radio, Sparkles, TrendingUp, Zap } from 'lucide-react-native';
-import { MatchCard } from '../../components/ui/MatchCard';
-import { getBookColumns } from '../../lib/books';
-import { getPrimaryOdds } from '../../lib/homeSelectors';
-import { getFixtures } from '../../lib/supabase';
-import { MatchFixture } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
-import { todayTheme } from '../../theme/todayTheme';
+import { MatchCard } from '../../../components/ui/MatchCard';
+import { getBookColumns } from '../../../lib/books';
+import { getPrimaryOdds } from '../../../lib/homeSelectors';
+import { getFixtures } from '../../../lib/supabase';
+import { MatchFixture } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
+import { todayTheme } from '../../../theme/todayTheme';
 
 // 'all' | 'live' | a league display name
 type FilterType = string;
@@ -126,10 +126,10 @@ export default function MatchesScreen() {
           <View style={styles.sampleBannerLeft}>
             <AlertCircle size={12} color={todayTheme.colors.sampleAmber} />
             <Text style={styles.sampleBannerTitle}>Sample data active</Text>
-            <Text style={styles.sampleBannerSubtext}>· Mock slates for layout demo</Text>
+            <Text style={styles.sampleBannerSubtext}>· Example slate, not live odds</Text>
           </View>
           <View style={styles.samplePill}>
-            <Text style={styles.samplePillText}>SAMPLE SLATE</Text>
+            <Text style={styles.samplePillText}>SAMPLE</Text>
           </View>
         </View>
       ) : null}
@@ -417,13 +417,13 @@ const styles = StyleSheet.create({
   },
   sampleBannerTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
     letterSpacing: 0.2,
   },
   sampleBannerSubtext: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textSecondary,
   },
   samplePill: {
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
   },
   samplePillText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 12,
     color: '#000000',
     letterSpacing: 0.5,
   },
@@ -461,13 +461,13 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 12,
     color: todayTheme.colors.primary,
     letterSpacing: 0.6,
   },
   statusSubtext: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   statusRight: {
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   edgeBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   listContainer: {
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textSecondary,
   },
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   },
   tickerSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
   },
   tickerScroll: {
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tickerCard: {
-    width: 148,
+    width: 172,
     padding: 10,
     borderRadius: 8,
     backgroundColor: todayTheme.colors.surface,
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     borderLeftColor: todayTheme.colors.liveCyan,
   },
   tickerTopRow: {
-    flexDirection: 'row',
+    flexDirection: "row", flexWrap: "wrap", gap: 4,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 6,
@@ -569,12 +569,12 @@ const styles = StyleSheet.create({
   },
   tickerLiveText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8.5,
+    fontSize: 12,
     color: todayTheme.colors.liveCyan,
   },
   tickerLeagueText: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 8.5,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   tickerMiniSample: {
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   tickerMiniSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
   },
   tickerScoreRow: {
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   tickerTeamName: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10.5,
+    fontSize: 12,
     color: todayTheme.colors.textPrimary,
   },
   tickerScoreText: {
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
   },
   tickerVs: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 9,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
     paddingHorizontal: 4,
   },
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
   },
   noLiveText: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   sharpAlertCard: {
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   },
   sharpAlertTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.primary,
   },
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   sharpSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
     letterSpacing: 0.3,
   },
@@ -728,12 +728,12 @@ const styles = StyleSheet.create({
   },
   sharpEdgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   sharpProbText: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   sharpWatchlistBtn: {
@@ -753,13 +753,13 @@ const styles = StyleSheet.create({
   },
   sharpWatchlistBtnText: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.primary,
   },
   sharpWatchlistBtnTextActive: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.onPrimary,
   },
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.textSecondary,
   },
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   },
   countBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   countBadgeTextActive: {
@@ -822,13 +822,13 @@ const styles = StyleSheet.create({
   },
   boardHeaderTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textTertiary,
   },
   boardHeaderCount: {
     fontFamily: todayTheme.fonts.mono.medium,
-    fontSize: 9,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   emptyContainer: {
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
   },
   emptyDesc: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
     textAlign: 'center',
     marginBottom: 14,
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
   },
   emptyResetText: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   footerWrap: {
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
     textAlign: 'center',
   },

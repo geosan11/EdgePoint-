@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Crown, Layers, Moon, Sun, Zap } from 'lucide-react-native';
 import { usePathname, useRouter, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,10 +10,10 @@ import { Badge, Text } from './ui';
 
 export function isLightScreenRoute(pathname?: string | null, segments?: string[] | null): boolean {
   if (pathname) {
-    if (pathname === '/' || pathname === '/(tabs)' || pathname === '/(tabs)/index') return true;
-    if (pathname === '/profile' || pathname === '/(tabs)/profile') return true;
-    if (pathname === '/scanner' || pathname === '/(tabs)/scanner') return true;
-    if (pathname.startsWith('/match/') || pathname === '/match') return true;
+    if (pathname === '/' || pathname === '/app' || pathname === '/app/(tabs)' || pathname === '/app/(tabs)/index') return true;
+    if (pathname === '/profile' || pathname === '/app/profile' || pathname === '/app/(tabs)/profile') return true;
+    if (pathname === '/scanner' || pathname === '/app/scanner' || pathname === '/app/(tabs)/scanner') return true;
+    if (pathname.startsWith('/app/match/') || pathname.startsWith('/match/')) return true;
   }
   if (segments && segments.length > 0) {
     if (segments[0] === 'match') return true;
@@ -41,6 +41,8 @@ export function Header() {
   const toggleCurrency = () => setCurrency(currency === 'NGN' ? 'USD' : 'NGN');
 
   const topInset = Math.max(insets.top, 8);
+  const { width } = useWindowDimensions();
+  const compact = width < 440;
 
   return (
     <ThemeContext.Provider value={activeTokens}>
@@ -61,7 +63,7 @@ export function Header() {
             <Text variant="headline" style={[styles.brandTitle, { color: activeTokens.colors.textPrimary }]}>
               EDGEPOINT<Text variant="headline" style={{ fontWeight: '900', color: activeTokens.colors.primary }}>+</Text>
             </Text>
-            <View
+            {compact ? null : (<View
               style={[
                 styles.terminalTag,
                 {
@@ -74,9 +76,9 @@ export function Header() {
             >
               <View style={[styles.pulseDot, { backgroundColor: activeTokens.colors.primary }]} />
               <Text variant="label" style={[styles.liveText, { color: activeTokens.colors.primary }]}>
-                QUANT ENGINE
+                ANALYSIS
               </Text>
-            </View>
+            </View>)}
           </View>
         </View>
 
@@ -91,7 +93,7 @@ export function Header() {
             activeOpacity={0.7}
           >
             <Text variant="label" style={{ color: activeTokens.colors.primary }}>
-              {currency === 'NGN' ? '₦ NGN' : '$ USD'}
+              {currency === 'NGN' ? 'NGN' : 'USD'}
             </Text>
           </TouchableOpacity>
 
@@ -132,7 +134,7 @@ export function Header() {
                 borderColor: slipLegs.length > 0 ? activeTokens.colors.primary : activeTokens.colors.border,
               },
             ]}
-            onPress={() => router.push('/(tabs)/tracker')}
+            onPress={() => router.push('/app/(tabs)/tracker')}
             activeOpacity={0.7}
           >
             <Layers size={16} color={slipLegs.length > 0 ? activeTokens.colors.primary : activeTokens.colors.textSecondary} />
@@ -157,10 +159,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
+    width: '100%',
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
   },
   brandTitleWrap: {
     flexDirection: 'row',
@@ -187,13 +194,14 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   liveText: {
-    fontSize: 8,
-    letterSpacing: 0.8,
+    fontSize: 12,
+    letterSpacing: 0.6,
   },
   rightControls: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   smallButton: {
     height: 32,
@@ -224,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   slipCount: {
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '800',
   },
 });

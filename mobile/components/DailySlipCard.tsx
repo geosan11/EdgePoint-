@@ -24,7 +24,7 @@ export function DailySlipCard({ parlay }: DailySlipCardProps) {
       return;
     }
     useBetStore.setState({ slipLegs: parlay.legs });
-    router.push('/(tabs)/tracker');
+    router.push('/app/(tabs)/tracker');
   };
 
   return (

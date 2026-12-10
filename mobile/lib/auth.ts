@@ -16,19 +16,25 @@ interface AuthState {
 
 let listenerAttached = false;
 
-/** Reads Pro status from public.profiles (kept current by the RevenueCat webhook). */
+/** Reads Pro status from public.profiles (kept current by billing webhooks). */
 export async function refreshProFromProfile(user: User | null): Promise<boolean> {
-  if (!user || !isSupabaseConfigured) return false;
+  if (!user || !isSupabaseConfigured) {
+    useBetStore.getState().setPro(false);
+    return false;
+  }
   const { data, error } = await supabase
     .from('profiles')
     .select('subscription_tier, subscription_status, subscription_period_end')
     .eq('id', user.id)
     .maybeSingle();
-  if (error || !data) return false;
+  if (error || !data) {
+    useBetStore.getState().setPro(false);
+    return false;
+  }
   const active = data.subscription_status === 'active' || data.subscription_status === 'trialing';
   const notExpired = !data.subscription_period_end || new Date(data.subscription_period_end).getTime() > Date.now();
   const isPro = data.subscription_tier === 'edgepoint_pro' && active && notExpired;
-  if (isPro) useBetStore.getState().setPro(true);
+  useBetStore.getState().setPro(isPro);
   return isPro;
 }
 

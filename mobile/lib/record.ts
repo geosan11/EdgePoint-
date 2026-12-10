@@ -92,7 +92,7 @@ export function calculateRecordStats(picks: RecordPick[]): RecordStats {
   const avgModelProbPct = avgModelProb * 100;
   const avgModelProbFormatted = `${avgModelProbPct.toFixed(1)}%`;
 
-  // 3. Return per pick (flat 1.0 unit stake at posted odds)
+  // 3. Return per pick (flat 1.0 unit at posted odds)
   // For each won pick: profit = +(posted_odds - 1)
   // For each lost pick: profit = -1.0
   let totalUnitsPnl = 0;

@@ -18,16 +18,16 @@ import {
   Users,
   Zap,
 } from 'lucide-react-native';
-import { CommunityFeedCard } from '../../components/CommunityFeedCard';
-import { CreatePostModal } from '../../components/CreatePostModal';
-import { DevigCalculator } from '../../components/DevigCalculator';
-import { SteamCard } from '../../components/SteamCard';
-import { TipsterCard } from '../../components/TipsterCard';
-import { Badge, Button, Card, Text } from '../../components/ui';
-import { getInsights, getLineMovements } from '../../lib/supabase';
-import { LeagueTrendInsight, LineMovement } from '../../lib/types';
-import { useCommunityStore } from '../../stores/useCommunityStore';
-import { useTheme } from '../../stores/useThemeStore';
+import { CommunityFeedCard } from '../../../components/CommunityFeedCard';
+import { CreatePostModal } from '../../../components/CreatePostModal';
+import { DevigCalculator } from '../../../components/DevigCalculator';
+import { SteamCard } from '../../../components/SteamCard';
+import { TipsterCard } from '../../../components/TipsterCard';
+import { Badge, Button, Card, Text } from '../../../components/ui';
+import { getInsights, getLineMovements } from '../../../lib/supabase';
+import { LeagueTrendInsight, LineMovement } from '../../../lib/types';
+import { useCommunityStore } from '../../../stores/useCommunityStore';
+import { useTheme } from '../../../stores/useThemeStore';
 
 type CommunityView = 'feed' | 'tipsters' | 'steam' | 'devig' | 'trends';
 type FeedFilter = 'all' | 'predictions' | 'news' | 'subscribed';
@@ -76,9 +76,9 @@ export default function InsightsScreen() {
   });
 
   const viewOptions: { label: string; value: CommunityView }[] = [
-    { label: 'SYNDICATE FEED', value: 'feed' },
-    { label: 'TOP TIPSTERS 👑', value: 'tipsters' },
-    { label: 'LINE STEAM RADAR ⚡', value: 'steam' },
+    { label: 'FEED', value: 'feed' },
+    { label: 'ANALYSTS', value: 'tipsters' },
+    { label: 'LINE MOVES ⚡', value: 'steam' },
     { label: 'DEVIG CALCULATOR 🧮', value: 'devig' },
     { label: 'LEAGUE TRENDS 📊', value: 'trends' },
   ];
@@ -92,6 +92,9 @@ export default function InsightsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.colors.background }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 16, marginTop: 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A', backgroundColor: '#FFFBEB' }}>
+        <Text style={{ fontSize: 12, fontWeight: '600', color: '#92400E' }}>Sample community content · not live posts or results</Text>
+      </View>
       {/* 1. Top Primary Section Tabs */}
       <View style={[styles.navBar, { borderBottomColor: tokens.colors.border, backgroundColor: tokens.colors.surfaceInset }]}>
         <ScrollView
@@ -139,10 +142,10 @@ export default function InsightsScreen() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Sparkles size={14} color={tokens.colors.primary} />
-                    <Text variant="title">Sharp Community Intel</Text>
+                    <Text variant="title">Community Intel</Text>
                   </View>
                   <Text variant="bodySm" tone="secondary">
-                    Publish your quantitative pick or breaking sports news.
+                    Share a pick or sports news with the community.
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -236,10 +239,10 @@ export default function InsightsScreen() {
             <View style={styles.tipstersHeader}>
               <View style={styles.tipstersTitleRow}>
                 <Users size={16} color={tokens.colors.primary} />
-                <Text variant="headlineSm">Verified Sharp Leaderboard</Text>
+                <Text variant="headlineSm">Community Analysts</Text>
               </View>
               <Text variant="bodySm" tone="secondary">
-                Audited win rates, 30-day ROI, and closing line value (CLV). Subscribe to receive locked VIP predictions.
+                Sample analysts for layout preview. No performance figures are shown.
               </Text>
             </View>
           }
