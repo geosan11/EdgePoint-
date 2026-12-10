@@ -20,15 +20,13 @@ Cross-platform iOS & Android mobile application for **EdgePoint+** (+EV Sports B
   - **EdgeScore (0–100)** badge
   - **EdgeDelta ($\Delta$)** margin discrepancy
   - **Best Sportsbook Odds** vs **Fair Model Odds**
-  - **Fractional Kelly** recommended unit stake
   - Gated Pro overlay for non-paying users
-  - Instant "+ Add to Slip" button
+  - Instant "Watchlist" button
 
 ### 2. PointBlank Parlay Builder (`app/(tabs)/parlay.tsx`)
 - **The Daily Slip**: Algorithmically curated cross-league anchor parlay with staggered start times and correlation boosts.
 - **Custom Parlay Builder**:
   - Live calculations of combined decimal odds, model win probability, and joint EV%.
-  - Bankroll stake & return calculator in Nigerian Naira (₦).
 
 ### 3. EdgeRadar Steam Tracker (`app/(tabs)/radar.tsx`)
 - Real-time stream of sharp book (Pinnacle) steam line shifts.
@@ -37,7 +35,6 @@ Cross-platform iOS & Android mobile application for **EdgePoint+** (+EV Sports B
 
 ### 4. EdgePoint+ Paywall & Profile (`app/(tabs)/profile.tsx`)
 - Subscription status management linked to **RevenueCat** and Supabase.
-- Bankroll and 1.0 unit size configurator.
 - Developer sandbox toggle to simulate Pro entitlement instantly.
 - Google & Apple authentication triggers.
 

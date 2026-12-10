@@ -128,7 +128,7 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.quickLinkText}>
               <Text variant="headlineSm" style={styles.quickLinkTitle}>Track Record</Text>
-              <Text variant="bodySm" tone="secondary">Historical CLV and ROI verification</Text>
+              <Text variant="bodySm" tone="secondary">Every posted pick and its result</Text>
             </View>
             <ChevronRight size={18} color={tokens.colors.textTertiary} />
           </TouchableOpacity>
@@ -143,7 +143,7 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.quickLinkText}>
               <Text variant="headlineSm" style={styles.quickLinkTitle}>Community Intel</Text>
-              <Text variant="bodySm" tone="secondary">Verified sharp consensus and feed</Text>
+              <Text variant="bodySm" tone="secondary">Community notes and discussion</Text>
             </View>
             <ChevronRight size={18} color={tokens.colors.textTertiary} />
           </TouchableOpacity>

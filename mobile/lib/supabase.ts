@@ -56,7 +56,7 @@ export const MOCK_FIXTURES: MatchFixture[] = [
     homeScore: 88,
     status: 'live',
     gameClock: 'Q3 5:12',
-    commenceTime: 'Tonight, 10:30 PM ET',
+    commenceTime: 'Tonight, 9:30 PM WAT',
     stadium: 'Crypto.com Arena',
     dataSource: 'sample',
     markets: {
@@ -90,7 +90,7 @@ export const MOCK_FIXTURES: MatchFixture[] = [
     homeScore: 2,
     status: 'live',
     gameClock: "72'",
-    commenceTime: 'Today, 12:30 PM ET',
+    commenceTime: 'Today, 6:30 PM WAT',
     stadium: 'Emirates Stadium',
     dataSource: 'sample',
     markets: {
@@ -119,7 +119,7 @@ export const MOCK_FIXTURES: MatchFixture[] = [
     awayTeam: 'Boston Celtics',
     homeTeam: 'New York Knicks',
     status: 'upcoming',
-    commenceTime: 'Tonight, 7:30 PM ET',
+    commenceTime: 'Tonight, 8:00 PM WAT',
     stadium: 'Madison Square Garden',
     dataSource: 'sample',
     markets: {
@@ -150,7 +150,7 @@ export const MOCK_FIXTURES: MatchFixture[] = [
     awayTeam: 'Liverpool',
     homeTeam: 'Manchester City',
     status: 'upcoming',
-    commenceTime: 'Tomorrow, 11:30 AM ET',
+    commenceTime: 'Tomorrow, 5:30 PM WAT',
     stadium: 'Etihad Stadium',
     dataSource: 'sample',
     markets: {
@@ -177,7 +177,7 @@ export const MOCK_FIXTURES: MatchFixture[] = [
     awayTeam: 'Denver Nuggets',
     homeTeam: 'Oklahoma City Thunder',
     status: 'upcoming',
-    commenceTime: 'Tomorrow, 9:00 PM ET',
+    commenceTime: 'Tomorrow, 9:00 PM WAT',
     stadium: 'Paycom Center',
     dataSource: 'sample',
     markets: {
@@ -228,7 +228,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 86.5,
     tier: 'free',
     status: 'pending',
-    commence_time: 'Tonight, 10:30 PM ET',
+    commence_time: 'Tonight, 9:30 PM WAT',
     analysis_notes: {
       l5_avg: 29.4,
       opp_def_rank: 22,
@@ -258,7 +258,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 89.0,
     tier: 'free',
     status: 'pending',
-    commence_time: 'Today, 12:30 PM ET',
+    commence_time: 'Today, 6:30 PM WAT',
     analysis_notes: {
       combined_xg: 3.3,
       home_xg: 1.95,
@@ -289,7 +289,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 87.0,
     tier: 'pro',
     status: 'pending',
-    commence_time: 'Tonight, 7:30 PM ET',
+    commence_time: 'Tonight, 8:00 PM WAT',
     analysis_notes: {
       l5_avg: 31.2,
       opp_def_rank: 18,
@@ -318,7 +318,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 91.5,
     tier: 'pro',
     status: 'pending',
-    commence_time: 'Tomorrow, 11:30 AM ET',
+    commence_time: 'Tomorrow, 5:30 PM WAT',
     analysis_notes: {
       home_scoring_prob: 0.86,
       away_scoring_prob: 0.81,
@@ -348,7 +348,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 88.5,
     tier: 'pro',
     status: 'pending',
-    commence_time: 'Tomorrow, 9:00 PM ET',
+    commence_time: 'Tomorrow, 9:00 PM WAT',
     analysis_notes: {
       l5_avg: 51.6,
       opp_def_rank: 8,
@@ -379,7 +379,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
     edge_score: 89.5,
     tier: 'pro',
     status: 'pending',
-    commence_time: 'Tomorrow, 11:30 AM ET',
+    commence_time: 'Tomorrow, 5:30 PM WAT',
     analysis_notes: {
       l5_avg: 2.6,
       box_touches_p90: 8.4,

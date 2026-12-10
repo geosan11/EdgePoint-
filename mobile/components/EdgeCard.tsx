@@ -267,7 +267,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
         </TouchableOpacity>
 
         <Button
-          label={inSlip ? 'On Watchlist ✓' : '+ Watchlist'}
+          label={inSlip ? 'On Watchlist' : 'Watchlist'}
           variant={inSlip ? 'primary' : 'primary'}
           icon={inSlip ? <Check size={16} color={tokens.colors.onPrimary} /> : <Plus size={16} color={tokens.colors.onPrimary} />}
           onPress={toggleSlip}

@@ -126,10 +126,10 @@ export default function MatchesScreen() {
           <View style={styles.sampleBannerLeft}>
             <AlertCircle size={12} color={todayTheme.colors.sampleAmber} />
             <Text style={styles.sampleBannerTitle}>Sample data active</Text>
-            <Text style={styles.sampleBannerSubtext}>· Mock slates for layout demo</Text>
+            <Text style={styles.sampleBannerSubtext}>· Example slate, not live odds</Text>
           </View>
           <View style={styles.samplePill}>
-            <Text style={styles.samplePillText}>SAMPLE SLATE</Text>
+            <Text style={styles.samplePillText}>SAMPLE</Text>
           </View>
         </View>
       ) : null}

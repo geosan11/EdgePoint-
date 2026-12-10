@@ -105,11 +105,8 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
           <View style={styles.edgePill}>
             <Zap size={11} color={todayTheme.colors.primary} />
             <Text style={styles.edgePillText}>
-              +{match.modelEdge.edgePct.toFixed(1)}% EDGE
+              +{match.modelEdge.edgePct.toFixed(1)}% EDGE{isSample ? ' · SAMPLE' : ''}
             </Text>
-            {isSample ? (
-              <Text style={styles.edgeSampleTag}>[SAMPLE]</Text>
-            ) : null}
           </View>
         ) : null}
       </View>
@@ -378,6 +375,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: todayTheme.colors.borderSubtle,
+    flexWrap: 'wrap',
+    rowGap: 6,
   },
   badgeWrap: {
     flexDirection: 'row',

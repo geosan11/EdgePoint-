@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Crown, Layers, Moon, Sun, Zap } from 'lucide-react-native';
 import { usePathname, useRouter, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,6 +41,8 @@ export function Header() {
   const toggleCurrency = () => setCurrency(currency === 'NGN' ? 'USD' : 'NGN');
 
   const topInset = Math.max(insets.top, 8);
+  const { width } = useWindowDimensions();
+  const compact = width < 440;
 
   return (
     <ThemeContext.Provider value={activeTokens}>
@@ -61,7 +63,7 @@ export function Header() {
             <Text variant="headline" style={[styles.brandTitle, { color: activeTokens.colors.textPrimary }]}>
               EDGEPOINT<Text variant="headline" style={{ fontWeight: '900', color: activeTokens.colors.primary }}>+</Text>
             </Text>
-            <View
+            {compact ? null : (<View
               style={[
                 styles.terminalTag,
                 {
@@ -74,9 +76,9 @@ export function Header() {
             >
               <View style={[styles.pulseDot, { backgroundColor: activeTokens.colors.primary }]} />
               <Text variant="label" style={[styles.liveText, { color: activeTokens.colors.primary }]}>
-                QUANT ENGINE
+                ANALYSIS
               </Text>
-            </View>
+            </View>)}
           </View>
         </View>
 
@@ -157,10 +159,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
+    width: '100%',
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
   },
   brandTitleWrap: {
     flexDirection: 'row',
@@ -187,13 +194,14 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   liveText: {
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 0.6,
   },
   rightControls: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   smallButton: {
     height: 32,
@@ -224,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   slipCount: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
 });

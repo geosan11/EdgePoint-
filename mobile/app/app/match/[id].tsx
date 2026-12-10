@@ -340,12 +340,12 @@ export default function MatchDetailScreen() {
 
         {/* Quant Edge & Pick Rating Card */}
         <Card className="bg-white border-[#E2E8F0] shadow-sm mb-4 p-5">
-          <View className="flex-row items-center justify-between mb-3">
+          <View className="flex-row flex-wrap items-center justify-between mb-3 gap-2">
             <View className="flex-row items-center">
               <View className="h-6 w-6 rounded-md bg-[#059669]/10 items-center justify-center mr-2">
                 <Sparkles size={14} color="#059669" />
               </View>
-              <Text className="text-sm font-bold text-[#0F172A]">Quant Model Valuation</Text>
+              <Text className="text-sm font-bold text-[#0F172A]">Model valuation</Text>
             </View>
 
             <Badge variant="green" className="px-2 py-0.5">
@@ -357,7 +357,7 @@ export default function MatchDetailScreen() {
           <View className="flex-row items-center justify-between bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0] mb-4">
             {/* Edge Rating / Score */}
             <View className="items-center flex-1">
-              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
                 {marketLabel} Edge
               </Text>
               {hasValidEdgeScore ? (
@@ -373,7 +373,7 @@ export default function MatchDetailScreen() {
 
             {/* Win Probability */}
             <View className="items-center flex-1">
-              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
                 Win Prob
               </Text>
               <Text className="text-base font-black text-[#0F172A]">
@@ -385,7 +385,7 @@ export default function MatchDetailScreen() {
 
             {/* Primary book line */}
             <View className="items-center flex-1">
-              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
                 {primaryLabel}
               </Text>
               <Text className="text-base font-black text-[#0F172A]">
@@ -397,7 +397,7 @@ export default function MatchDetailScreen() {
 
             {/* Fair Odds */}
             <View className="items-center flex-1">
-              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
+              <Text className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
                 Fair Odds
               </Text>
               <Text className="text-base font-black text-[#0284C7]">
@@ -448,7 +448,7 @@ export default function MatchDetailScreen() {
               </Text>
             </View>
             <Badge variant="outline" className="border-[#E2E8F0] bg-white px-2 py-0.5">
-              <Text className="text-[10px] font-bold text-[#475569]">Multi-Book</Text>
+              <Text className="text-[11px] font-bold text-[#475569]">Multi-Book</Text>
             </Badge>
           </View>
 
