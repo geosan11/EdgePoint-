@@ -417,13 +417,13 @@ const styles = StyleSheet.create({
   },
   sampleBannerTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.sampleAmber,
     letterSpacing: 0.2,
   },
   sampleBannerSubtext: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textSecondary,
   },
   samplePill: {
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
   },
   samplePillText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 11,
     color: '#000000',
     letterSpacing: 0.5,
   },
@@ -461,13 +461,13 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 11,
     color: todayTheme.colors.primary,
     letterSpacing: 0.6,
   },
   statusSubtext: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   statusRight: {
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   edgeBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 11,
     color: todayTheme.colors.primary,
   },
   listContainer: {
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textSecondary,
   },
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   },
   tickerSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 11,
     color: todayTheme.colors.sampleAmber,
   },
   tickerScroll: {
@@ -569,12 +569,12 @@ const styles = StyleSheet.create({
   },
   tickerLiveText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8.5,
+    fontSize: 11,
     color: todayTheme.colors.liveCyan,
   },
   tickerLeagueText: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 8.5,
+    fontSize: 11,
     color: todayTheme.colors.textTertiary,
   },
   tickerMiniSample: {
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   tickerMiniSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7,
+    fontSize: 11,
     color: todayTheme.colors.sampleAmber,
   },
   tickerScoreRow: {
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   tickerTeamName: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10.5,
+    fontSize: 12,
     color: todayTheme.colors.textPrimary,
   },
   tickerScoreText: {
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
   },
   tickerVs: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 9,
+    fontSize: 11,
     color: todayTheme.colors.textTertiary,
     paddingHorizontal: 4,
   },
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   },
   sharpAlertTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.primary,
   },
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   sharpSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8,
+    fontSize: 11,
     color: todayTheme.colors.sampleAmber,
     letterSpacing: 0.3,
   },
@@ -728,12 +728,12 @@ const styles = StyleSheet.create({
   },
   sharpEdgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9.5,
+    fontSize: 11,
     color: todayTheme.colors.primary,
   },
   sharpProbText: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   sharpWatchlistBtn: {
@@ -753,13 +753,13 @@ const styles = StyleSheet.create({
   },
   sharpWatchlistBtnText: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.primary,
   },
   sharpWatchlistBtnTextActive: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.onPrimary,
   },
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.textSecondary,
   },
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   },
   countBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 11,
     color: todayTheme.colors.textTertiary,
   },
   countBadgeTextActive: {
@@ -822,13 +822,13 @@ const styles = StyleSheet.create({
   },
   boardHeaderTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: todayTheme.colors.textTertiary,
   },
   boardHeaderCount: {
     fontFamily: todayTheme.fonts.mono.medium,
-    fontSize: 9,
+    fontSize: 11,
     color: todayTheme.colors.textTertiary,
   },
   emptyContainer: {
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
   },
   emptyResetText: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
   footerWrap: {

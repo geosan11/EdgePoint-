@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   caption: {
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 0.8,
   },
   edgePill: {

@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   sublabel: {
-    fontSize: 9,
+    fontSize: 11,
   },
   right: {
     flexDirection: 'row',

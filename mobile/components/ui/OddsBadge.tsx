@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bookText: {
-    fontSize: 8,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.3,
   },
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   edgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.2,
   },

@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   liveText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 11,
     color: todayTheme.colors.liveCyan,
     letterSpacing: 0.4,
   },
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   },
   inlineSampleText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7.5,
+    fontSize: 11,
     color: todayTheme.colors.sampleAmber,
   },
   commenceText: {
@@ -439,13 +439,13 @@ const styles = StyleSheet.create({
   },
   edgePillText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.primary,
     letterSpacing: 0.3,
   },
   edgeSampleTag: {
     fontFamily: todayTheme.fonts.mono.regular,
-    fontSize: 8,
+    fontSize: 11,
     color: todayTheme.colors.sampleAmber,
     marginLeft: 2,
   },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   },
   stadiumText: {
     fontFamily: todayTheme.fonts.hanken.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: todayTheme.colors.textTertiary,
   },
   oddsBoard: {
@@ -501,13 +501,13 @@ const styles = StyleSheet.create({
   },
   boardHeaderTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 0.8,
     color: todayTheme.colors.textTertiary,
   },
   boardHeaderBook: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 0.5,
   },
   oddsContainer: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   },
   oddLabel: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 0.3,
     color: todayTheme.colors.textSecondary,
   },
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 8.5,
+    fontSize: 11,
     color: todayTheme.colors.primary,
   },
   matrixToggle: {
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   matrixToggleText: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.6,
     color: todayTheme.colors.textSecondary,
   },

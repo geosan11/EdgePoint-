@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   },
   matrixTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.6,
     color: todayTheme.colors.textSecondary,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   sampleBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 0.5,
     color: todayTheme.colors.sampleAmber,
   },
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   },
   colHeaderLabel: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 0.7,
     color: todayTheme.colors.textTertiary,
   },
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   },
   bookName: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.2,
     textAlign: 'center',
   },
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
   soonPillText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 8,
+    fontSize: 11,
     color: todayTheme.colors.textMuted,
   },
   dataRow: {
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7,
+    fontSize: 11,
     color: todayTheme.colors.primary,
   },
 });

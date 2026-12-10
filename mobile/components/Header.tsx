@@ -187,8 +187,8 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   liveText: {
-    fontSize: 8,
-    letterSpacing: 0.8,
+    fontSize: 10,
+    letterSpacing: 0.6,
   },
   rightControls: {
     flexDirection: 'row',
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   slipCount: {
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 10,
+    fontWeight: '800',
   },
 });

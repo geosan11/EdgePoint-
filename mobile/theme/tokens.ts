@@ -71,25 +71,45 @@ export interface ThemeTokens {
   radius: Radius;
 }
 
-const FONT_FAMILY = Platform.select({
-  web: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  default: 'System',
+const BODY_REGULAR = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_400Regular, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_400Regular',
 });
 
-// High-Conviction Typography: Inter with tabular figures for odds and metrics
+const BODY_SEMIBOLD = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_600SemiBold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_600SemiBold',
+});
+
+const BODY_BOLD = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_700Bold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_700Bold',
+});
+
+const HEADING_SEMIBOLD = Platform.select({
+  web: "'Space Grotesk', SpaceGrotesk_600SemiBold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'SpaceGrotesk_600SemiBold',
+});
+
+const HEADING_BOLD = Platform.select({
+  web: "'Space Grotesk', SpaceGrotesk_700Bold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'SpaceGrotesk_700Bold',
+});
+
+// Hanken Grotesk body + Space Grotesk headings/numbers
 const typography: Typography = {
-  display: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
-  headline: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  headlineSm: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
-  title: { fontFamily: FONT_FAMILY, fontWeight: '600', fontSize: 13, lineHeight: 18, letterSpacing: -0.1 },
-  body: { fontFamily: FONT_FAMILY, fontWeight: '400', fontSize: 13, lineHeight: 19 },
-  bodySm: { fontFamily: FONT_FAMILY, fontWeight: '400', fontSize: 11, lineHeight: 16 },
-  label: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 10, lineHeight: 13, letterSpacing: 0.7 },
-  dataHero: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
-  dataLg: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
-  dataMd: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 15, lineHeight: 19, letterSpacing: -0.1 },
-  dataSm: { fontFamily: FONT_FAMILY, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  badge: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 10, lineHeight: 12, letterSpacing: 0.6 },
+  display: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
+  headline: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
+  headlineSm: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
+  title: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 14, lineHeight: 20, letterSpacing: -0.1 },
+  body: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 14, lineHeight: 20 },
+  bodySm: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 12, lineHeight: 17 },
+  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 11, lineHeight: 14, letterSpacing: 0.5 },
+  dataHero: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
+  dataLg: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
+  dataMd: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  dataSm: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 11, lineHeight: 13, letterSpacing: 0.4 },
 };
 
 const spacing: Spacing = {

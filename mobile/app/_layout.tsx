@@ -1,6 +1,6 @@
 import '../global.css';
 import React, { useCallback, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Stack, usePathname, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -50,27 +50,52 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <View style={[styles.container, { backgroundColor: activeBg }]} onLayout={onLayoutRootView}>
-        <StatusBar style={isLight ? 'dark' : 'light'} backgroundColor={activeBg} />
-        <Header />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: activeBg },
-          }}
+      <View
+        style={[
+          styles.outerShell,
+          { backgroundColor: Platform.OS === 'web' ? '#F1F5F9' : activeBg },
+        ]}
+        onLayout={onLayoutRootView}
+      >
+        <View
+          style={[
+            styles.container,
+            { backgroundColor: activeBg },
+            Platform.OS === 'web' && styles.webAppColumn,
+          ]}
         >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="match/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="auth" options={{ headerShown: false, presentation: 'modal' }} />
-        </Stack>
-        <PaywallModal />
+          <StatusBar style={isLight ? 'dark' : 'light'} backgroundColor={activeBg} />
+          <Header />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: activeBg },
+            }}
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="match/[id]" options={{ headerShown: false }} />
+            <Stack.Screen name="auth" options={{ headerShown: false, presentation: 'modal' }} />
+          </Stack>
+          <PaywallModal />
+        </View>
       </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  outerShell: {
+    flex: 1,
+    alignItems: Platform.OS === 'web' ? 'center' : 'stretch',
+  },
   container: {
     flex: 1,
+    width: '100%',
+  },
+  webAppColumn: {
+    maxWidth: 520,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#E2E8F0',
   },
 });
