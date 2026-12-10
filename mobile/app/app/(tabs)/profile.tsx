@@ -407,7 +407,7 @@ export default function ProfileScreen() {
                         <Badge label="VIP ACTIVE" tone="positive" size="sm" />
                       </View>
                       <Text variant="label" tone="secondary">
-                        @{tipster.username} · {tipster.winRate}% Hit Rate · +{tipster.roiPct}% Edge
+                        @{tipster.username}
                       </Text>
                     </View>
                   </View>

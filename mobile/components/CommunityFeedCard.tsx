@@ -103,16 +103,8 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
             </View>
 
             <View style={styles.statsPillRow}>
-              <Badge
-                label={`${post.authorWinRate}% Win Rate`}
-                tone={post.authorWinRate >= 65 ? 'positive' : 'info'}
-                size="sm"
-              />
-              <Text variant="dataSm" tone="brand">
-                +{post.authorRoi}% ROI
-              </Text>
               <Text variant="label" tone="tertiary">
-                · {post.createdAt}
+                {post.createdAt}
               </Text>
             </View>
           </View>
@@ -156,7 +148,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
             </View>
 
             <Text variant="bodySm" tone="tertiary" style={styles.lockedDesc}>
-              Subscribe to unlock verified selection, fair line analysis, sportsbook value arbitrage, and recommended units.
+              Subscribe to unlock this pick and its analysis.
             </Text>
 
             <Button
@@ -249,7 +241,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
         <View style={styles.consensusWrap}>
           <View style={styles.consensusLabelRow}>
             <Text variant="label" tone="secondary">
-              Community Consensus ({tailPct}% Tail)
+              Sample consensus ({tailPct}% Tail)
             </Text>
             <Text variant="label" tone="tertiary">
               {post.tailCount} Tails · {post.fadeCount} Fades

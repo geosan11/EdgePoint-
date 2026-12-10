@@ -85,12 +85,6 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
           </View>
         </View>
 
-        <Badge
-          label={`${tipster.subscribersCount} Subs`}
-          tone="positive"
-          size="sm"
-          icon={<Users size={11} color={tokens.colors.primary} />}
-        />
       </View>
 
       {/* 2. Specialty & Bio */}
@@ -105,63 +99,7 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
         </Text>
       </View>
 
-      {/* 3. Audited Performance Grid */}
-      <View style={[styles.metricsGrid, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-        <View style={styles.metricCol}>
-          <Text variant="label" tone="tertiary">
-            WIN RATE
-          </Text>
-          <Text variant="dataLg" tone="brand">
-            {tipster.winRate}%
-          </Text>
-          <Text variant="label" tone="secondary">
-            Audited
-          </Text>
-        </View>
-
-        <View style={[styles.gridDivider, { backgroundColor: tokens.colors.border }]} />
-
-        <View style={styles.metricCol}>
-          <Text variant="label" tone="tertiary">
-            30D ROI
-          </Text>
-          <Text variant="dataLg" tone="brand">
-            +{tipster.roiPct}%
-          </Text>
-          <Text variant="label" tone="secondary">
-            Yield
-          </Text>
-        </View>
-
-        <View style={[styles.gridDivider, { backgroundColor: tokens.colors.border }]} />
-
-        <View style={styles.metricCol}>
-          <Text variant="label" tone="tertiary">
-            NET UNITS
-          </Text>
-          <Text variant="dataLg" tone="primary">
-            +{tipster.unitsWon}u
-          </Text>
-          <Text variant="label" tone="secondary">
-            Profit
-          </Text>
-        </View>
-
-        <View style={[styles.gridDivider, { backgroundColor: tokens.colors.border }]} />
-
-        <View style={styles.metricCol}>
-          <Text variant="label" tone="tertiary">
-            AVG CLV
-          </Text>
-          <Text variant="dataLg" tone="brand">
-            +{tipster.clvPct}%
-          </Text>
-          <Text variant="label" tone="secondary">
-            Beating Line
-          </Text>
-        </View>
-      </View>
-
+      {/* Sample performance stats removed: the tipster list is sample data, so no win rate, ROI, units or CLV is shown. */}
       {/* 4. Subscription Footer */}
       <View style={[styles.footer, { borderTopColor: tokens.colors.border }]}>
         <View style={styles.priceWrap}>

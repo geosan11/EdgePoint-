@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { AlertCircle, Check, Sparkles, TrendingUp } from 'lucide-react-native';
 import { BOOKS, BookConfig, BookId } from '../lib/books';
 import { MatchFixture } from '../lib/types';
@@ -22,9 +22,12 @@ interface MatrixRowDef {
   getLineText?: (match: MatchFixture) => string | undefined;
 }
 
-export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
+export function OddsMatrix({
+ match, onSelectOdd }: OddsMatrixProps) {
   const { toggleCustomLeg, isLegInSlip } = useBetStore();
   const isSample = match.dataSource !== 'live';
+  const { width: windowWidth } = useWindowDimensions();
+  const width = Math.max(300, Math.min(windowWidth, 560) - 78);
 
   const sportyOdds = match.bookOdds?.sportybet;
   const spreadLine = sportyOdds?.spread?.line ?? match.markets?.spread?.line;
@@ -171,9 +174,9 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
         horizontal
         nestedScrollEnabled={true}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { width }]}
       >
-        <View style={styles.grid}>
+        <View style={[styles.grid, { width }]}>
           {/* Header Row: Markets label column + Bookmaker Columns */}
           <View style={styles.headerRow}>
             <View style={styles.marketLabelCol}>
@@ -193,14 +196,13 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
                       isSporty && isSample && { color: todayTheme.colors.textSecondary },
                       isComingSoon && { color: todayTheme.colors.textMuted },
                     ]}
-                    numberOfLines={1}
                   >
                     {isSporty ? (isSample ? 'SportyBet (sample)' : 'SportyBet') : book.label}
                   </Text>
                   {isComingSoon ? (
                     <View style={styles.soonPill}>
                       <Text style={styles.soonPillText}>
-                        {'role' in book && book.role === 'sharp_benchmark' ? 'Benchmark' : 'Soon'}
+                        'Soon'
                       </Text>
                     </View>
                   ) : null}
@@ -343,7 +345,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   grid: {
-    minWidth: 480,
+    minWidth: 300,
   },
   headerRow: {
     flexDirection: 'row',
@@ -354,7 +356,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   marketLabelCol: {
-    width: 116,
+    width: 78,
     paddingRight: 8,
     justifyContent: 'center',
   },
@@ -365,7 +367,8 @@ const styles = StyleSheet.create({
     color: todayTheme.colors.textTertiary,
   },
   bookColHeader: {
-    width: 92,
+    flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
@@ -404,7 +407,8 @@ const styles = StyleSheet.create({
     color: todayTheme.colors.textSecondary,
   },
   cell: {
-    width: 92,
+    flex: 1,
+    minWidth: 0,
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',

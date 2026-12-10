@@ -199,8 +199,8 @@ export interface CommunityPost {
   authorName: string;
   authorUsername: string;
   authorBadge: 'verified_sharp' | 'pro_capper' | 'algo_model';
-  authorWinRate: number;
-  authorRoi: number;
+  authorWinRate?: number;
+  authorRoi?: number;
   createdAt: string;
   type: 'prediction' | 'news';
   league: 'NBA' | 'Premier League';

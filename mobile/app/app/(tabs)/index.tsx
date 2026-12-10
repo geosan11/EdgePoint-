@@ -535,7 +535,7 @@ export default function HomeScreen() {
                     activeOpacity={0.8}
                   >
                     {/* Top row: league and live or kickoff */}
-                    <View className="flex-row items-center justify-between mb-2.5">
+                    <View className="flex-row flex-wrap items-center justify-between mb-2.5 gap-1">
                       <Text className="text-xs font-bold text-[#64748B]">{m.league}</Text>
                       {isMatchLive ? (
                         <View className="flex-row items-center bg-sky-50 px-1.5 py-0.5 rounded-full border border-sky-200">
@@ -543,7 +543,7 @@ export default function HomeScreen() {
                           <Text className="text-xs font-bold text-[#0284C7]">{m.gameClock || 'LIVE'}</Text>
                         </View>
                       ) : (
-                        <Text className="text-xs text-[#94A3B8]" numberOfLines={1}>
+                        <Text className="text-xs text-[#94A3B8]">
                           {formatKickoffWAT(m.commenceTime)}
                         </Text>
                       )}
