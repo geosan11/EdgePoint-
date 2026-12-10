@@ -185,7 +185,7 @@ export function OddsMatrix({
 
             {BOOKS.map((book) => {
               const isSporty = book.id === 'sportybet';
-              const isComingSoon = book.status === 'coming_soon';
+              const isComingSoon = book.status === 'coming_soon' || (isSporty && !isSample);
 
               return (
                 <View key={book.id} style={styles.bookColHeader}>
@@ -202,7 +202,7 @@ export function OddsMatrix({
                   {isComingSoon ? (
                     <View style={styles.soonPill}>
                       <Text style={styles.soonPillText}>
-                        'Soon'
+                        {isSporty && !isSample ? 'Coming soon' : 'Soon'}
                       </Text>
                     </View>
                   ) : null}
@@ -238,7 +238,7 @@ export function OddsMatrix({
                 {/* Book Columns */}
                 {BOOKS.map((book) => {
                   if (book.id === 'sportybet') {
-                    if (sportyPrice !== undefined) {
+                    if (sportyPrice !== undefined && isSample) {
                       return (
                         <TouchableOpacity
                           key={book.id}

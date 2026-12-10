@@ -134,8 +134,12 @@ export default function MatchDetailScreen() {
   const fairOddsVal = fairOdds(probability);
 
   const primary = getPrimaryOdds(fixture, fixture?.modelEdge?.marketKey, fixture?.modelEdge?.side);
-  const sportyOdds = primary.odds ?? prediction?.sportsbook_odds ?? null;
-  const primaryLabel = primary.odds !== null ? primary.label : prediction?.best_bookmaker || primary.label;
+  const isSampleFixture = fixture?.dataSource !== 'live';
+  const rawOdds = primary.odds ?? prediction?.sportsbook_odds ?? null;
+  const rawLabel = primary.odds !== null ? primary.label : prediction?.best_bookmaker || primary.label;
+  const hideSporty = !isSampleFixture && /sportybet/i.test(rawLabel || '');
+  const sportyOdds = hideSporty ? null : rawOdds;
+  const primaryLabel = hideSporty ? 'Best book' : rawLabel;
 
   const keyInsight = generateKeyInsight({
     summary: typeof prediction?.analysis_notes?.summary === 'string' ? prediction.analysis_notes.summary : undefined,

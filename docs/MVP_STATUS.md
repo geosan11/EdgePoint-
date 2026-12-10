@@ -23,3 +23,8 @@ _Last updated: 9 Dec 2026 (branch `feat/mvp-completion`)_
 - The Odds API does not carry SportyBet / Bet9ja / BetKing. Live boards compare the books it does carry (Pinnacle, 1xBet, Betway, William Hill, Unibet…). SportyBet still shows first wherever its prices exist.
 - Free Odds API plan (500 credits/month) ≈ one ingest a day for the 6 default leagues (~18–30 credits a run).
 - Only basketball and football are supported by the schema (`sport` CHECK).
+
+## SportyBet prices and player/stats data
+- SportyBet has no public official API.
+- We are evaluating third-party odds aggregators for SportyBet prices, and player/stats data sources. Nothing is integrated yet.
+- Until a real SportyBet feed exists, live (non-sample) views do not show SportyBet prices: they show "—" or "Coming soon". Sample views keep the "(sample)" label.

@@ -22,10 +22,10 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
 
   const sporty = match.bookOdds?.sportybet;
   const spreadLine = sporty?.spread?.line;
-  const spreadOdds = sporty?.spread?.awayOdds;
+  const spreadOdds = isSample ? sporty?.spread?.awayOdds : undefined;
   const totalLine = sporty?.total?.line;
-  const totalOdds = sporty?.total?.overOdds;
-  const mlOdds = sporty?.moneyline?.home;
+  const totalOdds = isSample ? sporty?.total?.overOdds : undefined;
+  const mlOdds = isSample ? sporty?.moneyline?.home : undefined;
 
   // Consistent Leg IDs for Slip Matching & Toggling
   const spreadLegId = `${match.id}_spread_${match.awayTeam}`;
@@ -70,7 +70,7 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
     }
   };
 
-  const boardLabel = sporty ? (isSample ? 'SportyBet (sample)' : 'SportyBet') : '—';
+  const boardLabel = isSample && sporty ? 'SportyBet (sample)' : 'SportyBet · coming soon';
 
   return (
     <View style={styles.card}>

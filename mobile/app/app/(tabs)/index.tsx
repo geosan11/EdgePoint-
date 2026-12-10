@@ -108,8 +108,12 @@ export default function HomeScreen() {
   // Hero calculations via single-source edge selector
   const heroProb = winProb(heroPick) || winProb(heroFixture);
   const heroPrimary = getPrimaryOdds(heroFixture, heroFixture?.modelEdge?.marketKey, heroFixture?.modelEdge?.side);
-  const heroSportyOdds = heroPrimary.odds ?? heroPick?.sportsbook_odds ?? null;
-  const heroBookLabel = heroPrimary.odds !== null ? heroPrimary.label : heroPick?.best_bookmaker || heroPrimary.label;
+  const heroIsSample = heroFixture?.dataSource !== 'live';
+  const heroRawOdds = heroPrimary.odds ?? heroPick?.sportsbook_odds ?? null;
+  const heroRawLabel = heroPrimary.odds !== null ? heroPrimary.label : heroPick?.best_bookmaker || heroPrimary.label;
+  const heroHideSporty = !heroIsSample && /sportybet/i.test(heroRawLabel || '');
+  const heroSportyOdds = heroHideSporty ? null : heroRawOdds;
+  const heroBookLabel = heroHideSporty ? 'Best book' : heroRawLabel;
 
   const heroMarketEdge = useMemo(() => {
     return getFixtureMarketEdge(heroFixture, heroPick, predictions);

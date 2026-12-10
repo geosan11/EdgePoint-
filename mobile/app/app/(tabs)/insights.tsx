@@ -266,7 +266,7 @@ export default function InsightsScreen() {
                 </Text>
               </View>
               <Text variant="bodySm" tone="secondary">
-                Tracking institutional steam at Pinnacle vs lagging retail lines (SportyBet, Bet365, Bet9ja).
+                Line moves at Pinnacle compared with other books in our odds feed. SportyBet is not included yet.
               </Text>
             </View>
           }
