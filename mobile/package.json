@@ -1,7 +1,7 @@
 {
   "name": "edgepoint-plus-mobile",
   "version": "1.0.0",
-  "description": "EdgePoint+ Cross-Platform Mobile App for +EV Sports Analytics and Correlated Parlays",
+  "description": "EdgePoint+ Cross-Platform App for Sports Analytics and Odds Comparison",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web",
     "typecheck": "tsc --noEmit",
-    "test": "sucrase-node lib/__tests__/record.test.ts && sucrase-node lib/__tests__/oddsMatrix.test.ts && sucrase-node lib/__tests__/homeSelectors.test.ts && sucrase-node lib/__tests__/liveData.test.ts"
+    "typecheck:api": "tsc -p ../api/tsconfig.json",
+    "test": "sucrase-node lib/__tests__/record.test.ts && sucrase-node lib/__tests__/oddsMatrix.test.ts && sucrase-node lib/__tests__/homeSelectors.test.ts && sucrase-node lib/__tests__/liveData.test.ts && sucrase-node lib/__tests__/billing.test.ts"
   },
   "dependencies": {
     "@expo-google-fonts/chivo": "^0.2.3",
