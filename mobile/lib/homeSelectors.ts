@@ -1,4 +1,5 @@
-import type { MatchFixture, Prediction } from './types';
+import { bookLabel } from './books';
+import type { BookMarketOdds, MatchFixture, Prediction } from './types';
 
 /**
  * Extracts and normalizes win probability from various model fields.
@@ -390,6 +391,60 @@ export function getSportyBetOdds(
   return null;
 }
 
+export interface PrimaryOdds {
+  odds: number | null;
+  /** Book key ('sportybet', 'pinnacle', 'williamhill', ...) or null when unknown. */
+  book: string | null;
+  label: string;
+}
+
+function priceFor(
+  odds: BookMarketOdds | undefined,
+  marketKey?: 'moneyline' | 'spread' | 'total',
+  side?: 'home' | 'away' | 'over' | 'under' | 'draw'
+): number | null {
+  if (!odds || !marketKey || !side) return null;
+  if (marketKey === 'moneyline') {
+    const ml = odds.moneyline;
+    if (!ml) return null;
+    return (side === 'home' ? ml.home : side === 'away' ? ml.away : side === 'draw' ? ml.draw : undefined) ?? null;
+  }
+  if (marketKey === 'spread') {
+    const sp = odds.spread;
+    if (!sp) return null;
+    return (side === 'home' ? sp.homeOdds : side === 'away' ? sp.awayOdds : undefined) ?? null;
+  }
+  const tt = odds.total;
+  if (!tt) return null;
+  return (side === 'over' ? tt.overOdds : side === 'under' ? tt.underOdds : undefined) ?? null;
+}
+
+/**
+ * The price to show for a fixture's edge, and which book it is from.
+ * SportyBet when it quotes the market (sample slate / future SportyBet feed),
+ * otherwise the live book that offers the edge price, otherwise any live book.
+ */
+export function getPrimaryOdds(
+  fixture?: MatchFixture | null,
+  marketKey?: 'moneyline' | 'spread' | 'total',
+  side?: 'home' | 'away' | 'over' | 'under' | 'draw'
+): PrimaryOdds {
+  if (!fixture) return { odds: null, book: null, label: bookLabel(null) };
+  const sporty = getSportyBetOdds(fixture, marketKey, side);
+  if (sporty !== null) return { odds: sporty, book: 'sportybet', label: 'SportyBet' };
+
+  const edgeBook = fixture.modelEdge?.book;
+  if (edgeBook) {
+    const p = priceFor(fixture.bookOdds?.[edgeBook], marketKey, side) ?? fixture.modelEdge?.price ?? null;
+    if (p !== null) return { odds: p, book: edgeBook, label: fixture.modelEdge?.bookLabel || bookLabel(edgeBook) };
+  }
+  for (const [book, odds] of Object.entries(fixture.bookOdds ?? {})) {
+    const p = priceFor(odds, marketKey, side);
+    if (p !== null) return { odds: p, book, label: bookLabel(book) };
+  }
+  return { odds: null, book: null, label: bookLabel(null) };
+}
+
 /**
  * Generates key insight text:
  * Reuses summary_analysis if provided, else builds a deterministic template
@@ -402,6 +457,8 @@ export function generateKeyInsight(params: {
   modelProb: number;
   sportyOdds?: number | null;
   edgePct?: number;
+  /** Book the odds are from; defaults to SportyBet. */
+  bookName?: string;
 }): string {
   if (params.summary && params.summary.trim().length > 0) {
     return params.summary.trim();
@@ -412,7 +469,7 @@ export function generateKeyInsight(params: {
 
   if (params.sportyOdds && params.sportyOdds > 1) {
     const impliedPct = Math.round((1 / params.sportyOdds) * 100);
-    return `Model gives ${probPct}% vs SportyBet implied ${impliedPct}% — a ${edgeStr} edge.`;
+    return `Model gives ${probPct}% vs ${params.bookName || 'SportyBet'} implied ${impliedPct}% — a ${edgeStr} edge.`;
   }
 
   return `Model projects ${probPct}% win probability with a ${edgeStr} edge.`;

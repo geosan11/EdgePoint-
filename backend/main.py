@@ -9,7 +9,7 @@ import argparse
 import asyncio
 from contextlib import asynccontextmanager
 from typing import List, Optional
-from fastapi import FastAPI, Header, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
@@ -22,9 +22,12 @@ orchestrator = PipelineOrchestrator()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initial pipeline run on startup
-    print("[Startup] Triggering initial quantitative modeling cycle...")
-    await orchestrator.run_pipeline()
+    # Warm the in-memory cache on startup ONLY in mock mode. In live mode a
+    # serverless cold start must never trigger a paid Odds API call: ingestion
+    # runs on a schedule (GitHub Actions / Vercel Cron -> /api/cron/ingest).
+    if orchestrator.odds_fetcher.mock_mode:
+        print("[Startup] MOCK_MODE: running initial modeling cycle on the sample slate...")
+        await orchestrator.run_pipeline()
     yield
     print("[Shutdown] Shutting down EdgePoint+ backend...")
 
@@ -59,6 +62,7 @@ async def health_check():
         "status": "online",
         "app": settings.APP_NAME,
         "mock_mode": settings.MOCK_MODE,
+        "live_odds": not orchestrator.odds_fetcher.mock_mode,
         "supabase_connected": orchestrator.supabase is not None,
         "cached_predictions_count": len(orchestrator.cached_predictions)
     }
@@ -120,13 +124,46 @@ async def get_radar():
     return orchestrator.cached_radar
 
 
+def _require_ingest_auth(authorization: Optional[str], x_api_key: Optional[str]) -> None:
+    """
+    Ingestion spends Odds API credits, so in live mode it needs a secret:
+    'Authorization: Bearer <CRON_SECRET>' (what Vercel Cron sends) or a matching
+    X-API-Key (INTERNAL_API_KEY). Mock mode stays open for local development.
+    """
+    if orchestrator.odds_fetcher.mock_mode:
+        return
+    secrets = [s for s in (settings.CRON_SECRET, settings.INTERNAL_API_KEY) if s]
+    if not secrets:
+        raise HTTPException(status_code=503, detail="Set CRON_SECRET to enable live ingestion over HTTP.")
+    bearer = authorization[7:] if authorization and authorization.startswith("Bearer ") else None
+    if bearer in secrets or x_api_key in secrets:
+        return
+    raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 @app.post("/api/run-pipeline")
-async def trigger_run():
+async def trigger_run(
+    authorization: Optional[str] = Header(default=None),
+    x_api_key: Optional[str] = Header(default=None, alias="X-API-Key"),
+):
     """
     Triggers an on-demand ingestion and modeling run.
     """
+    _require_ingest_auth(authorization, x_api_key)
     result = await orchestrator.run_pipeline()
     return {"message": "Pipeline cycle executed successfully", "summary": result}
+
+
+@app.get("/api/cron/ingest")
+@app.post("/api/cron/ingest")
+async def cron_ingest(
+    authorization: Optional[str] = Header(default=None),
+    x_api_key: Optional[str] = Header(default=None, alias="X-API-Key"),
+):
+    """Scheduled ingest entrypoint (Vercel Cron calls it with GET + Bearer CRON_SECRET)."""
+    _require_ingest_auth(authorization, x_api_key)
+    result = await orchestrator.run_pipeline()
+    return {"ok": result.get("error") is None, "summary": result}
 
 
 # CLI Worker Execution

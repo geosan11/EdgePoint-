@@ -1,0 +1,54 @@
+# Scheduled odds ingest -> one shared copy in Supabase (EdgePoint cost rule:
+# paid data is fetched on a schedule and shared to every user, never per user).
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   THE_ODDS_API_KEY            The Odds API key
+#   SUPABASE_URL                https://<project-ref>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY   service role key (server-side only)
+# Optional repository variables:
+#   ODDS_SPORTS   comma-separated sport keys (default: NBA, NCAAB, EuroLeague, EPL, La Liga, UCL)
+#   ODDS_REGIONS  default "eu" (includes Pinnacle, the sharp anchor)
+#
+# Credit maths: each run costs about (sports x 3 markets x regions) credits, plus 2 per
+# sport with picks waiting to be settled. 6 sports in "eu" is ~18-30 credits a run.
+# The free plan (500/month) covers roughly one run a day; raise the schedule on a paid plan.
+name: Odds ingest
+
+on:
+  schedule:
+    - cron: "0 9 * * *"    # 10:00 WAT daily
+  workflow_dispatch: {}
+
+concurrency:
+  group: odds-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Run one ingest cycle
+        env:
+          MOCK_MODE: "false"
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ODDS_SPORTS: ${{ vars.ODDS_SPORTS }}
+          ODDS_REGIONS: ${{ vars.ODDS_REGIONS }}
+        run: |
+          if [ -z "$THE_ODDS_API_KEY" ] || [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::warning::Ingest skipped: set THE_ODDS_API_KEY, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY secrets."
+            exit 0
+          fi
+          python main.py --run-once

@@ -5,7 +5,7 @@ Handles environment variables, API keys, database settings, and modeling thresho
 
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field
+from pydantic import Field, field_validator
 
 
 class Settings(BaseSettings):
@@ -22,10 +22,32 @@ class Settings(BaseSettings):
 
     # Supabase Configuration
     SUPABASE_URL: Optional[str] = Field(default=None, description="Supabase project URL")
-    SUPABASE_KEY: Optional[str] = Field(default=None, description="Supabase service role or anon key")
+    SUPABASE_KEY: Optional[str] = Field(default=None, description="Supabase key (legacy name; prefer SUPABASE_SERVICE_ROLE_KEY)")
+    SUPABASE_SERVICE_ROLE_KEY: Optional[str] = Field(
+        default=None,
+        description="Supabase service role key. The ingest job writes fixtures, odds, predictions and "
+                    "the track record, which RLS only allows for service_role. Server-side only -- "
+                    "never ship it in the mobile app."
+    )
     
     # Sports API Configuration
     THE_ODDS_API_KEY: Optional[str] = Field(default=None, description="API Key for The Odds API")
+    ODDS_SPORTS: str = Field(
+        default="basketball_nba,basketball_ncaab,basketball_euroleague,soccer_epl,soccer_spain_la_liga,soccer_uefa_champs_league",
+        description="Comma-separated The Odds API sport keys pulled by each ingest run. Each costs "
+                    "(markets x regions) credits per run, so trim this on the free plan."
+    )
+    ODDS_REGIONS: str = Field(
+        default="eu",
+        description="The Odds API regions. 'eu' includes Pinnacle (the sharp anchor for fair prices) "
+                    "and most books Nigerians can compare against. Each extra region multiplies cost."
+    )
+    ODDS_MARKETS: str = Field(default="h2h,spreads,totals", description="The Odds API markets to pull.")
+    FETCH_SCORES: bool = Field(
+        default=True,
+        description="Fetch final scores (2 credits per sport, only for sports with pending picks) to "
+                    "settle the public Track Record."
+    )
     API_FOOTBALL_KEY: Optional[str] = Field(default=None, description="API Key for API-Football / API-Sports")
     
     # Execution & Pipeline Modes
@@ -121,12 +143,31 @@ class Settings(BaseSettings):
                      "beyond trusted internal callers, since the mobile app itself talks to "
                      "Supabase directly and its RLS policies are the real per-user gate."
     )
+    CRON_SECRET: Optional[str] = Field(
+        default=None,
+        description="Shared secret for POST/GET /api/cron/ingest and POST /api/run-pipeline. Send it as "
+                    "'Authorization: Bearer <secret>' (Vercel Cron does this automatically). When unset "
+                    "and MOCK_MODE is off, those endpoints refuse to run so nobody can burn API credits."
+    )
     ALLOWED_ORIGINS: str = Field(
         default="*",
         description="Comma-separated list of allowed CORS origins for the REST API. "
                      "Leave as '*' for local development only; set to your app's real "
                      "origin(s) in production so credentialed requests are permitted."
     )
+
+
+    @field_validator("ODDS_SPORTS", "ODDS_REGIONS", "ODDS_MARKETS", mode="before")
+    @classmethod
+    def _blank_means_default(cls, value, info):
+        # CI/CD often passes unset variables as empty strings; treat those as "use the default".
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return cls.model_fields[info.field_name].default
+        return value
+
+    @property
+    def supabase_write_key(self) -> Optional[str]:
+        return self.SUPABASE_SERVICE_ROLE_KEY or self.SUPABASE_KEY
 
 
 settings = Settings()

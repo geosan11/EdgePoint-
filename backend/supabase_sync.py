@@ -2,18 +2,33 @@
 EdgePoint+ Ingestion & Pipeline Orchestrator
 Coordinates:
 1. Polling fixtures and odds feeds (The Odds API / Mock)
-2. Running quantitative math modeling (EdgeScore, EV%, Poisson, Props)
-3. Constructing PointBlank Daily Parlay Slip
-4. Detecting EdgeRadar steam line movements
-5. Synchronizing records directly to Supabase PostgreSQL
+2. Running quantitative modeling (game-market no-vig edges on live data; prop and
+   Poisson models on the mock slate)
+3. Constructing the PointBlank Daily Slip
+4. Detecting EdgeRadar line divergences (mock slate)
+5. Synchronizing one shared copy to Supabase (fixtures + odds board, odds
+   snapshots, predictions, the public track record) and settling finished picks
+
+Cost rule: this runs on a schedule (GitHub Actions / Vercel Cron). The app reads
+the shared copy from Supabase; it never calls a paid API per user.
 """
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
+from uuid import NAMESPACE_URL, UUID, uuid5
+
 from supabase import create_client, Client
 
 from config import settings
+from game_markets import (
+    MAX_PLAUSIBLE_EV_PCT,
+    GameEdge,
+    book_label,
+    build_board,
+    describe_edge,
+    game_edge_score,
+)
 from math_engine import (
     BasketballPropModel,
     FootballMatchModel,
@@ -36,20 +51,51 @@ from models import (
     Sport,
     Tier
 )
-from odds_fetcher import OddsFetcher
+from odds_fetcher import LEAGUE_NAMES, OddsFetcher, league_name_for_key
+from settlement import parse_final_score, settle
 
-# Display names for the mobile client; kept in sync with supabase/seed_mock_data.sql's
-# sports_leagues rows. Falls back to the raw league_id if a league isn't listed here.
-LEAGUE_NAMES: Dict[str, str] = {
-    "basketball_nba": "NBA",
-    "basketball_euroleague": "EuroLeague",
-    "basketball_cba": "Chinese Basketball Association (CBA)",
-    "basketball_pba": "Philippine Basketball Association (PBA)",
-    "basketball_nbl": "NBL Australia",
-    "soccer_epl": "Premier League",
-    "soccer_uefa_champs_league": "UEFA Champions League",
-    "soccer_spain_la_liga": "La Liga",
+PREDICTION_NAMESPACE = uuid5(NAMESPACE_URL, "https://edgepoint.app/predictions")
+SNAPSHOT_RETENTION_DAYS = 14
+
+GAME_MARKET_TYPES = {
+    "moneyline": MarketType.MONEYLINE,
+    "spread": MarketType.SPREAD,
+    "total": MarketType.MATCH_TOTAL,
 }
+SIDE_SELECTIONS = {
+    "home": Selection.HOME,
+    "away": Selection.AWAY,
+    "draw": Selection.DRAW,
+    "over": Selection.OVER,
+    "under": Selection.UNDER,
+}
+LEAGUE_REGIONS = {
+    "basketball_nba": "North America",
+    "basketball_ncaab": "North America",
+    "basketball_wnba": "North America",
+    "basketball_euroleague": "Europe",
+    "basketball_nbl": "Oceania",
+    "basketball_cba": "Asia",
+    "basketball_pba": "Asia",
+}
+
+
+def prediction_key(fixture_id: str, market: str, selection: str, line: Optional[float], player: Optional[str] = None) -> str:
+    """Stable identity for a pick, so re-running the ingest updates rather than duplicates it."""
+    line_text = "" if line is None else f"{float(line):g}"
+    return f"{fixture_id}|{market}|{player or ''}|{selection}|{line_text}"
+
+
+def prediction_uuid(key: str) -> UUID:
+    return uuid5(PREDICTION_NAMESPACE, key)
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _match_title(fixture: Optional[Fixture], fixture_id: str, sport: Sport) -> str:
@@ -71,9 +117,9 @@ class PipelineOrchestrator:
             mock_mode=settings.MOCK_MODE
         )
         self.supabase: Optional[Client] = None
-        if settings.SUPABASE_URL and settings.SUPABASE_KEY:
+        if settings.SUPABASE_URL and settings.supabase_write_key:
             try:
-                self.supabase = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+                self.supabase = create_client(settings.SUPABASE_URL, settings.supabase_write_key)
             except Exception as e:
                 print(f"[Supabase] Could not initialize client: {e}")
 
@@ -83,11 +129,16 @@ class PipelineOrchestrator:
         self.cached_radar: List[LineMovement] = []
         self.cached_fixtures: List[Fixture] = []
 
+    @property
+    def is_live(self) -> bool:
+        return not self.odds_fetcher.mock_mode
+
     async def run_pipeline(self) -> Dict[str, Any]:
         """
         Executes a single end-to-end analytical cycle across all sports.
         """
-        print(f"[{datetime.utcnow().isoformat()}] Starting EdgePoint+ Quantitative Run...")
+        started_at = _utcnow()
+        print(f"[{started_at.isoformat()}] Starting EdgePoint+ run ({'live' if self.is_live else 'mock'})...")
         fixtures, raw_data = await self.odds_fetcher.fetch_fixtures_and_odds()
         self.cached_fixtures = fixtures
         fixture_map: Dict[str, Fixture] = {f.id: f for f in fixtures}
@@ -95,8 +146,14 @@ class PipelineOrchestrator:
         predictions: List[ModelPrediction] = []
         radar_events: List[LineMovement] = []
 
-        # 1. Process Basketball Props & Games
         for item in raw_data:
+            # Live The Odds API event: game markets across books.
+            if "bookmakers" in item:
+                fixture = fixture_map.get(item.get("id"))
+                if fixture:
+                    predictions.extend(self._process_game_event(item, fixture))
+                continue
+
             fixture_id = item.get("fixture_id")
             sport = item.get("sport")
             fixture = fixture_map.get(fixture_id)
@@ -116,42 +173,127 @@ class PipelineOrchestrator:
                 predictions.extend(preds)
                 radar_events.extend(radars)
 
-        # 2. Gate out picks that don't clear the configured EV / EdgeScore quality bar
+        # Gate out picks that don't clear the configured EV / EdgeScore quality bar
         predictions = [
             p for p in predictions
             if p.ev_percentage >= settings.MIN_EV_PERCENTAGE and p.edge_score >= settings.MIN_EDGE_SCORE
         ]
 
-        # 3. Sort predictions by EdgeScore descending
+        # Stable ids so each run updates the same rows instead of duplicating them
+        for p in predictions:
+            p.id = prediction_uuid(self._key_for(p))
+
         predictions.sort(key=lambda x: x.edge_score, reverse=True)
 
-        # 4. Gating: Top 1-2 qualify for free teaser tier, remaining high-value are pro tier
+        # Top N are the free teaser tier, the rest are pro
         for idx, pred in enumerate(predictions):
-            if idx < settings.FREE_TIER_DAILY_PICKS:
-                pred.tier = Tier.FREE
-            else:
-                pred.tier = Tier.PRO
+            pred.tier = Tier.FREE if idx < settings.FREE_TIER_DAILY_PICKS else Tier.PRO
 
         self.cached_predictions = predictions
         self.cached_radar = radar_events
 
-        # 5. Construct PointBlank Daily Slip
         curated_parlay = self._build_pointblank_slip(predictions)
         if curated_parlay:
             self.cached_parlays = [curated_parlay]
 
-        # 6. Push to Supabase if connected
-        if self.supabase:
-            await self._sync_to_supabase(fixtures, predictions, curated_parlay, radar_events)
+        settled = 0
+        sync_error: Optional[str] = None
+        if self.supabase and self.is_live:
+            try:
+                settled = await asyncio.to_thread(
+                    self._sync_to_supabase_blocking, fixtures, raw_data, predictions, curated_parlay, radar_events
+                )
+                settled += await self._settle_finished_picks()
+                print("[Supabase] Synchronized shared board to database.")
+            except Exception as e:  # keep the API/worker alive; record the failure
+                sync_error = str(e)
+                print(f"[Supabase] Sync error: {e}")
+        elif self.supabase:
+            print("[Supabase] MOCK_MODE: skipping sync so sample data never reaches the shared database.")
 
-        print(f"[{datetime.utcnow().isoformat()}] Pipeline Completed. Generated {len(predictions)} edges, {len(radar_events)} radar alerts.")
-        return {
-            "timestamp": datetime.utcnow().isoformat(),
+        summary = {
+            "timestamp": _utcnow().isoformat(),
+            "mode": "live" if self.is_live else "mock",
             "fixtures_count": len(fixtures),
             "predictions_count": len(predictions),
             "radar_events_count": len(radar_events),
-            "parlay_generated": curated_parlay is not None
+            "parlay_generated": curated_parlay is not None,
+            "picks_settled": settled,
+            "odds_requests_remaining": self.odds_fetcher.requests_remaining,
+            "error": sync_error,
         }
+        if self.supabase and self.is_live:
+            await asyncio.to_thread(self._log_run, started_at, summary)
+
+        print(f"[{summary['timestamp']}] Pipeline completed: {len(fixtures)} fixtures, {len(predictions)} edges.")
+        return summary
+
+    @staticmethod
+    def _key_for(p: ModelPrediction) -> str:
+        return prediction_key(p.fixture_id, p.market_type.value, p.selection.value, p.line, p.player_name)
+
+    def _process_game_event(self, event: Dict[str, Any], fixture: Fixture) -> List[ModelPrediction]:
+        """
+        Builds the multi-book board for one live event, attaches it to the fixture
+        row (markets / book_odds / model_edge) and returns one prediction per
+        priced side. The caller applies the EV / EdgeScore quality gate.
+        """
+        board = build_board(event)
+        fixture.markets = board["markets"] or None
+        fixture.book_odds = board["book_odds"] or None
+        fixture.model_edge = board["model_edge"]
+        fixture.odds_updated_at = _utcnow()
+
+        if _aware(fixture.commence_time) <= _utcnow():
+            return []  # never post a pick on a game that has started
+
+        league_name = fixture.league_name or league_name_for_key(fixture.league_id)
+        match_title = _match_title(fixture, fixture.id, fixture.sport)
+        preds: List[ModelPrediction] = []
+        for edge in board["edges"]:
+            if edge.ev_pct > MAX_PLAUSIBLE_EV_PCT or edge.best_price <= 1.0:
+                continue
+            score = game_edge_score(edge, calculate_edge_score(edge.ev_pct))
+            team = None
+            if edge.side == "home":
+                team = fixture.home_team
+            elif edge.side == "away":
+                team = fixture.away_team
+            preds.append(ModelPrediction(
+                fixture_id=fixture.id,
+                sport=fixture.sport,
+                league_id=fixture.league_id,
+                league_name=league_name,
+                match_title=match_title,
+                commence_time=fixture.commence_time,
+                market_type=GAME_MARKET_TYPES[edge.market_key],
+                team_name=team,
+                selection=SIDE_SELECTIONS[edge.side],
+                line=edge.line,
+                best_bookmaker=book_label(edge.best_book),
+                sportsbook_odds=edge.best_price,
+                american_odds=decimal_to_american(edge.best_price),
+                implied_probability=round(1.0 / edge.best_price, 4),
+                fair_odds=edge.fair_odds,
+                model_probability=edge.fair_prob,
+                ev_percentage=edge.ev_pct,
+                edge_score=score,
+                recommended_units=calculate_kelly_units(
+                    edge.fair_prob, edge.best_price, settings.KELLY_FRACTION, settings.MAX_RECOMMENDED_UNITS
+                ),
+                tier=Tier.PRO,
+                analysis_notes={
+                    "summary": describe_edge(edge),
+                    "pick": edge.pick,
+                    "market_key": edge.market_key,
+                    "side": edge.side,
+                    "fair_source": edge.source,
+                    "books_compared": edge.books_compared,
+                    "best_book_key": edge.best_book,
+                    "sport_key": fixture.league_id,
+                },
+            ))
+        return preds
 
     def _process_basketball_prop(
         self, fixture_id: str, prop: Dict[str, Any], fixture: Optional[Fixture] = None
@@ -394,7 +536,8 @@ class PipelineOrchestrator:
         legs_data: List[Dict[str, float]] = []
 
         for p in selected_legs:
-            leg_name = f"{p.player_name or ''} {p.selection.value} {p.line or ''}".strip()
+            notes = p.analysis_notes or {}
+            leg_name = notes.get("pick") or f"{p.player_name or ''} {p.selection.value} {p.line or ''}".strip()
             parlay_legs.append(
                 ParlayLeg(
                     prediction_id=str(p.id),
@@ -414,9 +557,11 @@ class PipelineOrchestrator:
         # Calculate combined metrics with slight cross-league correlation factor
         metrics = calculate_parlay_metrics(legs_data, correlation_factor=1.12)
 
+        slate_date = _utcnow().strftime("%Y-%m-%d")
         return CuratedParlay(
+            id=uuid5(PREDICTION_NAMESPACE, f"parlay|{slate_date}"),
             title="PointBlank: Global Cross-League Slate",
-            slate_date=datetime.utcnow().strftime("%Y-%m-%d"),
+            slate_date=slate_date,
             legs=parlay_legs,
             total_sportsbook_odds=metrics["total_sportsbook_odds"],
             total_fair_odds=metrics["total_fair_odds"],
@@ -426,63 +571,181 @@ class PipelineOrchestrator:
             recommended_units=0.50,
             tier=Tier.PRO,
             status=PredictionStatus.PENDING,
-            summary_analysis="Synergistic multi-sport parlay pairing high-possession basketball props with positive-xG football totals across staggered global time zones."
+            summary_analysis="The highest-EdgeScore legs from distinct games on today's slate. Each leg is priced above its no-vig fair line; a parlay multiplies risk, so treat it as analysis, not a stake recommendation."
         )
 
-    async def _sync_to_supabase(
-        self,
-        fixtures: List[Fixture],
-        predictions: List[ModelPrediction],
-        parlay: Optional[CuratedParlay],
-        radar: List[LineMovement]
-    ):
-        """
-        Upserts calculated datasets into Supabase PostgreSQL tables.
-        The supabase-py client is synchronous, so the actual upserts run in a worker
-        thread (asyncio.to_thread) rather than blocking the event loop -- otherwise a
-        slow/unreachable Supabase endpoint would stall every concurrent FastAPI request.
-        """
-        if not self.supabase:
-            return
-
-        try:
-            await asyncio.to_thread(self._sync_to_supabase_blocking, fixtures, predictions, parlay, radar)
-            print("[Supabase] Successfully synchronized models to database.")
-        except Exception as e:
-            print(f"[Supabase] Sync error: {e}")
-
+    # ------------------------------------------------------------------
+    # Supabase sync (live data only; service-role key required by RLS)
+    # ------------------------------------------------------------------
     def _sync_to_supabase_blocking(
         self,
         fixtures: List[Fixture],
+        raw_data: List[Dict[str, Any]],
         predictions: List[ModelPrediction],
         parlay: Optional[CuratedParlay],
         radar: List[LineMovement]
-    ):
-        # 1. Upsert Fixtures
-        fixture_rows = [f.dict() for f in fixtures]
-        for row in fixture_rows:
-            row["commence_time"] = row["commence_time"].isoformat()
-        self.supabase.table("fixtures").upsert(fixture_rows).execute()
+    ) -> int:
+        db = self.supabase
+        now = _utcnow()
+        now_iso = now.isoformat()
 
-        # 2. Upsert Predictions
-        pred_rows = [p.dict() for p in predictions]
-        for row in pred_rows:
-            row["id"] = str(row["id"])
-            row["created_at"] = row["created_at"].isoformat()
-            row["commence_time"] = row["commence_time"].isoformat()
-        self.supabase.table("model_predictions").upsert(pred_rows).execute()
+        # 1. Leagues first (fixtures.league_id is a foreign key)
+        league_rows = {
+            f.league_id: {
+                "id": f.league_id,
+                "name": f.league_name or LEAGUE_NAMES.get(f.league_id, f.league_id),
+                "sport": f.sport.value,
+                "region": LEAGUE_REGIONS.get(f.league_id, "Europe" if f.league_id.startswith("soccer") else "Global"),
+                "active": True,
+            }
+            for f in fixtures
+        }
+        if league_rows:
+            db.table("sports_leagues").upsert(list(league_rows.values()), on_conflict="id", ignore_duplicates=True).execute()
 
-        # 3. Upsert Parlay
+        # 2. Fixtures with their multi-book board
+        if fixtures:
+            fixture_rows = [f.model_dump(mode="json") for f in fixtures]
+            for row in fixture_rows:
+                row["updated_at"] = now_iso
+                # Don't let a re-ingest wipe scores the settlement step already wrote
+                if row.get("home_score") is None:
+                    row.pop("home_score", None)
+                    row.pop("away_score", None)
+            db.table("fixtures").upsert(fixture_rows, on_conflict="id").execute()
+
+        # 3. Raw odds snapshots (line history for CLV / steam later), with retention
+        snapshot_rows = []
+        for event in raw_data:
+            for book in event.get("bookmakers", []) or []:
+                for market in book.get("markets", []) or []:
+                    snapshot_rows.append({
+                        "fixture_id": event["id"],
+                        "bookmaker": book.get("key"),
+                        "market_key": market.get("key"),
+                        "outcomes": market.get("outcomes", []),
+                        "captured_at": now_iso,
+                    })
+        for i in range(0, len(snapshot_rows), 500):
+            db.table("odds_snapshots").insert(snapshot_rows[i:i + 500]).execute()
+        cutoff = (now - timedelta(days=SNAPSHOT_RETENTION_DAYS)).isoformat()
+        db.table("odds_snapshots").delete().lt("captured_at", cutoff).execute()
+
+        # 4. Predictions: upsert current edges, drop upcoming ones whose edge has gone
+        pred_rows = [p.model_dump(mode="json") for p in predictions]
+        if pred_rows:
+            db.table("model_predictions").upsert(pred_rows, on_conflict="id").execute()
+        stale = db.table("model_predictions").delete().gt("commence_time", now_iso).eq("status", "pending")
+        if pred_rows:
+            stale = stale.not_.in_("id", [r["id"] for r in pred_rows])
+        stale.execute()
+
+        # 5. Public track record: post each pick once at its first price, then keep
+        #    closing_odds updated until kick-off
+        record_rows = []
+        for p in predictions:
+            notes = p.analysis_notes or {}
+            if "market_key" not in notes:
+                continue  # only settleable game markets go on the public record
+            record_rows.append({
+                "prediction_key": self._key_for(p),
+                "fixture_id": p.fixture_id,
+                "sport_key": p.league_id,
+                "selection": f"{notes.get('pick')} · {p.match_title}",
+                "market": notes["market_key"],
+                "market_key": notes["market_key"],
+                "side": notes["side"],
+                "line": p.line,
+                "league": p.league_name or p.league_id,
+                "posted_odds": round(p.sportsbook_odds, 2),
+                "closing_odds": round(p.sportsbook_odds, 2),
+                "model_probability": p.model_probability,
+                "commence_time": _aware(p.commence_time).isoformat(),
+                "result": "pending",
+            })
+        if record_rows:
+            db.table("pick_record").upsert(record_rows, on_conflict="prediction_key", ignore_duplicates=True).execute()
+            for row in record_rows:
+                (db.table("pick_record")
+                   .update({"closing_odds": row["closing_odds"]})
+                   .eq("prediction_key", row["prediction_key"])
+                   .eq("result", "pending")
+                   .gt("commence_time", now_iso)
+                   .execute())
+
+        # 6. Daily slip (one row per slate date)
         if parlay:
-            parlay_dict = parlay.dict()
-            parlay_dict["id"] = str(parlay_dict["id"])
-            parlay_dict["created_at"] = parlay_dict["created_at"].isoformat()
-            self.supabase.table("curated_parlays").upsert([parlay_dict]).execute()
+            db.table("curated_parlays").upsert([parlay.model_dump(mode="json")], on_conflict="id").execute()
 
-        # 4. Upsert Line Movements
+        # 7. Radar alerts
         if radar:
-            radar_rows = [r.dict() for r in radar]
-            for row in radar_rows:
-                row["id"] = str(row["id"])
-                row["created_at"] = row["created_at"].isoformat()
-            self.supabase.table("line_movements").upsert(radar_rows).execute()
+            db.table("line_movements").upsert([r.model_dump(mode="json") for r in radar]).execute()
+
+        return 0
+
+    async def _settle_finished_picks(self) -> int:
+        """
+        Grades pending track-record picks whose games have started, using final
+        scores. Only calls the scores endpoint for sports that have such picks.
+        """
+        if not (self.supabase and self.is_live and settings.FETCH_SCORES):
+            return 0
+        now_iso = _utcnow().isoformat()
+        pending = await asyncio.to_thread(
+            lambda: self.supabase.table("pick_record")
+            .select("prediction_key,fixture_id,sport_key,market_key,side,line")
+            .eq("result", "pending")
+            .lt("commence_time", now_iso)
+            .execute()
+            .data
+            or []
+        )
+        if not pending:
+            return 0
+        sport_keys = sorted({row["sport_key"] for row in pending if row.get("sport_key")})
+        scores = await self.odds_fetcher.fetch_scores(sport_keys)
+        return await asyncio.to_thread(self._apply_scores, pending, scores)
+
+    def _apply_scores(self, pending: List[Dict[str, Any]], scores: List[Dict[str, Any]]) -> int:
+        db = self.supabase
+        finals: Dict[str, Tuple[int, int]] = {}
+        for event in scores:
+            final = parse_final_score(event)
+            if final:
+                finals[event["id"]] = final
+        now_iso = _utcnow().isoformat()
+        for fixture_id, (home, away) in finals.items():
+            db.table("fixtures").update({
+                "status": "finished", "home_score": home, "away_score": away, "updated_at": now_iso,
+            }).eq("id", fixture_id).execute()
+
+        settled = 0
+        for row in pending:
+            final = finals.get(row["fixture_id"])
+            if not final or not row.get("market_key"):
+                continue
+            line = float(row["line"]) if row.get("line") is not None else None
+            result = settle(row["market_key"], row["side"], line, final[0], final[1])
+            db.table("pick_record").update({"result": result, "settled_at": now_iso}).eq(
+                "prediction_key", row["prediction_key"]
+            ).execute()
+            db.table("model_predictions").update({"status": result}).eq(
+                "id", str(prediction_uuid(row["prediction_key"]))
+            ).execute()
+            settled += 1
+        return settled
+
+    def _log_run(self, started_at: datetime, summary: Dict[str, Any]) -> None:
+        try:
+            self.supabase.table("ingest_runs").insert({
+                "started_at": started_at.isoformat(),
+                "finished_at": _utcnow().isoformat(),
+                "mode": summary["mode"],
+                "fixtures_count": summary["fixtures_count"],
+                "predictions_count": summary["predictions_count"],
+                "picks_settled": summary["picks_settled"],
+                "odds_requests_remaining": summary["odds_requests_remaining"],
+                "error": summary["error"],
+            }).execute()
+        except Exception as e:
+            print(f"[Supabase] Could not log ingest run: {e}")

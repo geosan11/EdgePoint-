@@ -394,6 +394,29 @@ If configuring a dedicated Supabase instance:
 
 ---
 
+## Live Data Setup & Environment Variables
+
+EdgePoint follows one cost rule: **paid odds are fetched on a schedule into one Supabase database and shared to every user.** The app never calls The Odds API itself. See [docs/MVP_STATUS.md](docs/MVP_STATUS.md) for what is done.
+
+1. **Supabase:** apply `supabase/migrations/` 01 → 06 in order (SQL editor or `supabase db push`). Migration 06 adds the fixture board columns, track-record settlement fields and `ingest_runs`.
+2. **Scheduled ingest (GitHub Actions, `.github/workflows/odds-ingest.yml`):** add repository secrets `THE_ODDS_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Optional repository variables: `ODDS_SPORTS`, `ODDS_REGIONS`. Run it once by hand from the Actions tab ("Odds ingest" → Run workflow). Default schedule: daily 10:00 WAT.
+3. **Web app (Vercel project that builds `mobile/`):** set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`, then redeploy. Without them the app shows the labelled sample slate.
+4. **Backend API on Vercel (optional):** `MOCK_MODE=false`, `THE_ODDS_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (required for `/api/cron/ingest` and `/api/run-pipeline` in live mode), `ALLOWED_ORIGINS`.
+5. **Supabase Auth:** enable the Email provider (Authentication → Providers). Add your web URL to the redirect allow-list.
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `THE_ODDS_API_KEY` | GitHub secret / backend | Odds + scores (server only) |
+| `SUPABASE_URL` | GitHub secret / backend | Database URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | GitHub secret / backend | Ingest writes (server only, never in the app) |
+| `CRON_SECRET` | backend | Protects HTTP ingest endpoints |
+| `ODDS_SPORTS`, `ODDS_REGIONS`, `ODDS_MARKETS`, `FETCH_SCORES` | optional | Scope and cost of each run |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Vercel web / EAS | App reads (anon key, RLS-protected) |
+
+Credit maths: each run costs about sports × 3 markets × regions credits, plus 2 per sport with picks awaiting settlement. The free plan (500/month) covers roughly one run a day for the 6 default leagues.
+
+---
+
 ## Test Suite & Verification
 
 ### Backend Unit & Integration Tests

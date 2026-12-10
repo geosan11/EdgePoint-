@@ -40,11 +40,11 @@ import {
   formatKickoffWAT,
   generateKeyInsight,
   getFixtureMarketEdge,
-  getSportyBetOdds,
+  getPrimaryOdds,
   getTeamMonogram,
   winProb,
 } from '../../lib/homeSelectors';
-import { getFixtures, getPredictions, MOCK_FIXTURES, MOCK_PREDICTIONS } from '../../lib/supabase';
+import { getFixtures, getPredictions, isSupabaseConfigured, MOCK_FIXTURES, MOCK_PREDICTIONS } from '../../lib/supabase';
 import { MatchFixture, Prediction } from '../../lib/types';
 import { useBetStore } from '../../stores/useBetStore';
 
@@ -70,25 +70,33 @@ export default function MatchDetailScreen() {
         if (!isMounted) return;
 
         // Find matching fixture by id
+        // Live builds never substitute sample data: an unknown id shows "Match Not Found".
         let matchedFix = fixtures.find((f) => f.id === id);
-        if (!matchedFix) {
+        if (!matchedFix && !isSupabaseConfigured) {
           matchedFix = MOCK_FIXTURES.find((f) => f.id === id) || fixtures[0] || MOCK_FIXTURES[0];
         }
 
-        // Find associated prediction
+        // Associated prediction: prefer the one matching the fixture's edge market/side
+        const fixturePreds = predictions.filter((p) => p.fixture_id === matchedFix?.id);
+        const edgeSide = matchedFix?.modelEdge?.side;
         const matchedPred =
-          predictions.find((p) => p.fixture_id === matchedFix?.id) ||
-          MOCK_PREDICTIONS.find((p) => p.fixture_id === matchedFix?.id) ||
+          fixturePreds.find((p) => p.analysis_notes?.side && p.analysis_notes.side === edgeSide) ||
+          fixturePreds[0] ||
+          (!isSupabaseConfigured ? MOCK_PREDICTIONS.find((p) => p.fixture_id === matchedFix?.id) : undefined) ||
           null;
 
-        setFixture(matchedFix);
+        setFixture(matchedFix ?? null);
         setPrediction(matchedPred);
       } catch (err) {
         console.error('Failed to load match detail:', err);
-        // Fallback to mock
-        const fallbackFix = MOCK_FIXTURES.find((f) => f.id === id) || MOCK_FIXTURES[0];
-        setFixture(fallbackFix);
-        setPrediction(MOCK_PREDICTIONS.find((p) => p.fixture_id === fallbackFix.id) || null);
+        if (!isSupabaseConfigured) {
+          const fallbackFix = MOCK_FIXTURES.find((f) => f.id === id) || MOCK_FIXTURES[0];
+          setFixture(fallbackFix);
+          setPrediction(MOCK_PREDICTIONS.find((p) => p.fixture_id === fallbackFix.id) || null);
+        } else {
+          setFixture(null);
+          setPrediction(null);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -125,14 +133,13 @@ export default function MatchDetailScreen() {
   const probability = winProb(prediction) || winProb(fixture);
   const fairOddsVal = fairOdds(probability);
 
-  const sportyOdds = getSportyBetOdds(
-    fixture || undefined,
-    fixture?.modelEdge?.marketKey,
-    fixture?.modelEdge?.side
-  ) ?? prediction?.sportsbook_odds ?? null;
+  const primary = getPrimaryOdds(fixture, fixture?.modelEdge?.marketKey, fixture?.modelEdge?.side);
+  const sportyOdds = primary.odds ?? prediction?.sportsbook_odds ?? null;
+  const primaryLabel = primary.odds !== null ? primary.label : prediction?.best_bookmaker || primary.label;
 
   const keyInsight = generateKeyInsight({
-    summary: prediction?.analysis_notes ? undefined : undefined,
+    summary: typeof prediction?.analysis_notes?.summary === 'string' ? prediction.analysis_notes.summary : undefined,
+    bookName: primaryLabel,
     pickName: fixtureMarketEdge.pickName || fixture?.modelEdge?.pick || prediction?.match_title,
     modelProb: probability,
     sportyOdds,
@@ -152,7 +159,7 @@ export default function MatchDetailScreen() {
       selection: pickName,
       odds: sportyOdds ?? 1.9,
       ev: `+${edgePct.toFixed(1)}% EV`,
-      bookmaker: 'SportyBet',
+      bookmaker: primaryLabel,
       edge_score: edgeScore ?? undefined,
     });
   };
@@ -376,10 +383,10 @@ export default function MatchDetailScreen() {
 
             <View className="h-8 w-[1px] bg-[#E2E8F0]" />
 
-            {/* SportyBet Line */}
+            {/* Primary book line */}
             <View className="items-center flex-1">
-              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">
-                SportyBet
+              <Text className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1" numberOfLines={1}>
+                {primaryLabel}
               </Text>
               <Text className="text-base font-black text-[#0F172A]">
                 {sportyOdds ? sportyOdds.toFixed(2) : '—'}
@@ -403,7 +410,7 @@ export default function MatchDetailScreen() {
           <View className="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3 mb-3">
             <View className="flex-row items-center justify-between mb-1">
               <Text className="text-xs font-bold text-emerald-900">Recommended Model Pick</Text>
-              <Text className="text-xs font-semibold text-emerald-700">SportyBet Primary</Text>
+              <Text className="text-xs font-semibold text-emerald-700">{primaryLabel}</Text>
             </View>
             <Text className="text-sm font-extrabold text-[#0F172A] mb-1">{pickName}</Text>
             <Text className="text-xs text-[#475569] leading-relaxed">{keyInsight}</Text>
@@ -437,7 +444,7 @@ export default function MatchDetailScreen() {
             <View>
               <Text className="text-base font-extrabold text-[#0F172A]">Cross-Book Odds Matrix</Text>
               <Text className="text-xs text-[#64748B]">
-                Active SportyBet lines vs benchmark sportsbooks
+                {isSample ? 'Sample SportyBet lines vs benchmark sportsbooks' : 'Live prices at the consensus line, Pinnacle as the sharp benchmark'}
               </Text>
             </View>
             <Badge variant="outline" className="border-[#E2E8F0] bg-white px-2 py-0.5">

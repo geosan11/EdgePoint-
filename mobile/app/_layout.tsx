@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Header, isLightScreenRoute } from '../components/Header';
 import { PaywallModal } from '../components/PaywallModal';
+import { useAuth } from '../lib/auth';
 import { checkProEntitlement, initRevenueCat } from '../lib/revenuecat';
 import { useBetStore } from '../stores/useBetStore';
 import { useTheme } from '../stores/useThemeStore';
@@ -24,6 +25,10 @@ export default function RootLayout() {
 
   const isLight = isLightScreenRoute(pathname, segments) || scheme === 'light';
   const activeBg = isLight ? lightTokens.colors.background : tokens.colors.background;
+
+  useEffect(() => {
+    useAuth.getState().init().catch((e) => console.warn('auth init failed', e));
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -56,6 +61,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="match/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="auth" options={{ headerShown: false, presentation: 'modal' }} />
         </Stack>
         <PaywallModal />
       </View>

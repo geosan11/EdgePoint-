@@ -46,4 +46,5 @@ supabase db reset
 To link RevenueCat purchases directly into Supabase:
 1. In the RevenueCat Dashboard, go to **Integrations** -> **Webhooks**.
 2. Add a new webhook targeting your Supabase Edge Function or database endpoint (e.g. `https://<your-project-ref>.supabase.co/rest/v1/rpc/process_revenuecat_event`).
+   Set the webhook's **Authorization header** to `Bearer <SUPABASE_SERVICE_ROLE_KEY>` and also send `apikey: <SUPABASE_SERVICE_ROLE_KEY>`. Since migration `20261209_08_lock_revenuecat_rpc.sql` only `service_role` may call this function; anon/authenticated calls are rejected so nobody can grant themselves Pro.
 3. Whenever a purchase or renewal fires, `process_revenuecat_event` automatically sets `subscription_status = 'active'` and `subscription_tier = 'edgepoint_pro'` for that user UUID!
