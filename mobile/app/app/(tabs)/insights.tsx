@@ -18,16 +18,16 @@ import {
   Users,
   Zap,
 } from 'lucide-react-native';
-import { CommunityFeedCard } from '../../components/CommunityFeedCard';
-import { CreatePostModal } from '../../components/CreatePostModal';
-import { DevigCalculator } from '../../components/DevigCalculator';
-import { SteamCard } from '../../components/SteamCard';
-import { TipsterCard } from '../../components/TipsterCard';
-import { Badge, Button, Card, Text } from '../../components/ui';
-import { getInsights, getLineMovements } from '../../lib/supabase';
-import { LeagueTrendInsight, LineMovement } from '../../lib/types';
-import { useCommunityStore } from '../../stores/useCommunityStore';
-import { useTheme } from '../../stores/useThemeStore';
+import { CommunityFeedCard } from '../../../components/CommunityFeedCard';
+import { CreatePostModal } from '../../../components/CreatePostModal';
+import { DevigCalculator } from '../../../components/DevigCalculator';
+import { SteamCard } from '../../../components/SteamCard';
+import { TipsterCard } from '../../../components/TipsterCard';
+import { Badge, Button, Card, Text } from '../../../components/ui';
+import { getInsights, getLineMovements } from '../../../lib/supabase';
+import { LeagueTrendInsight, LineMovement } from '../../../lib/types';
+import { useCommunityStore } from '../../../stores/useCommunityStore';
+import { useTheme } from '../../../stores/useThemeStore';
 
 type CommunityView = 'feed' | 'tipsters' | 'steam' | 'devig' | 'trends';
 type FeedFilter = 'all' | 'predictions' | 'news' | 'subscribed';

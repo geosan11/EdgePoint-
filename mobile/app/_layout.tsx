@@ -23,6 +23,7 @@ export default function RootLayout() {
   const pathname = usePathname();
   const segments = useSegments();
 
+  const isLanding = pathname === '/' || pathname === '';
   const isLight = isLightScreenRoute(pathname, segments) || scheme === 'light';
   const activeBg = isLight ? lightTokens.colors.background : tokens.colors.background;
 
@@ -53,7 +54,7 @@ export default function RootLayout() {
       <View
         style={[
           styles.outerShell,
-          { backgroundColor: Platform.OS === 'web' ? '#F1F5F9' : activeBg },
+          { backgroundColor: Platform.OS === 'web' && !isLanding ? '#F1F5F9' : activeBg },
         ]}
         onLayout={onLayoutRootView}
       >
@@ -61,19 +62,19 @@ export default function RootLayout() {
           style={[
             styles.container,
             { backgroundColor: activeBg },
-            Platform.OS === 'web' && styles.webAppColumn,
+            Platform.OS === 'web' && !isLanding && styles.webAppColumn,
           ]}
         >
           <StatusBar style={isLight ? 'dark' : 'light'} backgroundColor={activeBg} />
-          <Header />
+          {!isLanding ? <Header /> : null}
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: activeBg },
             }}
           >
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="match/[id]" options={{ headerShown: false }} />
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="app" options={{ headerShown: false }} />
             <Stack.Screen name="auth" options={{ headerShown: false, presentation: 'modal' }} />
           </Stack>
           <PaywallModal />

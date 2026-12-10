@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AlertCircle, Check, Flame, Radio, Sparkles, TrendingUp, Zap } from 'lucide-react-native';
-import { MatchCard } from '../../components/ui/MatchCard';
-import { getBookColumns } from '../../lib/books';
-import { getPrimaryOdds } from '../../lib/homeSelectors';
-import { getFixtures } from '../../lib/supabase';
-import { MatchFixture } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
-import { todayTheme } from '../../theme/todayTheme';
+import { MatchCard } from '../../../components/ui/MatchCard';
+import { getBookColumns } from '../../../lib/books';
+import { getPrimaryOdds } from '../../../lib/homeSelectors';
+import { getFixtures } from '../../../lib/supabase';
+import { MatchFixture } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
+import { todayTheme } from '../../../theme/todayTheme';
 
 // 'all' | 'live' | a league display name
 type FilterType = string;

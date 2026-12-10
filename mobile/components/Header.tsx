@@ -10,10 +10,10 @@ import { Badge, Text } from './ui';
 
 export function isLightScreenRoute(pathname?: string | null, segments?: string[] | null): boolean {
   if (pathname) {
-    if (pathname === '/' || pathname === '/(tabs)' || pathname === '/(tabs)/index') return true;
-    if (pathname === '/profile' || pathname === '/(tabs)/profile') return true;
-    if (pathname === '/scanner' || pathname === '/(tabs)/scanner') return true;
-    if (pathname.startsWith('/match/') || pathname === '/match') return true;
+    if (pathname === '/' || pathname === '/app' || pathname === '/app/(tabs)' || pathname === '/app/(tabs)/index') return true;
+    if (pathname === '/profile' || pathname === '/app/profile' || pathname === '/app/(tabs)/profile') return true;
+    if (pathname === '/scanner' || pathname === '/app/scanner' || pathname === '/app/(tabs)/scanner') return true;
+    if (pathname.startsWith('/app/match/') || pathname.startsWith('/match/')) return true;
   }
   if (segments && segments.length > 0) {
     if (segments[0] === 'match') return true;
@@ -132,7 +132,7 @@ export function Header() {
                 borderColor: slipLegs.length > 0 ? activeTokens.colors.primary : activeTokens.colors.border,
               },
             ]}
-            onPress={() => router.push('/(tabs)/tracker')}
+            onPress={() => router.push('/app/(tabs)/tracker')}
             activeOpacity={0.7}
           >
             <Layers size={16} color={slipLegs.length > 0 ? activeTokens.colors.primary : activeTokens.colors.textSecondary} />

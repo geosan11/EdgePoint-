@@ -2,11 +2,11 @@ import React from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { ScanSearch, Sparkles, ArrowRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/reusables/card';
-import { Badge } from '../../components/reusables/badge';
-import { Button } from '../../components/reusables/button';
-import { Text } from '../../components/reusables/text';
-import { lightTokens } from '../../theme/tokens';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../../components/reusables/card';
+import { Badge } from '../../../components/reusables/badge';
+import { Button } from '../../../components/reusables/button';
+import { Text } from '../../../components/reusables/text';
+import { lightTokens } from '../../../theme/tokens';
 
 export default function ScannerScreen() {
   const router = useRouter();
@@ -63,7 +63,7 @@ export default function ScannerScreen() {
           <Button
             variant="default"
             className="w-full bg-[#059669] h-11 rounded-xl"
-            onPress={() => router.push('/(tabs)/edges')}
+            onPress={() => router.push('/app/(tabs)/edges')}
           >
             <View className="flex-row items-center justify-center">
               <Text className="text-white font-semibold text-sm mr-2">Browse Today's Analysis</Text>

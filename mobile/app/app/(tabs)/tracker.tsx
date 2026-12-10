@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Flame, Layers, Trash2, X } from 'lucide-react-native';
-import { DailySlipCard } from '../../components/DailySlipCard';
-import { Button, Card, Text } from '../../components/ui';
-import { getDailySlip } from '../../lib/supabase';
-import { CuratedParlay } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
-import { useTheme } from '../../stores/useThemeStore';
+import { DailySlipCard } from '../../../components/DailySlipCard';
+import { Button, Card, Text } from '../../../components/ui';
+import { getDailySlip } from '../../../lib/supabase';
+import { CuratedParlay } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
+import { useTheme } from '../../../stores/useThemeStore';
 
 type TrackerTab = 'slip' | 'anchor';
 

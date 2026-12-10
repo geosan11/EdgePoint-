@@ -17,15 +17,15 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
-import { CreatePostModal } from '../../components/CreatePostModal';
-import { InstallApp } from '../../components/InstallApp';
-import { Badge, Button, Card, MetricTile, Text } from '../../components/ui';
-import { useAuth } from '../../lib/auth';
-import { isSupabaseConfigured } from '../../lib/supabase';
-import { useBetStore } from '../../stores/useBetStore';
-import { useCommunityStore } from '../../stores/useCommunityStore';
-import { ThemeContext, ThemeMode, useTheme } from '../../stores/useThemeStore';
-import { lightTokens } from '../../theme/tokens';
+import { CreatePostModal } from '../../../components/CreatePostModal';
+import { InstallApp } from '../../../components/InstallApp';
+import { Badge, Button, Card, MetricTile, Text } from '../../../components/ui';
+import { useAuth } from '../../../lib/auth';
+import { isSupabaseConfigured } from '../../../lib/supabase';
+import { useBetStore } from '../../../stores/useBetStore';
+import { useCommunityStore } from '../../../stores/useCommunityStore';
+import { ThemeContext, ThemeMode, useTheme } from '../../../stores/useThemeStore';
+import { lightTokens } from '../../../theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -98,7 +98,7 @@ export default function ProfileScreen() {
         <View style={styles.quickLinksContainer}>
           <TouchableOpacity
             style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
-            onPress={() => router.push('/(tabs)/tracker')}
+            onPress={() => router.push('/app/(tabs)/tracker')}
             activeOpacity={0.7}
           >
             <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.primarySoft }]}>
@@ -120,7 +120,7 @@ export default function ProfileScreen() {
 
           <TouchableOpacity
             style={[styles.quickLinkRow, { borderBottomColor: tokens.colors.border }]}
-            onPress={() => router.push('/(tabs)/record')}
+            onPress={() => router.push('/app/(tabs)/record')}
             activeOpacity={0.7}
           >
             <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.secondarySoft }]}>
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
 
           <TouchableOpacity
             style={[styles.quickLinkRow, { borderBottomWidth: 0 }]}
-            onPress={() => router.push('/(tabs)/insights')}
+            onPress={() => router.push('/app/(tabs)/insights')}
             activeOpacity={0.7}
           >
             <View style={[styles.quickLinkIcon, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>

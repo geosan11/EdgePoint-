@@ -23,7 +23,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react-native';
-import { InstallApp } from '../../components/InstallApp';
+import { InstallApp } from '../../../components/InstallApp';
 import {
   Badge,
   Button,
@@ -34,7 +34,7 @@ import {
   Separator,
   Skeleton,
   Text,
-} from '../../components/reusables';
+} from '../../../components/reusables';
 import {
   bestPick,
   fairOdds,
@@ -46,10 +46,10 @@ import {
   getTeamMonogram,
   todaysPicks,
   winProb,
-} from '../../lib/homeSelectors';
-import { getFixtures, getPredictions } from '../../lib/supabase';
-import { MatchFixture, Prediction } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
+} from '../../../lib/homeSelectors';
+import { getFixtures, getPredictions } from '../../../lib/supabase';
+import { MatchFixture, Prediction } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -183,11 +183,11 @@ export default function HomeScreen() {
 
   const navigateToFixture = (fixId?: string) => {
     if (!fixId) {
-      router.push('/(tabs)/matches');
+      router.push('/app/(tabs)/matches');
       return;
     }
     router.push({
-      pathname: '/match/[id]',
+      pathname: '/app/match/[id]',
       params: { id: fixId },
     });
   };
@@ -279,7 +279,7 @@ export default function HomeScreen() {
         <Text className="text-sm text-[#64748B] text-center mb-6 max-w-[360px] leading-relaxed">
           The quant models are currently processing upcoming lines for today's slate. Check back shortly.
         </Text>
-        <Button variant="default" className="bg-[#059669] px-6" onPress={() => router.push('/(tabs)/matches')}>
+        <Button variant="default" className="bg-[#059669] px-6" onPress={() => router.push('/app/(tabs)/matches')}>
           <Text className="text-white font-semibold">View Live Board</Text>
         </Button>
       </View>
@@ -509,7 +509,7 @@ export default function HomeScreen() {
                   <Text className="text-[10px] font-bold text-[#64748B]">{featuredList.length}</Text>
                 </Badge>
               </View>
-              <TouchableOpacity onPress={() => router.push('/(tabs)/matches')}>
+              <TouchableOpacity onPress={() => router.push('/app/(tabs)/matches')}>
                 <Text className="text-xs font-bold text-[#059669]">See Board →</Text>
               </TouchableOpacity>
             </View>
@@ -646,7 +646,7 @@ export default function HomeScreen() {
                 <Text className="text-base font-extrabold text-[#0F172A]">Today's Top Picks</Text>
                 <Text className="text-xs text-[#64748B]">Ranked by quantified edge score</Text>
               </View>
-              <TouchableOpacity onPress={() => router.push('/(tabs)/edges')}>
+              <TouchableOpacity onPress={() => router.push('/app/(tabs)/edges')}>
                 <Text className="text-xs font-bold text-[#059669]">See all →</Text>
               </TouchableOpacity>
             </View>

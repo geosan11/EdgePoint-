@@ -80,7 +80,7 @@ export function PaywallModal() {
 
   const handleViewFullRecord = () => {
     closePaywall();
-    router.push('/(tabs)/record');
+    router.push('/app/(tabs)/record');
   };
 
   const benefits = [

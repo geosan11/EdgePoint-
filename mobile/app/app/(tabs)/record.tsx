@@ -16,11 +16,11 @@ import {
   TrendingUp,
   XCircle,
 } from 'lucide-react-native';
-import { Badge, Card, MetricTile, Text } from '../../components/ui';
-import { calculateRecordStats, filterPicksByPeriod, RecordPeriod } from '../../lib/record';
-import { getTrackRecord } from '../../lib/supabase';
-import { RecordPick } from '../../lib/types';
-import { useTheme } from '../../stores/useThemeStore';
+import { Badge, Card, MetricTile, Text } from '../../../components/ui';
+import { calculateRecordStats, filterPicksByPeriod, RecordPeriod } from '../../../lib/record';
+import { getTrackRecord } from '../../../lib/supabase';
+import { RecordPick } from '../../../lib/types';
+import { useTheme } from '../../../stores/useThemeStore';
 
 export default function RecordScreen() {
   const { tokens } = useTheme();

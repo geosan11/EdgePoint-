@@ -22,7 +22,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react-native';
-import { OddsMatrix } from '../../components/OddsMatrix';
+import { OddsMatrix } from '../../../components/OddsMatrix';
 import {
   Badge,
   Button,
@@ -34,7 +34,7 @@ import {
   Separator,
   Skeleton,
   Text,
-} from '../../components/reusables';
+} from '../../../components/reusables';
 import {
   fairOdds,
   formatKickoffWAT,
@@ -43,10 +43,10 @@ import {
   getPrimaryOdds,
   getTeamMonogram,
   winProb,
-} from '../../lib/homeSelectors';
-import { getFixtures, getPredictions, isSupabaseConfigured, MOCK_FIXTURES, MOCK_PREDICTIONS } from '../../lib/supabase';
-import { MatchFixture, Prediction } from '../../lib/types';
-import { useBetStore } from '../../stores/useBetStore';
+} from '../../../lib/homeSelectors';
+import { getFixtures, getPredictions, isSupabaseConfigured, MOCK_FIXTURES, MOCK_PREDICTIONS } from '../../../lib/supabase';
+import { MatchFixture, Prediction } from '../../../lib/types';
+import { useBetStore } from '../../../stores/useBetStore';
 
 export default function MatchDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -6,7 +6,11 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/app/match/:id",
+      "destination": "/app/match/[id].html"
+    },
+    {
+      "source": "/((?!api/|_expo/|icons/|landing/|assets/|manifest\\.webmanifest|sw\\.js|favicon\\.ico|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
