@@ -139,7 +139,7 @@ export default function MatchDetailScreen() {
   const rawLabel = primary.odds !== null ? primary.label : prediction?.best_bookmaker || primary.label;
   const hideSporty = !isSampleFixture && /sportybet/i.test(rawLabel || '');
   const sportyOdds = hideSporty ? null : rawOdds;
-  const primaryLabel = hideSporty ? 'Best book' : rawLabel;
+  const primaryLabel = hideSporty ? 'Best book' : isSampleFixture && /sportybet/i.test(rawLabel || '') ? 'SportyBet (sample)' : rawLabel;
 
   const keyInsight = generateKeyInsight({
     summary: typeof prediction?.analysis_notes?.summary === 'string' ? prediction.analysis_notes.summary : undefined,

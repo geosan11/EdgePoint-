@@ -113,7 +113,7 @@ export default function HomeScreen() {
   const heroRawLabel = heroPrimary.odds !== null ? heroPrimary.label : heroPick?.best_bookmaker || heroPrimary.label;
   const heroHideSporty = !heroIsSample && /sportybet/i.test(heroRawLabel || '');
   const heroSportyOdds = heroHideSporty ? null : heroRawOdds;
-  const heroBookLabel = heroHideSporty ? 'Best book' : heroRawLabel;
+  const heroBookLabel = heroHideSporty ? 'Best book' : heroIsSample && /sportybet/i.test(heroRawLabel || '') ? 'SportyBet (sample)' : heroRawLabel;
 
   const heroMarketEdge = useMemo(() => {
     return getFixtureMarketEdge(heroFixture, heroPick, predictions);
@@ -441,7 +441,7 @@ export default function HomeScreen() {
                 <View className="h-7 w-[1px] bg-[#E2E8F0]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>{heroBookLabel}</Text>
+                  <Text className="text-xs font-bold text-[#64748B] uppercase text-center">{heroBookLabel}</Text>
                   <Text className="text-base font-black text-[#0F172A]">
                     {heroSportyOdds ? heroSportyOdds.toFixed(2) : '—'}
                   </Text>
