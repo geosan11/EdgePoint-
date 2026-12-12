@@ -74,6 +74,11 @@ class Settings(BaseSettings):
                     "Live runs with Supabase use the line_openers table (migration 11)."
     )
 
+    # Optional read-only historical database on the analysis box (see sportsdb_context.py).
+    SPORTS_DB_PATH: Optional[str] = Field(default=None, description="Path to sports.db (e.g. /workspace/sportsdata/sports.db). Unset or missing = skipped.")
+    SPORTS_DB_MAX_STALE_DAYS: int = Field(default=7, description="Ignore a team's last-N games if its latest game is older than this.")
+    SPORTS_DB_INJURY_MAX_AGE_HOURS: int = Field(default=36, description="Ignore an injury snapshot older than this (treated as unknown).")
+
     # Free Tier Gating
     FREE_TIER_DAILY_PICKS: int = Field(default=2, description="Number of teaser picks accessible to non-paying users daily")
 

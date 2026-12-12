@@ -35,6 +35,7 @@ from game_markets import (
 )
 from line_tracker import InMemoryLineStore, LineContext, LineTracker, SQLiteLineStore, SupabaseLineStore
 from rules_engine import Candidate, LegVerdict, RuleConfig, evaluate_leg
+from sportsdb_context import SportsDBContext
 from math_engine import (
     BasketballPropModel,
     FootballMatchModel,
@@ -183,6 +184,8 @@ class PipelineOrchestrator:
         # Chosen lazily on the first run (live + Supabase -> line_openers table;
         # LINE_SNAPSHOT_DB_PATH -> SQLite; otherwise in-memory). Tests may inject one.
         self.line_tracker: Optional[LineTracker] = None
+        # Optional read-only sports.db enrichment (box-side only; None when unset/missing).
+        self.sports_db: Optional[SportsDBContext] = SportsDBContext.from_settings(settings)
 
     def _ensure_line_tracker(self) -> LineTracker:
         if self.line_tracker is None:
@@ -593,11 +596,23 @@ class PipelineOrchestrator:
     # Rules engine + analysis sets
     # ------------------------------------------------------------------
     @staticmethod
-    def candidate_for(p: ModelPrediction, ctx: Optional[LineContext] = None) -> Candidate:
+    def candidate_for(p: ModelPrediction, ctx: Optional[LineContext] = None,
+                      enrich: Optional[Dict[str, Any]] = None) -> Candidate:
         notes = p.analysis_notes or {}
+        enrich = enrich or {}
         market_key = notes.get("market_key") or notes.get("model_market") or MARKET_KEYS_BY_TYPE.get(p.market_type, "prop")
         side = notes.get("side") or p.selection.value.lower()
         period = notes.get("period", "full")
+        projected = notes.get("projected_period_total")
+        if projected is None and period in ("1h", "1q") and market_key == "total":
+            projected = (enrich.get(f"projection_{period}") or {}).get("projection")
+        h1_sample = None
+        if p.sport == Sport.FOOTBALL and period == "1h" and p.line is not None:
+            sample = (enrich.get("h1_under_samples") or {}).get(f"{float(p.line):g}")
+            h1_sample = tuple(sample) if sample else None
+        injury_known = notes.get("injury_report_available")
+        if injury_known is None:
+            injury_known = enrich.get("injury_report_available")
         return Candidate(
             key=PipelineOrchestrator._key_for(p),
             prediction_id=str(p.id),
@@ -625,24 +640,43 @@ class PipelineOrchestrator:
             current_home_spread=ctx.current_home_spread if ctx else None,
             full_spread_shrink=ctx.full_spread_shrink if ctx else None,
             # No live injury feed yet: unknown stays unknown (never "healthy").
-            injury_report_available=notes.get("injury_report_available"),
+            injury_report_available=injury_known,
+            absent_key_players=dict(enrich.get("absent_key_players") or {}),
             timing_reason=notes.get("timing_reason"),
-            projected_total=notes.get("projected_period_total"),
+            projected_total=projected,
+            h1_under_sample=h1_sample,
         )
 
     def _apply_rules(self, predictions: List[ModelPrediction], contexts: Dict[str, LineContext]) -> Dict[str, LegVerdict]:
         cfg = rule_config()
         verdicts: Dict[str, LegVerdict] = {}
+        enrichments = self._sportsdb_enrichments(predictions)
         for p in predictions:
-            verdict = evaluate_leg(self.candidate_for(p, contexts.get(p.fixture_id)), cfg)
+            enrich = enrichments.get(p.fixture_id)
+            verdict = evaluate_leg(self.candidate_for(p, contexts.get(p.fixture_id), enrich), cfg)
             verdicts[str(p.id)] = verdict
             notes = dict(p.analysis_notes or {})
             notes["rules"] = verdict.to_dict()
             notes["price_source"] = verdict.local_price.source
             notes["local_reference_price"] = verdict.local_price.price
             notes["local_edge_pct"] = verdict.local_edge_pct
+            if enrich:
+                notes["sportsdb"] = enrich
             p.analysis_notes = notes
         return verdicts
+
+    def _sportsdb_enrichments(self, predictions: List[ModelPrediction]) -> Dict[str, Dict[str, Any]]:
+        if not self.sports_db:
+            return {}
+        fixtures = {f.id: f for f in self.cached_fixtures}
+        out: Dict[str, Dict[str, Any]] = {}
+        for fid in {p.fixture_id for p in predictions}:
+            f = fixtures.get(fid)
+            if f:
+                data = self.sports_db.enrich(f.league_id, f.home_team, f.away_team, _aware(f.commence_time))
+                if data:
+                    out[fid] = data
+        return out
 
     def _legacy_parlay(self, analysis: AnalysisSlate) -> Optional[CuratedParlay]:
         """

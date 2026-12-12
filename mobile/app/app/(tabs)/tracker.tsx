@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Flame, Layers, Trash2, X } from 'lucide-react-native';
-import { DailySlipCard } from '../../../components/DailySlipCard';
+import { AnalysisSetCard, DroppedByRules } from '../../../components/AnalysisSetCard';
 import { Button, Card, Text } from '../../../components/ui';
-import { getDailySlip } from '../../../lib/supabase';
-import { CuratedParlay } from '../../../lib/types';
+import { getAnalysisSlate } from '../../../lib/analysisSets';
+import { AnalysisSlate } from '../../../lib/types';
 import { useBetStore } from '../../../stores/useBetStore';
 import { useTheme } from '../../../stores/useThemeStore';
 
@@ -20,10 +20,10 @@ export default function TrackerScreen() {
   const { tokens } = useTheme();
 
   const [activeTab, setActiveTab] = useState<TrackerTab>('slip');
-  const [dailySlip, setDailySlip] = useState<CuratedParlay | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisSlate | null>(null);
 
   useEffect(() => {
-    getDailySlip().then(setDailySlip);
+    getAnalysisSlate().then(setAnalysis).catch(() => setAnalysis(null));
   }, []);
 
   const metrics = getSlipMetrics();
@@ -66,7 +66,7 @@ export default function TrackerScreen() {
             tone={activeTab === 'anchor' ? 'brand' : 'secondary'}
             style={{ fontWeight: activeTab === 'anchor' ? '800' : '600', letterSpacing: 0.6 }}
           >
-            DAILY ANCHOR
+            ANALYSIS SETS
           </Text>
         </TouchableOpacity>
       </View>
@@ -174,9 +174,15 @@ export default function TrackerScreen() {
         <View style={styles.anchorSection}>
           <View style={styles.anchorHeader}>
             <Flame size={16} color={tokens.colors.primary} />
-            <Text variant="headlineSm">Algorithm's Daily Anchor</Text>
+            <Text variant="headlineSm">Today's analysis sets</Text>
           </View>
-          {dailySlip ? <DailySlipCard parlay={dailySlip} /> : null}
+          {analysis?.core ? <AnalysisSetCard set={analysis.core} /> : (
+            <Text variant="bodySm" tone="secondary" style={{ marginHorizontal: 16, marginBottom: 12 }}>
+              No Core Analysis Set today: not enough picks passed the rules.
+            </Text>
+          )}
+          {analysis?.high_variance ? <AnalysisSetCard set={analysis.high_variance} /> : null}
+          {analysis ? <DroppedByRules dropped={analysis.dropped} /> : null}
         </View>
       ) : null}
 

@@ -60,3 +60,17 @@ Every leg carries `price_source`:
 - **High-Variance Set:** combined odds of 15.0 or more, 3-8 legs, and at most 5 football legs. It shares no pick, side or market family on any game with Core.
 
 API: `GET /api/analysis-sets` (Pro). `GET /api/parlay/daily` still returns the Core set in the legacy shape.
+
+## Optional sports.db enrichment
+
+`sportsdb_context.py` reads `SPORTS_DB_PATH` (e.g. `/workspace/sportsdata/sports.db`) read-only when it is set and the file exists:
+
+- last-5 1H totals (and 1Q for NBA/WNBA) -> `projected_total` for the cushion checks,
+- the NBA/WNBA injury snapshot -> `injury_report_available` and key players Out (20+ average minutes over the last 10 games),
+- EPL / La Liga first-half history -> the `(games, unders)` sample for the 1H Under rule.
+
+Teams that can't be matched, games older than `SPORTS_DB_MAX_STALE_DAYS` (7) and injury snapshots older than `SPORTS_DB_INJURY_MAX_AGE_HOURS` (36) are ignored and treated as unknown. The database currently runs through 17 Nov 2026, so on today's slates it adds nothing until it is refreshed. It is box-only and is never shipped to Vercel.
+
+## Mobile
+
+The Watchlist tab's "Analysis sets" view shows the Core Analysis Set, the High-Variance Set and a "Dropped by rules" list. It reads `EXPO_PUBLIC_ANALYTICS_API_URL`/api/analysis-sets first, then the Supabase `analysis_sets` table, then the legacy `curated_parlays` row. Each leg shows a "Quote" (direct) or "Est." (estimated haircut) badge, and the price note says when a price isn't a live SportyBet quote.
