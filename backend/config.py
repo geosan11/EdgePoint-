@@ -60,6 +60,20 @@ class Settings(BaseSettings):
     MIN_EV_PERCENTAGE: float = Field(default=3.0, description="Minimum +EV percentage to qualify as a model pick")
     MIN_EDGE_SCORE: float = Field(default=70.0, description="Minimum EdgeScore (0-100) to recommend to users")
     
+    # Local-book pricing honesty (rules engine v2). The Odds API carries no Nigerian
+    # books, so a local price is either a direct quote (when a LOCAL_BOOK_KEYS book is
+    # in the feed) or the best comparison price x LOCAL_BOOK_HAIRCUT, always tagged
+    # price_source="estimated_haircut" -- never shown as a live local quote.
+    LOCAL_BOOK_NAME: str = Field(default="SportyBet", description="Local book named in price notes.")
+    LOCAL_BOOK_KEYS: str = Field(default="sportybet", description="Comma-separated book keys that count as direct local quotes.")
+    LOCAL_BOOK_HAIRCUT: float = Field(default=0.95, ge=0.5, le=1.0, description="Estimated local price = best comparison price x this (SportyBet pays ~3-6% less).")
+    MIN_LOCAL_EDGE_PCT: float = Field(default=0.0, description="A leg's model edge at the local reference price must be at least this to enter an analysis set.")
+    LINE_SNAPSHOT_DB_PATH: Optional[str] = Field(
+        default=None,
+        description="SQLite file for opening-line snapshots when Supabase isn't used (local/dev). "
+                    "Live runs with Supabase use the line_openers table (migration 11)."
+    )
+
     # Free Tier Gating
     FREE_TIER_DAILY_PICKS: int = Field(default=2, description="Number of teaser picks accessible to non-paying users daily")
 
@@ -134,7 +148,7 @@ class Settings(BaseSettings):
     # API / CORS
     INTERNAL_API_KEY: Optional[str] = Field(
         default=None,
-        description="When set, /api/predictions and /api/parlay/daily require this value in "
+        description="When set, /api/predictions, /api/parlay/daily and /api/analysis-sets require this value in "
                      "the X-API-Key header to receive Pro-tier data; callers without it only "
                      "see free-tier picks. Leave unset for local/dev use (fully open, matching "
                      "MOCK_MODE's zero-config experience) -- set it before exposing this API "

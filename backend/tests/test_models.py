@@ -83,5 +83,5 @@ def test_curated_parlay_default_title_and_tier():
         slate_date="2026-01-01", legs=[], total_sportsbook_odds=2.0, total_fair_odds=1.8,
         model_win_probability=0.5, combined_ev_percentage=10.0, correlation_score=1.0,
     )
-    assert parlay.title == "The Daily PointBlank Slip"
+    assert parlay.title == "Core Analysis Set"
     assert parlay.tier == Tier.PRO

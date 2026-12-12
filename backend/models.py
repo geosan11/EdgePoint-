@@ -140,7 +140,7 @@ class ParlayLeg(BaseModel):
 
 class CuratedParlay(BaseModel):
     id: UUID = Field(default_factory=uuid4)
-    title: str = "The Daily PointBlank Slip"
+    title: str = "Core Analysis Set"
     slate_date: str
     legs: List[ParlayLeg]
     total_sportsbook_odds: float
@@ -171,3 +171,86 @@ class LineMovement(BaseModel):
     divergence_percentage: float
     alert_type: str  # 'steam_move', 'reverse_line_movement', 'off_market_line'
     created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# ---------------------------------------------------------------------------
+# Analysis sets (rules engine v2). Analysis only: no stakes, units or slips.
+# ---------------------------------------------------------------------------
+
+class PriceSource(str, Enum):
+    DIRECT = "direct"                      # a real quote from the local book in this data run
+    ESTIMATED_HAIRCUT = "estimated_haircut"  # best comparison price x haircut; NOT a live local quote
+    MIXED = "mixed"
+
+
+class RuleFlag(BaseModel):
+    code: str
+    message: str
+    severity: str
+    multiplier: float = 1.0
+
+
+class AnalysisLeg(BaseModel):
+    prediction_id: Optional[str] = None
+    pick_key: str
+    fixture_id: str
+    match_title: str
+    league: Optional[str] = None
+    sport: str
+    market: str
+    period: str = "full"
+    pick: str
+    line: Optional[float] = None
+    commence_time: Optional[str] = None
+    comparison_book: str
+    comparison_price: float
+    local_reference_book: str
+    local_reference_price: float
+    price_source: PriceSource
+    price_note: str
+    fair_probability: float
+    model_edge_pct: float
+    local_edge_pct: float
+    edge_score: float
+    rule_adjusted_score: float
+    warnings: List[RuleFlag] = Field(default_factory=list)
+    line_context: Optional[Dict[str, Any]] = None
+
+
+class AnalysisSet(BaseModel):
+    id: str
+    kind: str                     # 'core' | 'high_variance'
+    title: str
+    slate_date: str
+    legs: List[AnalysisLeg]
+    leg_count: int
+    combined_comparison_odds: float
+    combined_local_reference_odds: float
+    price_source: PriceSource
+    estimated_price_legs: int
+    model_probability: float
+    model_edge_pct: float         # vs the combined local reference odds
+    badges: List[str] = Field(default_factory=list)
+    warnings: List[RuleFlag] = Field(default_factory=list)
+    notes: Optional[str] = None
+
+
+class DroppedPick(BaseModel):
+    pick_key: str
+    pick: str
+    match_title: str
+    reasons: List[RuleFlag]
+
+
+class AnalysisSlate(BaseModel):
+    slate_date: str
+    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    rules_version: str = "rules-engine-v2"
+    core: Optional[AnalysisSet] = None
+    high_variance: Optional[AnalysisSet] = None
+    dropped: List[DroppedPick] = Field(default_factory=list)
+    disclaimer: str = (
+        "EdgePoint is an analysis and odds-comparison tool. These sets compare model "
+        "probabilities with market prices; they are not betting advice. Prices marked "
+        "'estimated_haircut' are estimates, not live local-book quotes."
+    )

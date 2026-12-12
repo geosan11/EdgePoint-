@@ -71,7 +71,32 @@ BOOK_LABELS: Dict[str, str] = {
     "grosvenor": "Grosvenor",
 }
 
-MARKET_LABELS = {"moneyline": "Moneyline", "spread": "Spread", "total": "Total"}
+MARKET_LABELS = {"moneyline": "Moneyline", "spread": "Spread", "total": "Total", "btts": "Both Teams To Score"}
+
+# The Odds API market keys -> (our market, period). Period markets (spreads_h1,
+# totals_q1, ...) only arrive from the per-event odds endpoint; when they are in a
+# payload we parse them, otherwise they are simply absent.
+PERIOD_SUFFIXES = {"": "full", "_h1": "1h", "_q1": "1q"}
+BASE_MARKETS = {"h2h": "moneyline", "spreads": "spreads", "totals": "totals", "btts": "btts"}
+PERIOD_LABELS = {"full": "", "1h": "1H ", "1q": "1Q "}
+
+
+def split_market_key(raw_key: str) -> Optional[Tuple[str, str]]:
+    """'totals_h1' -> ('totals', '1h'); 'h2h' -> ('moneyline', 'full'); unknown -> None."""
+    for suffix, period in PERIOD_SUFFIXES.items():
+        if suffix and raw_key.endswith(suffix):
+            base = raw_key[: -len(suffix)]
+        elif not suffix:
+            base = raw_key
+        else:
+            continue
+        if base in BASE_MARKETS:
+            return BASE_MARKETS[base], period
+    return None
+
+
+def entry_key(market: str, period: str) -> str:
+    return market if period == "full" else f"{market}@{period}"
 
 
 def book_label(key: str) -> str:
@@ -91,6 +116,7 @@ class GameEdge:
     source: str              # e.g. 'pinnacle' or 'consensus'
     books_compared: int
     pick: str                # human label, e.g. 'Lakers -3.5', 'Over 226.5', 'Draw'
+    period: str = "full"     # 'full' | '1h' | '1q'
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -125,8 +151,10 @@ def _consensus_point(points_by_book: Dict[str, float]) -> Optional[float]:
 
 def extract_book_markets(event: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """
-    Raw per-book prices: {book: {'moneyline': {...}, 'spreads': {...}, 'totals': {...}}}.
+    Raw per-book prices: {book: {'moneyline': {...}, 'spreads': {...}, 'totals': {...},
+    'btts': {...}, 'spreads@1h': {...}, 'totals@1q': {...}}}.
     Spreads are keyed by the HOME point so books can be grouped by line.
+    Malformed outcomes (missing price/point, price <= 1) are skipped, never guessed.
     """
     home, away = event.get("home_team"), event.get("away_team")
     out: Dict[str, Dict[str, Any]] = {}
@@ -136,9 +164,14 @@ def extract_book_markets(event: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             continue
         entry: Dict[str, Any] = {}
         for market in book.get("markets", []) or []:
-            outcomes = market.get("outcomes", []) or []
-            mkey = market.get("key")
-            if mkey == "h2h":
+            parsed = split_market_key(str(market.get("key") or ""))
+            if not parsed:
+                continue
+            mkey, period = parsed
+            outcomes = [o for o in (market.get("outcomes", []) or []) if _valid_price(o.get("price"))]
+            if mkey == "moneyline":
+                if period != "full":
+                    continue
                 ml: Dict[str, float] = {}
                 for o in outcomes:
                     if o.get("name") == home:
@@ -161,7 +194,7 @@ def extract_book_markets(event: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                         sp["away_point"] = float(o["point"])
                         sp["away"] = float(o["price"])
                 if {"home", "away", "home_point"} <= sp.keys():
-                    entry["spreads"] = sp
+                    entry[entry_key("spreads", period)] = sp
             elif mkey == "totals":
                 tt: Dict[str, Any] = {}
                 for o in outcomes:
@@ -173,10 +206,51 @@ def extract_book_markets(event: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                         tt["point"] = float(o["point"])
                     elif name == "under":
                         tt["under"] = float(o["price"])
-                if {"over", "under", "point"} <= tt.keys():
-                    entry["totals"] = tt
+                        tt.setdefault("under_point", float(o["point"]))
+                # Both sides must quote the same number, or the pair can't be devigged.
+                if {"over", "under", "point"} <= tt.keys() and tt.pop("under_point", tt["point"]) == tt["point"]:
+                    entry[entry_key("totals", period)] = tt
+            elif mkey == "btts":
+                bt: Dict[str, float] = {}
+                for o in outcomes:
+                    name = str(o.get("name", "")).lower()
+                    if name in ("yes", "no"):
+                        bt[name] = float(o["price"])
+                if {"yes", "no"} <= bt.keys():
+                    entry[entry_key("btts", period)] = bt
         if entry:
             out[key] = entry
+    return out
+
+
+def _valid_price(price: Any) -> bool:
+    try:
+        return float(price) > 1.0
+    except (TypeError, ValueError):
+        return False
+
+
+def consensus_lines(event: Dict[str, Any]) -> Dict[Tuple[str, str], Dict[str, Any]]:
+    """
+    The consensus (sharp first) HOME spread point and total point for each period
+    in one event: {('spread','full'): {'line': -4.5, 'prices': [1.91, 1.95], 'source': 'pinnacle'}, ...}.
+    Used by the opening-line tracker.
+    """
+    raw = extract_book_markets(event)
+    out: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    for period in PERIOD_SUFFIXES.values():
+        for market, point_field, names in (("spread", "home_point", ("home", "away")),
+                                            ("total", "point", ("over", "under"))):
+            ek = entry_key("spreads" if market == "spread" else "totals", period)
+            points = {b: m[ek][point_field] for b, m in raw.items() if ek in m}
+            line = _consensus_point(points)
+            if line is None:
+                continue
+            source = next((s for s in SHARP_BOOKS if s in points and points[s] == line), "consensus")
+            prices = None
+            if source != "consensus":
+                prices = [raw[source][ek][n] for n in names]
+            out[(market, period)] = {"line": line, "prices": prices, "source": source}
     return out
 
 
@@ -201,6 +275,7 @@ def _edges_for_market(
     picks: List[str],
     lines: List[Optional[float]],
     prices_by_book: Dict[str, List[float]],
+    period: str = "full",
 ) -> List[GameEdge]:
     fair = _fair_probs(prices_by_book)
     if not fair:
@@ -226,6 +301,7 @@ def _edges_for_market(
             source=source,
             books_compared=len(prices_by_book),
             pick=picks[i],
+            period=period,
         ))
     return edges
 
@@ -302,8 +378,39 @@ def build_board(event: Dict[str, Any]) -> Dict[str, Any]:
             "bestBook": book_label(best_book),
         }
 
+    # --- Both Teams To Score (football; both sides) -------------------------
+    bt_books = {b: m["btts"] for b, m in raw.items() if "btts" in m}
+    if bt_books:
+        edges += _edges_for_market(
+            "btts", ["yes", "no"], ["BTTS Yes", "BTTS No"], [None, None],
+            {b: [v["yes"], v["no"]] for b, v in bt_books.items()},
+        )
+
+    # --- Period spreads / totals (edges only; the board shows full-game lines) -
+    for period in ("1h", "1q"):
+        label = PERIOD_LABELS[period]
+        ek = entry_key("spreads", period)
+        pts = {b: m[ek]["home_point"] for b, m in raw.items() if ek in m}
+        hp = _consensus_point(pts)
+        if hp is not None:
+            at_line = {b: raw[b][ek] for b, p in pts.items() if p == hp}
+            edges += _edges_for_market(
+                "spread", ["home", "away"],
+                [f"{label}{home} {_fmt_point(hp)}", f"{label}{away} {_fmt_point(-hp)}"],
+                [hp, -hp], {b: [v["home"], v["away"]] for b, v in at_line.items()}, period,
+            )
+        ek = entry_key("totals", period)
+        pts = {b: m[ek]["point"] for b, m in raw.items() if ek in m}
+        tp = _consensus_point(pts)
+        if tp is not None:
+            at_line = {b: raw[b][ek] for b, p in pts.items() if p == tp}
+            edges += _edges_for_market(
+                "total", ["over", "under"], [f"{label}Over {tp:g}", f"{label}Under {tp:g}"],
+                [tp, tp], {b: [v["over"], v["under"]] for b, v in at_line.items()}, period,
+            )
+
     book_odds = {b: v for b, v in book_odds.items() if v}
-    plausible = [e for e in edges if e.ev_pct <= MAX_PLAUSIBLE_EV_PCT]
+    plausible = [e for e in edges if e.ev_pct <= MAX_PLAUSIBLE_EV_PCT and e.period == "full"]
     top = max(plausible, key=lambda e: e.ev_pct, default=None)
     model_edge = None
     if top and top.ev_pct > 0:

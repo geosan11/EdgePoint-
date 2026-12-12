@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
 from config import settings
-from models import CuratedParlay, LineMovement, ModelPrediction, Sport, Tier
+from models import AnalysisSlate, CuratedParlay, LineMovement, ModelPrediction, Sport, Tier
 from supabase_sync import PipelineOrchestrator
 
 orchestrator = PipelineOrchestrator()
@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="EdgePoint+ Quantitative API",
-    description="+EV Sports Analytics, Mathematical Modeling, and Correlated Parlay Engine",
+    description="Sports analytics and odds comparison: no-vig model edges, rule checks and analysis sets. Analysis only.",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -106,14 +106,29 @@ async def get_predictions(
 @app.get("/api/parlay/daily", response_model=Optional[CuratedParlay])
 async def get_daily_parlay(x_api_key: Optional[str] = Header(default=None, alias="X-API-Key")):
     """
-    Returns the PointBlank Daily Slip. The slip is always tier=pro, so callers
-    without a valid X-API-Key (when INTERNAL_API_KEY is configured) get None.
+    Backward-compatible view of today's Core Analysis Set in the legacy
+    curated-parlay shape (comparison prices only). Prefer /api/analysis-sets.
+    Always tier=pro: callers without a valid X-API-Key (when INTERNAL_API_KEY is
+    configured) get None.
     """
     if not _has_pro_access(x_api_key):
         return None
     if orchestrator.cached_parlays:
         return orchestrator.cached_parlays[0]
     return None
+
+
+@app.get("/api/analysis-sets", response_model=Optional[AnalysisSlate])
+async def get_analysis_sets(x_api_key: Optional[str] = Header(default=None, alias="X-API-Key")):
+    """
+    Today's Core Analysis Set, optional High-Variance Set, and the picks the rules
+    dropped (with reasons). Every leg carries price_source ("direct" or
+    "estimated_haircut") so estimated local prices are never shown as live quotes.
+    Analysis only: no stakes, units or slips.
+    """
+    if not _has_pro_access(x_api_key):
+        return None
+    return orchestrator.cached_analysis
 
 
 @app.get("/api/radar", response_model=List[LineMovement])
