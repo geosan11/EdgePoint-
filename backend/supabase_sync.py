@@ -35,7 +35,6 @@ from math_engine import (
     calculate_edge_delta,
     calculate_edge_score,
     calculate_expected_value,
-    calculate_kelly_units,
     calculate_parlay_metrics,
     decimal_to_american
 )
@@ -278,9 +277,6 @@ class PipelineOrchestrator:
                 model_probability=edge.fair_prob,
                 ev_percentage=edge.ev_pct,
                 edge_score=score,
-                recommended_units=calculate_kelly_units(
-                    edge.fair_prob, edge.best_price, settings.KELLY_FRACTION, settings.MAX_RECOMMENDED_UNITS
-                ),
                 tier=Tier.PRO,
                 analysis_notes={
                     "summary": describe_edge(edge),
@@ -341,7 +337,6 @@ class PipelineOrchestrator:
         ev_percent = calculate_expected_value(model_prob, best_odds)
         edge_delta = calculate_edge_delta(projected_mean, line)
         edge_score = calculate_edge_score(ev_percent, edge_delta, line)
-        units = calculate_kelly_units(model_prob, best_odds, settings.KELLY_FRACTION, settings.MAX_RECOMMENDED_UNITS)
 
         # Map stat type to MarketType
         market_map = {
@@ -374,7 +369,6 @@ class PipelineOrchestrator:
             edge_delta=edge_delta,
             ev_percentage=ev_percent,
             edge_score=edge_score,
-            recommended_units=units,
             tier=Tier.PRO,
             analysis_notes={
                 "rolling_l3": prop["l3"],
@@ -437,7 +431,6 @@ class PipelineOrchestrator:
             projected_total = round(home_xg + away_xg, 2)
             edge_delta = calculate_edge_delta(projected_total, total_line)
             edge_score = calculate_edge_score(ev_percent, edge_delta, total_line)
-            units = calculate_kelly_units(model_prob, best_odds, settings.KELLY_FRACTION, settings.MAX_RECOMMENDED_UNITS)
 
             pred_total = ModelPrediction(
                 fixture_id=fixture_id,
@@ -459,7 +452,6 @@ class PipelineOrchestrator:
                 edge_delta=edge_delta,
                 ev_percentage=ev_percent,
                 edge_score=edge_score,
-                recommended_units=units,
                 tier=Tier.PRO,
                 analysis_notes={
                     "home_xg": home_xg,
@@ -476,7 +468,6 @@ class PipelineOrchestrator:
             model_prob = probs["btts_yes"]
             ev_percent = calculate_expected_value(model_prob, best_odds)
             edge_score = calculate_edge_score(ev_percent)
-            units = calculate_kelly_units(model_prob, best_odds, settings.KELLY_FRACTION, settings.MAX_RECOMMENDED_UNITS)
 
             pred_btts = ModelPrediction(
                 fixture_id=fixture_id,
@@ -498,7 +489,6 @@ class PipelineOrchestrator:
                 edge_delta=0.5,
                 ev_percentage=ev_percent,
                 edge_score=edge_score,
-                recommended_units=units,
                 tier=Tier.PRO,
                 analysis_notes={
                     "btts_yes_prob": model_prob,
@@ -568,7 +558,6 @@ class PipelineOrchestrator:
             model_win_probability=metrics["model_win_probability"],
             combined_ev_percentage=metrics["combined_ev_percentage"],
             correlation_score=metrics["correlation_score"],
-            recommended_units=0.50,
             tier=Tier.PRO,
             status=PredictionStatus.PENDING,
             summary_analysis="The highest-EdgeScore legs from distinct games on today's slate. Each leg is priced above its no-vig fair line; a multi-leg combination multiplies variance, so treat it as analysis only."

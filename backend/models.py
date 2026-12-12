@@ -122,7 +122,6 @@ class ModelPrediction(BaseModel):
     edge_delta: Optional[float] = None
     ev_percentage: float
     edge_score: float = Field(ge=0.0, le=100.0)
-    recommended_units: float = 1.0
     tier: Tier = Tier.PRO
     status: PredictionStatus = PredictionStatus.PENDING
     analysis_notes: Optional[Dict[str, Any]] = None
@@ -149,7 +148,6 @@ class CuratedParlay(BaseModel):
     model_win_probability: float
     combined_ev_percentage: float
     correlation_score: float
-    recommended_units: float = 0.5
     tier: Tier = Tier.PRO
     status: PredictionStatus = PredictionStatus.PENDING
     summary_analysis: Optional[str] = None

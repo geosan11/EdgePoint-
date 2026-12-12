@@ -59,8 +59,6 @@ class Settings(BaseSettings):
     # Edge Modeling Thresholds
     MIN_EV_PERCENTAGE: float = Field(default=3.0, description="Minimum +EV percentage to qualify as a model pick")
     MIN_EDGE_SCORE: float = Field(default=70.0, description="Minimum EdgeScore (0-100) to recommend to users")
-    KELLY_FRACTION: float = Field(default=0.25, description="Fractional Kelly multiplier for bankroll unit sizing")
-    MAX_RECOMMENDED_UNITS: float = Field(default=3.0, description="Hard cap on recommended staking units per bet")
     
     # Free Tier Gating
     FREE_TIER_DAILY_PICKS: int = Field(default=2, description="Number of teaser picks accessible to non-paying users daily")

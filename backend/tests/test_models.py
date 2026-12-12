@@ -39,7 +39,6 @@ def _minimal_prediction(**overrides) -> dict:
 def test_model_prediction_minimal_construction():
     pred = ModelPrediction(**_minimal_prediction())
     assert pred.tier == Tier.PRO  # default
-    assert pred.recommended_units == 1.0  # default
 
 
 def test_edge_score_rejects_out_of_range_values():
