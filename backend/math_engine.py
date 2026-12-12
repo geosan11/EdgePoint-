@@ -5,8 +5,7 @@ Implements:
 2. Basketball player prop projections (Pace-adjusted, L3/L5/L10 rolling weights, Normal/Skellam CDF)
 3. Football (Soccer) match modeling (Bivariate Poisson for xG, totals, BTTS)
 4. EdgeScore (0-100 composite confidence metric) & EdgeDelta (Δ)
-5. Fractional Kelly Criterion unit staking
-6. PointBlank parlay correlation analysis
+5. PointBlank parlay correlation analysis
 """
 
 import math
@@ -350,40 +349,7 @@ def calculate_edge_score(
 
 
 # ==========================================
-# 6. Fractional Kelly Criterion (Unit Sizing)
-# ==========================================
-
-def calculate_kelly_units(
-    model_probability: float,
-    sportsbook_odds: float,
-    fraction: float = 0.25,
-    max_units: float = 3.0
-) -> float:
-    """
-    Fractional Kelly Criterion:
-    f* = (p * (b - 1) - q) / (b - 1)
-    where b = decimal odds, p = model probability, q = 1 - p.
-    Scaled to a standard 1-to-3 unit scale for risk preservation.
-    """
-    b = sportsbook_odds
-    p = model_probability
-    q = 1.0 - p
-
-    if b <= 1.0 or p <= 0:
-        return 0.0
-
-    kelly_full = (p * (b - 1.0) - q) / (b - 1.0)
-    if kelly_full <= 0:
-        return 0.0
-
-    # Scale fractional kelly (e.g. 0.25 * kelly_full * 10)
-    recommended = round(kelly_full * fraction * 10.0, 2)
-    clamped = max(0.5, min(max_units, recommended))
-    return round(clamped, 2)
-
-
-# ==========================================
-# 7. PointBlank Parlay Correlation
+# 6. PointBlank Parlay Correlation
 # ==========================================
 
 def calculate_parlay_metrics(
