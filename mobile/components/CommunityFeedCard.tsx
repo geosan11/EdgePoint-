@@ -216,16 +216,16 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
               >
                 {inSlip ? (
                   <>
-                    <Check size={13} color="#000000" />
-                    <Text variant="badge" style={{ color: '#000000' }}>
-                      Tailed
+                    <Check size={13} color="#FFFFFF" />
+                    <Text variant="badge" style={{ color: '#FFFFFF' }}>
+                      Watching
                     </Text>
                   </>
                 ) : (
                   <>
                     <Plus size={13} color={tokens.colors.primary} />
                     <Text variant="badge" tone="brand">
-                      Tail
+                      Watchlist
                     </Text>
                   </>
                 )}
@@ -241,10 +241,10 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
         <View style={styles.consensusWrap}>
           <View style={styles.consensusLabelRow}>
             <Text variant="label" tone="secondary">
-              Sample consensus ({tailPct}% Tail)
+              Sample consensus ({tailPct}% agree)
             </Text>
             <Text variant="label" tone="tertiary">
-              {post.tailCount} Tails · {post.fadeCount} Fades
+              {post.tailCount} agree · {post.fadeCount} disagree
             </Text>
           </View>
           <View style={[styles.consensusTrack, { backgroundColor: tokens.colors.surfaceInset }]}>
@@ -265,7 +265,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
           >
             <TrendingUp size={14} color={post.userReaction === 'tail' ? tokens.colors.primary : tokens.colors.textSecondary} />
             <Text variant="badge" tone={post.userReaction === 'tail' ? 'brand' : 'secondary'}>
-              Tail (+EV) ({post.tailCount})
+              Agree ({post.tailCount})
             </Text>
           </TouchableOpacity>
 
@@ -280,7 +280,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
           >
             <TrendingDown size={14} color={post.userReaction === 'fade' ? tokens.colors.negative : tokens.colors.textSecondary} />
             <Text variant="badge" tone={post.userReaction === 'fade' ? 'negative' : 'secondary'}>
-              Fade ({post.fadeCount})
+              Disagree ({post.fadeCount})
             </Text>
           </TouchableOpacity>
 

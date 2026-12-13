@@ -8,16 +8,21 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      boxShadow: {
+        xs: '0 4px 12px rgba(15, 23, 42, 0.04)',
+        sm: '0 4px 12px rgba(15, 23, 42, 0.04)',
+        md: '0 8px 20px rgba(15, 23, 42, 0.06)',
+      },
       colors: {
-        border: '#E2E8F0',
-        input: '#E2E8F0',
-        ring: '#059669',
-        background: '#F8FAFC',
-        foreground: '#0F172A',
+        border: '#ECEEF1',
+        input: '#ECEEF1',
+        ring: '#3A8E8C',
+        background: '#F5F6F8',
+        foreground: '#111315',
         primary: {
-          DEFAULT: '#059669',
+          DEFAULT: '#3A8E8C',
           foreground: '#FFFFFF',
-          soft: 'rgba(5, 150, 105, 0.12)',
+          soft: 'rgba(58, 142, 140, 0.12)',
         },
         secondary: {
           DEFAULT: '#0284C7',
@@ -30,15 +35,15 @@ module.exports = {
         },
         muted: {
           DEFAULT: '#F1F5F9',
-          foreground: '#64748B',
+          foreground: '#6B7280',
         },
         accent: {
-          DEFAULT: '#059669',
+          DEFAULT: '#3A8E8C',
           foreground: '#FFFFFF',
         },
         card: {
           DEFAULT: '#FFFFFF',
-          foreground: '#0F172A',
+          foreground: '#111315',
         },
         sporty: {
           DEFAULT: '#E51B24',

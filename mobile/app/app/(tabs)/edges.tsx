@@ -2,13 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Sparkles, TrendingUp } from 'lucide-react-native';
 import { EdgeCard } from '../../../components/EdgeCard';
+import { OddsScannerPanel } from '../../../components/OddsScannerPanel';
+import { SegmentedToggle } from '../../../components/apixer';
+import { apixer } from '../../../theme/apixer';
 import { Text } from '../../../components/ui';
 import { getPredictions } from '../../../lib/supabase';
 import { MarketType, Prediction, Sport } from '../../../lib/types';
 import { useBetStore } from '../../../stores/useBetStore';
 import { useTheme } from '../../../stores/useThemeStore';
 
-export default function EdgesScreen() {
+function AnalysisFeed() {
   const { selectedSport, setSport, selectedMarket, setMarket } = useBetStore();
   const { tokens } = useTheme();
   const [predictions, setPredictions] = useState<Prediction[]>([]);
@@ -213,6 +216,26 @@ export default function EdgesScreen() {
   );
 }
 
+type AnalysisSegment = 'analysis' | 'scanner';
+
+const SEGMENTS: { value: AnalysisSegment; label: string }[] = [
+  { value: 'analysis', label: 'Analysis' },
+  { value: 'scanner', label: 'Odds Scanner' },
+  // Analysis Sets (PR #9, components/AnalysisSetCard) can join here as a third segment.
+];
+
+export default function AnalysisScreen() {
+  const [segment, setSegment] = useState<AnalysisSegment>('analysis');
+  return (
+    <View style={{ flex: 1, backgroundColor: apixer.canvas }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 10, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+        <SegmentedToggle options={SEGMENTS} value={segment} onChange={setSegment} />
+      </View>
+      {segment === 'analysis' ? <AnalysisFeed /> : <OddsScannerPanel showTitle={false} />}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -227,7 +250,7 @@ const styles = StyleSheet.create({
   sportTab: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: 'center',
     borderWidth: 1,
   },
@@ -245,7 +268,7 @@ const styles = StyleSheet.create({
   marketChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 9999,
+    borderRadius: 999,
     borderWidth: 1,
   },
   alertBanner: {
@@ -269,7 +292,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingTop: 4,
-    paddingBottom: 96,
+    paddingBottom: 128,
   },
   emptyContainer: {
     padding: 32,

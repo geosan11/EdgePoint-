@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     color: todayTheme.colors.primary,
   },
   listContainer: {
-    paddingBottom: 96,
+    paddingBottom: 128,
   },
   listHeaderWrap: {
     paddingTop: 8,

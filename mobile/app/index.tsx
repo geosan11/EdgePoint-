@@ -158,7 +158,7 @@ export default function LandingPage() {
             </View>
 
             <View style={styles.trustNoteRow}>
-              <ShieldCheck size={15} color="#059669" />
+              <ShieldCheck size={15} color="#3A8E8C" />
               <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
                 Analysis and odds comparison only — no staking on EdgePoint.
               </Text>
@@ -215,7 +215,7 @@ export default function LandingPage() {
                   ]}
                 >
                   <View style={styles.featureIconWrap}>
-                    <Icon size={18} color="#059669" />
+                    <Icon size={18} color="#3A8E8C" />
                   </View>
                   <Text variant="headlineSm" style={styles.featureTitle}>
                     {item.title}
@@ -237,7 +237,7 @@ export default function LandingPage() {
               <Text variant="title" style={styles.outlineCtaText}>
                 Compare odds now
               </Text>
-              <ArrowRight size={15} color="#059669" />
+              <ArrowRight size={15} color="#3A8E8C" />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -308,7 +308,7 @@ export default function LandingPage() {
         <View style={styles.container}>
           <View style={styles.footerInner}>
             <Text variant="title" style={styles.footerBrand}>
-              EDGEPOINT<Text variant="title" style={{ color: '#059669' }}>+</Text>
+              EDGEPOINT<Text variant="title" style={{ color: '#3A8E8C' }}>+</Text>
             </Text>
             <Text variant="bodySm" tone="secondary" style={styles.footerCopy}>
               EdgePoint is an analysis and odds-comparison tool. No staking on EdgePoint. 18+. Please gamble responsibly.
@@ -323,7 +323,7 @@ export default function LandingPage() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
   },
   pageContent: {
     flexGrow: 1,
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   navWrap: {
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#ECEEF1',
   },
   navBar: {
     height: 64,
@@ -354,18 +354,18 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 8,
-    backgroundColor: '#059669',
+    backgroundColor: '#3A8E8C',
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandText: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.4,
   },
   brandPlus: {
-    color: '#059669',
+    color: '#3A8E8C',
     fontWeight: '900',
   },
   navActions: {
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   navCta: {
-    backgroundColor: '#059669',
+    backgroundColor: '#3A8E8C',
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 10,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#ECEEF1',
   },
   heroGrid: {
     flexDirection: 'row',
@@ -420,23 +420,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 9999,
-    backgroundColor: 'rgba(5, 150, 105, 0.08)',
+    backgroundColor: 'rgba(58, 142, 140, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(5, 150, 105, 0.25)',
+    borderColor: 'rgba(58, 142, 140, 0.25)',
   },
   eyebrowDot: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#059669',
+    backgroundColor: '#3A8E8C',
   },
   eyebrowText: {
-    color: '#059669',
+    color: '#3A8E8C',
     fontSize: 12,
     letterSpacing: 0.7,
   },
   heroTitle: {
-    color: '#0F172A',
+    color: '#111315',
     letterSpacing: -0.9,
   },
   heroSubline: {
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#059669',
+    backgroundColor: '#3A8E8C',
     paddingHorizontal: 22,
     paddingVertical: 14,
     borderRadius: 12,
@@ -482,11 +482,11 @@ const styles = StyleSheet.create({
     width: 270,
     height: 550,
     borderRadius: 34,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111315',
     padding: 10,
     borderWidth: 2,
     borderColor: '#334155',
-    shadowColor: '#0F172A',
+    shadowColor: '#111315',
     shadowOffset: { width: 0, height: 18 },
     shadowOpacity: 0.16,
     shadowRadius: 32,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 16,
     borderRadius: 10,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111315',
     alignSelf: 'center',
     marginBottom: 6,
   },
@@ -504,12 +504,12 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     borderRadius: 24,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
   },
   phonePlaceholder: {
     flex: 1,
     borderRadius: 24,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
   },
   section: {
     paddingVertical: 44,
@@ -520,12 +520,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionKicker: {
-    color: '#059669',
+    color: '#3A8E8C',
     fontSize: 12,
     letterSpacing: 0.8,
   },
   sectionTitle: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 26,
     lineHeight: 32,
   },
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   featureCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#ECEEF1',
     borderRadius: 16,
     padding: 18,
     gap: 8,
@@ -555,13 +555,13 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: 'rgba(5, 150, 105, 0.10)',
+    backgroundColor: 'rgba(58, 142, 140, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   featureTitle: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 16,
   },
   featureCopy: {
@@ -578,14 +578,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#059669',
+    borderColor: '#3A8E8C',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 10,
   },
   outlineCtaText: {
-    color: '#059669',
+    color: '#3A8E8C',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -595,10 +595,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 10,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#ECEEF1',
   },
   ghostCtaText: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#ECEEF1',
   },
   shotsRow: {
     flexDirection: 'column',
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 490,
     borderRadius: 30,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111315',
     padding: 9,
     borderWidth: 2,
     borderColor: '#334155',
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 14,
     borderRadius: 8,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111315',
     alignSelf: 'center',
     marginBottom: 5,
   },
@@ -644,10 +644,10 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     borderRadius: 22,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
   },
   shotLabel: {
-    color: '#0F172A',
+    color: '#111315',
     textAlign: 'center',
     fontSize: 15,
   },
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#ECEEF1',
     backgroundColor: '#FFFFFF',
     paddingVertical: 28,
   },
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   footerBrand: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 15,
     fontWeight: '800',
   },

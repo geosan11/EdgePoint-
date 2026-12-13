@@ -159,7 +159,7 @@ export function OddsMatrix({
       <View style={styles.topHeader}>
         <View style={styles.topHeaderLeft}>
           <TrendingUp size={12} color={todayTheme.colors.primary} />
-          <Text style={styles.matrixTitle}>ODDS MATRIX · MULTI-BOOK COMPARISON</Text>
+          <Text style={styles.matrixTitle} numberOfLines={1}>ODDS MATRIX</Text>
         </View>
         {isSample ? (
           <View style={styles.sampleBadge}>
@@ -297,7 +297,7 @@ export function OddsMatrix({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: todayTheme.colors.surfaceInset,
-    borderRadius: 8,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: todayTheme.colors.border,
     overflow: 'hidden',
@@ -317,6 +317,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
   matrixTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
