@@ -23,7 +23,6 @@ from math_engine import (
     calculate_expected_value,
     calculate_edge_delta,
     calculate_edge_score,
-    calculate_kelly_units,
     calculate_parlay_metrics
 )
 
@@ -118,21 +117,6 @@ def test_edgescore_and_delta():
     # Negative EV should depress EdgeScore below 50
     neg_score = calculate_edge_score(ev_percentage=-8.0, edge_delta=-2.0, line=24.5)
     assert neg_score < 50.0
-
-
-def test_fractional_kelly():
-    # Win probability 65% with odds 2.2 -> Strong edge, clearly above the 0.5u floor
-    units = calculate_kelly_units(model_probability=0.65, sportsbook_odds=2.2, fraction=0.25)
-    assert 0.5 <= units <= 3.0
-    assert units > 0.5  # Should recommend above minimal floor
-
-    # No edge at all (model agrees exactly with the market-implied probability) -> no stake
-    no_edge_units = calculate_kelly_units(model_probability=0.50, sportsbook_odds=2.0, fraction=0.25)
-    assert no_edge_units == 0.0
-
-    # Negative edge -> no stake, not the floored minimum
-    neg_edge_units = calculate_kelly_units(model_probability=0.40, sportsbook_odds=2.0, fraction=0.25)
-    assert neg_edge_units == 0.0
 
 
 def test_parlay_metrics():

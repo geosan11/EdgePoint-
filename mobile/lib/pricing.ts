@@ -1,22 +1,18 @@
 /**
  * Centralized Pricing & Subscription Configuration for EdgePoint+
- * All pricing, trial rules, and monetization flags live here.
+ * Display prices only; the Paystack plan amount is the source of truth.
  */
 
 export const WEEKLY_NGN = 1500;
 export const ANNUAL_NGN = 45000; // about ₦865/week, save ~42%
-export const FOUNDING_WEEKLY_NGN = 1000; // first 200 subscribers
-export const TRIAL_DAYS = 3; // no card required
+export const TRIAL_DAYS = 14; // card required
 
 /**
  * Global monetization feature flag.
- * While false:
- * - No user is charged.
- * - App runs on mock / waitlist mode.
- * - Primary button collects email for the waitlist.
- * - RevenueCat / Native In-App Purchases are disabled.
+ * Enabled when EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY is configured.
+ * While false, PaywallModal falls back to the waitlist form.
  */
-export const PAYMENTS_ENABLED = false;
+export const PAYMENTS_ENABLED = Boolean(process.env.EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY);
 
 export interface PlanConfig {
   id: 'weekly' | 'annual';

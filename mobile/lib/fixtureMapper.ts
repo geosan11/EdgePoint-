@@ -71,7 +71,6 @@ export function normalizePrediction(row: any): Prediction {
     edge_delta: num(row.edge_delta),
     ev_percentage: Number(row.ev_percentage),
     edge_score: Number(row.edge_score),
-    recommended_units: Number(row.recommended_units),
     player_name: row.player_name ?? undefined,
     team_name: row.team_name ?? undefined,
   } as Prediction;

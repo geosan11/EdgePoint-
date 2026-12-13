@@ -101,7 +101,6 @@ export interface Prediction {
   edge_delta?: number;
   ev_percentage: number;
   edge_score: number; // 0 - 100
-  recommended_units: number;
   tier: Tier;
   status: 'pending' | 'won' | 'lost' | 'push' | 'void';
   commence_time: string;
@@ -129,7 +128,6 @@ export interface CuratedParlay {
   model_win_probability: number;
   combined_ev_percentage: number;
   correlation_score: number;
-  recommended_units: number;
   tier: Tier;
   status: 'pending' | 'won' | 'lost';
   summary_analysis?: string;
@@ -154,21 +152,6 @@ export interface LineMovement {
   created_at: string;
 }
 
-export interface TrackerBet {
-  id: string;
-  date: string;
-  fixture: string;
-  prop: string;
-  sport: Sport;
-  odds: number;
-  stake: number; // in unit or currency
-  stakeUnits: number;
-  result: 'won' | 'lost' | 'pending';
-  pnl: number;
-  modelEdge: number;
-  closingLineValue?: number; // CLV %
-}
-
 export interface LeagueTrendInsight {
   id: string;
   sport: Sport;
@@ -188,8 +171,6 @@ export interface UserProfile {
   subscriptionTier: 'free' | 'edgepoint_pro';
   subscriptionStatus: 'free' | 'active' | 'trialing' | 'past_due' | 'canceled';
   currentPeriodEnd?: string;
-  bankroll: number;
-  unitSize: number;
   currency: 'USD' | 'NGN';
 }
 
@@ -218,8 +199,8 @@ export interface CommunityPost {
   authorName: string;
   authorUsername: string;
   authorBadge: 'verified_sharp' | 'pro_capper' | 'algo_model';
-  authorWinRate: number;
-  authorRoi: number;
+  authorWinRate?: number;
+  authorRoi?: number;
   createdAt: string;
   type: 'prediction' | 'news';
   league: 'NBA' | 'Premier League';
@@ -262,4 +243,82 @@ export interface RecordPick {
   closing_odds?: number;
   model_probability: number;
   result: 'won' | 'lost' | 'push' | 'void' | 'pending';
+}
+
+// ---------------------------------------------------------------------------
+// Analysis sets (backend rules engine v2, GET /api/analysis-sets).
+// Analysis only: no stakes, units or slips.
+// ---------------------------------------------------------------------------
+
+/** 'direct' = a real local-book quote; 'estimated_haircut' = comparison price x haircut, NOT a live quote. */
+export type PriceSource = 'direct' | 'estimated_haircut' | 'mixed';
+
+export interface RuleFlag {
+  code: string;
+  message: string;
+  severity: 'veto' | 'warning' | 'info' | string;
+  multiplier?: number;
+}
+
+export interface AnalysisLeg {
+  prediction_id?: string | null;
+  pick_key: string;
+  fixture_id: string;
+  match_title: string;
+  league?: string | null;
+  sport: string;
+  market: string;
+  period: string;
+  pick: string;
+  line?: number | null;
+  commence_time?: string | null;
+  comparison_book: string;
+  comparison_price: number;
+  local_reference_book: string;
+  local_reference_price: number;
+  price_source: Exclude<PriceSource, 'mixed'>;
+  price_note: string;
+  fair_probability: number;
+  model_edge_pct: number;
+  local_edge_pct: number;
+  edge_score: number;
+  rule_adjusted_score: number;
+  warnings: RuleFlag[];
+}
+
+export interface AnalysisSet {
+  id: string;
+  kind: 'core' | 'high_variance';
+  title: string;
+  slate_date: string;
+  legs: AnalysisLeg[];
+  leg_count: number;
+  combined_comparison_odds: number;
+  combined_local_reference_odds: number;
+  price_source: PriceSource;
+  estimated_price_legs: number;
+  model_probability: number;
+  model_edge_pct: number;
+  badges: string[];
+  warnings: RuleFlag[];
+  notes?: string | null;
+}
+
+export interface DroppedPick {
+  pick_key: string;
+  pick: string;
+  match_title: string;
+  reasons: RuleFlag[];
+}
+
+export interface AnalysisSlate {
+  slate_date: string;
+  generated_at?: string;
+  rules_version?: string;
+  core: AnalysisSet | null;
+  high_variance: AnalysisSet | null;
+  dropped: DroppedPick[];
+  disclaimer?: string;
+  /** Where the client got it from: the backend API, the Supabase table, or the legacy daily set. */
+  origin?: 'api' | 'supabase' | 'legacy';
 }

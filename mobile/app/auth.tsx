@@ -94,16 +94,16 @@ export default function AuthScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC', alignItems: 'center', justifyContent: 'center', padding: 16 },
-  card: { width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0', padding: 20, gap: 12 },
-  title: { fontFamily: 'HankenGrotesk_700Bold', fontSize: 20, color: '#0F172A' },
-  sub: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13, color: '#64748B', lineHeight: 18 },
-  input: { borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, fontSize: 15, color: '#0F172A', minHeight: 44 },
-  primary: { backgroundColor: '#059669', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  screen: { flex: 1, backgroundColor: '#F5F6F8', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  card: { width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#ECEEF1', padding: 20, gap: 12 },
+  title: { fontFamily: 'HankenGrotesk_700Bold', fontSize: 20, color: '#111315' },
+  sub: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13, color: '#6B7280', lineHeight: 18 },
+  input: { borderWidth: 1, borderColor: '#ECEEF1', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, fontSize: 15, color: '#111315', minHeight: 44 },
+  primary: { backgroundColor: '#3A8E8C', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#FFFFFF', fontFamily: 'HankenGrotesk_700Bold', fontSize: 15 },
-  secondary: { borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { color: '#0F172A', fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 15 },
-  link: { color: '#059669', fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 13, textAlign: 'center', paddingVertical: 6 },
+  secondary: { borderWidth: 1, borderColor: '#ECEEF1', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  secondaryText: { color: '#111315', fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 15 },
+  link: { color: '#3A8E8C', fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 13, textAlign: 'center', paddingVertical: 6 },
   error: { color: '#B91C1C', fontSize: 13 },
-  info: { color: '#047857', fontSize: 13 },
+  info: { color: '#2F7573', fontSize: 13 },
 });

@@ -71,25 +71,45 @@ export interface ThemeTokens {
   radius: Radius;
 }
 
-const FONT_FAMILY = Platform.select({
-  web: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  default: 'System',
+const BODY_REGULAR = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_400Regular, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_400Regular',
 });
 
-// High-Conviction Typography: Inter with tabular figures for odds and metrics
+const BODY_SEMIBOLD = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_600SemiBold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_600SemiBold',
+});
+
+const BODY_BOLD = Platform.select({
+  web: "'Hanken Grotesk', HankenGrotesk_700Bold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'HankenGrotesk_700Bold',
+});
+
+const HEADING_SEMIBOLD = Platform.select({
+  web: "'Space Grotesk', SpaceGrotesk_600SemiBold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'SpaceGrotesk_600SemiBold',
+});
+
+const HEADING_BOLD = Platform.select({
+  web: "'Space Grotesk', SpaceGrotesk_700Bold, -apple-system, BlinkMacSystemFont, sans-serif",
+  default: 'SpaceGrotesk_700Bold',
+});
+
+// Hanken Grotesk body + Space Grotesk headings/numbers
 const typography: Typography = {
-  display: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
-  headline: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  headlineSm: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
-  title: { fontFamily: FONT_FAMILY, fontWeight: '600', fontSize: 13, lineHeight: 18, letterSpacing: -0.1 },
-  body: { fontFamily: FONT_FAMILY, fontWeight: '400', fontSize: 13, lineHeight: 19 },
-  bodySm: { fontFamily: FONT_FAMILY, fontWeight: '400', fontSize: 11, lineHeight: 16 },
-  label: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 10, lineHeight: 13, letterSpacing: 0.7 },
-  dataHero: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
-  dataLg: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
-  dataMd: { fontFamily: FONT_FAMILY, fontWeight: '700', fontSize: 15, lineHeight: 19, letterSpacing: -0.1 },
-  dataSm: { fontFamily: FONT_FAMILY, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  badge: { fontFamily: FONT_FAMILY, fontWeight: '800', fontSize: 10, lineHeight: 12, letterSpacing: 0.6 },
+  display: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
+  headline: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
+  headlineSm: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
+  title: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 14, lineHeight: 20, letterSpacing: -0.1 },
+  body: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 14, lineHeight: 20 },
+  bodySm: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 12, lineHeight: 17 },
+  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 14, letterSpacing: 0.5 },
+  dataHero: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
+  dataLg: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
+  dataMd: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  dataSm: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 13, letterSpacing: 0.4 },
 };
 
 const spacing: Spacing = {
@@ -108,7 +128,7 @@ const radius: Radius = {
   md: 6,
   lg: 8,
   xl: 10,
-  xxl: 14,
+  xxl: 20,
   full: 9999,
 };
 
@@ -153,20 +173,20 @@ export const lightTokens: ThemeTokens = {
   spacing,
   radius,
   colors: {
-    background: '#F8FAFC',
+    background: '#F5F6F8',
     surface: '#FFFFFF',
     surfaceElevated: '#FFFFFF',
-    surfaceInset: '#F1F5F9',
-    border: '#E2E8F0',
-    borderStrong: '#CBD5E1',
-    textPrimary: '#0F172A',
-    textSecondary: '#475569',
-    textTertiary: '#64748B',
-    primary: '#059669',
-    primarySoft: 'rgba(5, 150, 105, 0.12)',
+    surfaceInset: '#F1F3F5',
+    border: '#ECEEF1',
+    borderStrong: '#D9DDE3',
+    textPrimary: '#111315',
+    textSecondary: '#4B5563',
+    textTertiary: '#6B7280',
+    primary: '#3A8E8C',
+    primarySoft: 'rgba(58, 142, 140, 0.12)',
     onPrimary: '#FFFFFF',
-    secondary: '#0284C7',
-    secondarySoft: 'rgba(2, 132, 199, 0.12)',
+    secondary: '#4B9CB8',
+    secondarySoft: 'rgba(75, 156, 184, 0.14)',
     onSecondary: '#FFFFFF',
     tertiary: '#D97706',
     tertiarySoft: 'rgba(217, 119, 6, 0.12)',

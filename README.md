@@ -1,6 +1,6 @@
 # EdgePoint+ ⚡
 
-**A quantitative sports betting analytics terminal and probability engine (FastAPI + Python + SciPy) paired with an Expo / React Native mobile application. It strips bookmaker margins (vig), projects true probabilities for NBA player props and Premier League football markets, and surfaces positive expected value (+EV) picks with an objective EdgeScore.**
+**A sports analytics and odds-comparison tool (FastAPI + Python + SciPy) paired with an Expo / React Native web and mobile application. It strips bookmaker margins (vig), projects model probabilities for NBA and football markets, and surfaces positive expected value (+EV) price discrepancies with an objective EdgeScore. EdgePoint is analysis and odds comparison only: users cannot place bets or stake money on the platform.**
 
 ---
 
@@ -14,14 +14,14 @@
   - [2. NBA Player Prop Projections](#2-nba-player-prop-projections)
   - [3. Football (Soccer) Bivariate Poisson Model](#3-football-soccer-bivariate-poisson-model)
   - [4. EdgeScore (0–100) & EdgeDelta (Δ)](#4-edgescore-0100--edgedelta-δ)
-  - [5. Fractional Kelly Criterion Unit Staking](#5-fractional-kelly-criterion-unit-staking)
-  - [6. Closing Line Value (CLV) Analytics](#6-closing-line-value-clv-analytics)
+  - [5. Closing Line Value (CLV) Analytics](#5-closing-line-value-clv-analytics)
+- [Payments (Paystack Web Billing)](#payments-paystack-web-billing)
 - [Mobile Application Suite](#mobile-application-suite)
   - [Tab 1: Fixtures & Odds Comparison Matrix](#tab-1-fixtures--odds-comparison-matrix)
   - [Tab 2: Edges (+EV Value Terminal)](#tab-2-edges-ev-value-terminal)
-  - [Tab 3: Tracker & Bankroll Ledger](#tab-3-tracker--bankroll-ledger)
+  - [Tab 3: Watchlist & Pick Log](#tab-3-watchlist--pick-log)
   - [Tab 4: Insights, Steam Radar & Devigging Engine](#tab-4-insights-steam-radar--devigging-engine)
-  - [Tab 5: Profile & Bankroll Parameters](#tab-5-profile--bankroll-parameters)
+  - [Tab 5: More & Subscription](#tab-5-more--subscription)
 - [Design System & Anti-Slop UI Guidelines](#design-system--anti-slop-ui-guidelines)
 - [Tech Stack](#tech-stack)
 - [Repository Structure](#repository-structure)
@@ -41,15 +41,15 @@ Sportsbooks do not offer fair odds. Every market carries an embedded commercial 
 
 $$\sum_{k=1}^{n} \frac{1}{\text{Decimal Odds}_k} > 1.0$$
 
-Because of this built-in vig, casual bettors consistently place wagers at negative expected value (-EV). 
+Because of this built-in vig, retail prices frequently carry negative expected value (-EV) relative to fair market probabilities.
 
-**EdgePoint+** is engineered to eliminate this asymmetric bookmaker advantage:
-1. It ingests market lines across sharp market makers (e.g., **Pinnacle**) and retail sportsbooks (e.g., **Bet365**, **DraftKings**, **SportyBet**).
+**EdgePoint+** is engineered to surface where market prices diverge from fair value:
+1. It ingests market lines across sharp market makers (e.g., **Pinnacle**) and retail bookmakers (e.g., **Bet365**, **1xBet**, **SportyBet**).
 2. It strips out the margin using **Multiplicative** and **Power (Shin-style)** devigging algorithms to recover the true underlying market probabilities.
 3. It computes independent, pace-adjusted Poisson and continuity-corrected Normal CDF distributions for active **NBA** and **Premier League** slates.
-4. It identifies pricing discrepancies where the market odds exceed the zero-vig fair line, recommending calculated unit stakes via the **Fractional Kelly Criterion**.
+4. It highlights pricing discrepancies where available bookmaker odds exceed the zero-vig fair line.
 
-> **Design Philosophy**: No "Lock of the Day", no speculative get-rich gimmicks, and no hyperbole. EdgePoint+ communicates strictly in calculated probabilities, model edge percentages, closing line value (CLV), and risk-managed unit sizing.
+> **Design Philosophy**: No "Lock of the Day", no speculative get-rich gimmicks, and no hyperbole. EdgePoint+ communicates strictly in calculated probabilities, model edge percentages, and closing line value (CLV). Analysis, not betting advice.
 
 ---
 
@@ -59,10 +59,9 @@ Because of this built-in vig, casual bettors consistently place wagers at negati
 - **NBA Player Prop Projections**: Rolling-form decay weighting ($0.50 \cdot L3 + 0.30 \cdot L5 + 0.20 \cdot L10$), opponent defensive rankings, pace multipliers, and continuity-corrected Gaussian CDFs for Points, Rebounds, Assists, and PRA combo lines.
 - **Premier League Football Engine**: Bivariate Poisson score matrix ($9 \times 9$) computing true probabilities for Match Totals (Over/Under 2.5), Both Teams to Score (BTTS), and Clean Sheets from team expected goals (xG).
 - **Composite EdgeScore (0–100)**: Multi-factor confidence index combining raw EV %, win probability delta, sample size reliability, and sportsbook line discrepancy.
-- **Closing Line Value (CLV) Tracking**: Monitors whether placed wagers beat the sharp closing market price—the gold standard metric of long-term betting skill.
-- **Sharp Steam Radar**: Live radar flagging line movement velocity across market makers (Pinnacle) and highlighting lagging retail lines with a 1-tap `+ Add Lagging Line to Slip` action.
-- **Cross-League Synergy Parlays (PointBlank)**: Curated daily anchor slips paired with a custom parlay builder that recalculates joint decimal odds, joint probability, and fractional Kelly recommendation.
-- **Dual Currency & Bankroll Management**: Native support for **NGN (₦)** and **USD ($)** with interactive bankroll sizing, customizable Kelly fractions (1/4, 1/2, Full), and one-tap bet outcome settlement (`WON` / `LOST`).
+- **Closing Line Value (CLV) Tracking**: Monitors whether captured odds beat the sharp closing market price, the gold standard metric of analytical edge.
+- **Sharp Steam Radar**: Live radar flagging line movement velocity across market makers (Pinnacle) and highlighting lagging retail lines with a 1-tap `+ Watchlist` action.
+- **Watchlist & Pick Log**: Track saved picks, opening odds vs closing odds, hit rate, and average CLV without handling money or stakes.
 - **Strict Anti-Slop UI Architecture**: Monochromatic dark canvas (`#000000`, `#111827`, `#1F2937`) paired strictly with **Electric Emerald (`#00E599`)**, Inter typography with tabular figures (`fontVariant: ['tabular-nums']`), and guaranteed $\ge 44$px touch targets.
 
 ---
@@ -80,7 +79,7 @@ flowchart TD
     DEVIG["Devigging Engine<br/>Multiplicative & Shin Power Models"]
     PROPS["NBA Props Normal CDF<br/>Pace + Form + Def Adjustments"]
     SOCCER["Football Poisson Grid<br/>Bivariate Expected Goals (xG)"]
-    EDGE["EdgeScore & Kelly Engine<br/>Composite 0-100 Score + Unit Sizing"]
+    EDGE["EdgeScore Engine<br/>Composite 0-100 Confidence Score"]
     SYNC["Pipeline Orchestrator<br/>(supabase_sync.py)"]
   end
 
@@ -169,70 +168,74 @@ To rank picks by true mathematical conviction rather than raw volatility:
 
 ---
 
-### 5. Fractional Kelly Criterion Unit Staking
+### 5. Closing Line Value (CLV) Analytics
 
-To prevent bankroll ruin while capitalizing on positive edge, EdgePoint+ computes sizing using the fractional Kelly formula:
+Closing Line Value measures whether a captured price beats the final sharp market price when the match commences:
 
-$$f^* = \frac{p \cdot b - q}{b}$$
+$$\text{CLV \%} = \left(\frac{\text{Captured Odds}}{\text{Closing Odds}} - 1\right) \times 100$$
 
-Where $b = \text{Decimal Odds} - 1$, $p = \text{Model Probability}$, and $q = 1 - p$.
-
-The app defaults to **$\frac{1}{4}$ Kelly** (conservative) with a hard cap of 3.0 units:
-
-$$\text{Recommended Units} = \min\left(3.0, \max\left(0.5, \text{round}\left(f^* \times 0.25 \times 10, 1\right)\right)\right)$$
+A positive average CLV ($+3\%$ to $+5\%$) indicates that model picks consistently beat the closing market price over time.
 
 ---
 
-### 6. Closing Line Value (CLV) Analytics
+## Payments (Paystack Web Billing)
 
-Closing Line Value measures whether a bettor consistently wagers at superior odds compared to the final market price when the game commences:
+EdgePoint+ uses **Paystack** on web for Pro subscriptions with a **14-day card-first free trial**:
 
-$$\text{CLV \%} = \left(\frac{\text{Wager Odds}}{\text{Closing Odds}} - 1\right) \times 100$$
+1. **Card Verification**: Authenticated users initiate `/api/billing/start-trial`, which creates a `NGN 50` (5,000 kobo) card-verification checkout with `channels: ['card']` (without passing a plan code so the plan is not charged upfront).
+2. **Trial Activation & Refund**: On `/billing/return` (and via webhook), `/api/billing/verify` verifies the reusable card authorization, enforces one trial per user and per card signature (`billing_trial_cards`), creates the Paystack subscription with `start_date` set 14 days in the future, grants `edgepoint_pro` / `trialing` on `public.profiles`, and refunds the `NGN 50` verification charge.
+3. **Paid Fallback**: Users who have already used their trial are routed to a standard paid Paystack checkout for the Weekly or Annual plan.
+4. **Cancellation**: `/api/billing/cancel` calls Paystack `/subscription/disable` and sets `cancel_at_period_end = true` while preserving access through the end of the trial or billing period.
 
-A positive average CLV ($+3\%$ to $+5\%$) mathematically guarantees long-term profitability irrespective of short-term variance.
+### Server & Client Environment Variables
+- Server (`/api/billing/*`): `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` (optional; enables `Paystack-Signature` scheme, otherwise falls back to legacy `x-paystack-signature`), `PAYSTACK_PLAN_WEEKLY`, `PAYSTACK_PLAN_ANNUAL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_URL`.
+- Client (`mobile/`): `EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY` (enables Paystack checkout in `PaywallModal`; when unset, falls back to the waitlist), `EXPO_PUBLIC_API_BASE_URL` (optional, defaults to same-origin on web).
+
+### Paystack Webhook Configuration
+- **Webhook URL**: `https://<your-app-domain>/api/billing/webhook`
+- **Events to enable**: `charge.success`, `subscription.create`, `subscription.not_renew`, `subscription.disable`, `invoice.create`, `invoice.update`, `invoice.payment_failed`.
+
+### Database Migrations
+- Migrations `20261210_09_profiles_subscription_column_lock.sql` and `20261210_10_paystack_billing.sql` must be reviewed and applied by the database owner in Supabase SQL Editor (never run `supabase db push` automatically).
 
 ---
 
 ## Mobile Application Suite
 
-EdgePoint's mobile client is built on **Expo 51** and **React Native 0.74** using a five-tab layout with an inset floating navigation bar:
+EdgePoint's web and mobile client is built on **Expo 51** and **React Native 0.74** using a five-tab layout with an inset floating navigation bar:
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │  EDGEPOINT+                 [ PRO ACTIVE ]   [ ₦ / $ ] │
 ├────────────────────────────────────────────────────────┤
-│  [ Fixtures ]  [ Edges ]  [ Tracker ]  [ Insights ]  [ Profile ] │
+│  [ Fixtures ]  [ Edges ]  [ Watchlist ] [ Insights ] [ More ] │
 └────────────────────────────────────────────────────────┘
 ```
 
 ### Tab 1: Fixtures & Odds Comparison Matrix
 - **In-Play Tracking**: Real-time match fixtures for active NBA and Premier League slates with live score ribbons and game clocks (`Q3 4:28`, `68'`).
-- **Multi-Bookmaker Drawer**: Tap any fixture to expand the multi-bookmaker matrix comparing **Pinnacle**, **Bet365**, **DraftKings**, and **SportyBet** for Spread, Total, and Moneyline. Market-best odds are highlighted in Electric Emerald.
-- **Direct-to-Slip Odds Badges**: Minimum 44px tap targets with tactile press-shrink animation that push odds directly to the Betslip builder.
+- **Multi-Bookmaker Drawer**: Tap any fixture to expand the multi-bookmaker matrix comparing **Pinnacle**, **Bet365**, **1xBet**, and **SportyBet** for Spread, Total, and Moneyline. Market-best odds are highlighted in Electric Emerald.
+- **Direct-to-Watchlist Odds Badges**: Minimum 44px tap targets that add selections directly to the Watchlist.
 
 ### Tab 2: Edges (+EV Value Terminal)
-- **Vig-Stripped Value Cards**: Each card displays the model selection, calculated win rate, fair odds, best available sportsbook odds, and 1/4 Kelly recommendation.
+- **Vig-Stripped Value Cards**: Each card displays the model selection, calculated hit probability, fair odds, and best available bookmaker odds.
 - **Pace & xG Contextual Chips**: Direct visual badges displaying NBA Pace (`⚡ 102.5 Pace · High Pace`), Premier League xG expectancy (`⚽ 3.3 xG Match Expectancy`), and opponent defensive difficulty (`🛡️ #22 Def Rank`).
 - **Expandable Metrics Drawer**: Detailed stat breakdowns with L5 game averages, box-score usage rates, and visual meter tracks.
 - **Pro Gating**: Pro-tier picks are locked behind an overlay with clean blur styling and upgrade trigger.
 
-### Tab 3: Tracker & Bankroll Ledger
-- **Betslip Builder**: Combines selected legs from Fixtures or Edges into a single ticket, automatically computing joint decimal odds, combined win probability, and recommended Kelly stake.
-- **Quick Stake Presets**: Rapid unit selection chips (`0.5u`, `1.0u`, `2.0u`) and a 1-tap `Apply Kelly Sizing` button.
-- **Closing Line Value (CLV) Metric Tile**: Displays active performance metrics including `Total Bets Logged`, `Win Rate %`, `Net Profit/Loss`, and `Avg Beat Closing Line (+3.8%)`.
-- **One-Tap Bet Settlement**: Settle pending bets as `WON` or `LOST` or `DELETE` with immediate automated bankroll balance updates.
-- **Algorithm's Daily Anchor**: PointBlank daily cross-league curated parlay slip.
+### Tab 3: Watchlist & Pick Log
+- **Watchlist Builder**: Combines selected picks from Fixtures or Edges, automatically computing combined decimal odds, model hit probability, and combined model edge.
+- **Pick Log & CLV**: Displays logged picks with `Picks Logged`, `Hit Rate`, `Avg CLV`, and `Pending` tiles, plus `WON` / `LOST` / `PUSH` result marking.
+- **Algorithm's Daily Anchor**: Daily curated cross-league anchor picks.
 
 ### Tab 4: Insights, Steam Radar & Devigging Engine
 - **Devig Calculator**: Standalone quantitative calculator allowing users to enter 2-way or 3-way odds to compute market vigorish %, zero-vig probabilities, and true fair lines across Multiplicative and Power models.
-- **Sharp Steam Radar**: Monitors real-time line movement velocity where market makers (Pinnacle) shift lines before retail books (Bet365, SportyBet). Includes a 1-tap `+ Add Lagging Line to Slip` button.
+- **Sharp Steam Radar**: Monitors real-time line movement velocity where market makers (Pinnacle) shift lines before retail books (Bet365, SportyBet). Includes a 1-tap `+ Watchlist` action.
 - **League Trends**: Deep analytical trends across active NBA and Premier League teams.
 
-### Tab 5: Profile & Bankroll Parameters
-- **Bankroll Settings**: Configure total bankroll and 1-unit size with real-time input validation and reactive sync to store balance.
-- **Currency Switcher**: Toggle between **₦ NGN** and **$ USD** across all app displays.
-- **Kelly Model Tuning**: Switch between 1/4 Kelly (Conservative), 1/2 Kelly (Balanced), and Full Kelly (Aggressive).
-- **Pro Entitlement Sandbox**: Developer toggle to simulate Pro subscriber access.
+### Tab 5: More & Subscription
+- **Account & Subscription**: Displays signed-in email, active Paystack plan, trial/renewal date, card last4, and one-tap subscription cancellation.
+- **Appearance**: Switch between Dark, Light, and System themes.
 
 ---
 

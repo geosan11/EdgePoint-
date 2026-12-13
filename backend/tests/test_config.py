@@ -36,9 +36,6 @@ def test_ml_blend_weight_rejects_out_of_range_values():
         Settings(ML_BLEND_WEIGHT=-0.1)
 
 
-def test_kelly_fraction_default():
-    assert Settings().KELLY_FRACTION == 0.25
-
 
 def test_free_tier_daily_picks_default():
     assert Settings().FREE_TIER_DAILY_PICKS == 2

@@ -45,7 +45,7 @@ export async function pullWatchlist(userId: string): Promise<void> {
 
 export async function pushWatchlist(userId: string, legs: ParlayLeg[]): Promise<void> {
   try {
-    const row = { user_id: userId, legs, total_odds: totalOdds(legs), stake_units: 1, status: 'pending' as const };
+    const row = { user_id: userId, legs, total_odds: totalOdds(legs), status: 'pending' as const };
     if (rowId) {
       await supabase.from('user_saved_slips').update(row).eq('id', rowId);
     } else {

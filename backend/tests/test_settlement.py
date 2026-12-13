@@ -38,3 +38,10 @@ def test_parse_final_score_only_for_completed_events():
     assert parse_final_score(event) == (101, 99)
     assert parse_final_score({**event, "completed": False}) is None
     assert parse_final_score({**event, "scores": None}) is None
+
+
+def test_btts_settles_both_sides():
+    assert settle("btts", "yes", None, 1, 1) == "won"
+    assert settle("btts", "yes", None, 2, 0) == "lost"
+    assert settle("btts", "no", None, 0, 0) == "won"
+    assert settle("btts", "no", None, 3, 1) == "lost"

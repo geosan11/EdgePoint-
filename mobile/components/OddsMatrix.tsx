@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { AlertCircle, Check, Sparkles, TrendingUp } from 'lucide-react-native';
 import { BOOKS, BookConfig, BookId } from '../lib/books';
 import { MatchFixture } from '../lib/types';
@@ -22,9 +22,12 @@ interface MatrixRowDef {
   getLineText?: (match: MatchFixture) => string | undefined;
 }
 
-export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
+export function OddsMatrix({
+ match, onSelectOdd }: OddsMatrixProps) {
   const { toggleCustomLeg, isLegInSlip } = useBetStore();
   const isSample = match.dataSource !== 'live';
+  const { width: windowWidth } = useWindowDimensions();
+  const width = Math.max(300, Math.min(windowWidth, 560) - 78);
 
   const sportyOdds = match.bookOdds?.sportybet;
   const spreadLine = sportyOdds?.spread?.line ?? match.markets?.spread?.line;
@@ -156,7 +159,7 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
       <View style={styles.topHeader}>
         <View style={styles.topHeaderLeft}>
           <TrendingUp size={12} color={todayTheme.colors.primary} />
-          <Text style={styles.matrixTitle}>ODDS MATRIX · MULTI-BOOK COMPARISON</Text>
+          <Text style={styles.matrixTitle} numberOfLines={1}>ODDS MATRIX</Text>
         </View>
         {isSample ? (
           <View style={styles.sampleBadge}>
@@ -171,9 +174,9 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
         horizontal
         nestedScrollEnabled={true}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { width }]}
       >
-        <View style={styles.grid}>
+        <View style={[styles.grid, { width }]}>
           {/* Header Row: Markets label column + Bookmaker Columns */}
           <View style={styles.headerRow}>
             <View style={styles.marketLabelCol}>
@@ -182,7 +185,7 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
 
             {BOOKS.map((book) => {
               const isSporty = book.id === 'sportybet';
-              const isComingSoon = book.status === 'coming_soon';
+              const isComingSoon = book.status === 'coming_soon' || (isSporty && !isSample);
 
               return (
                 <View key={book.id} style={styles.bookColHeader}>
@@ -193,14 +196,13 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
                       isSporty && isSample && { color: todayTheme.colors.textSecondary },
                       isComingSoon && { color: todayTheme.colors.textMuted },
                     ]}
-                    numberOfLines={1}
                   >
                     {isSporty ? (isSample ? 'SportyBet (sample)' : 'SportyBet') : book.label}
                   </Text>
                   {isComingSoon ? (
                     <View style={styles.soonPill}>
                       <Text style={styles.soonPillText}>
-                        {'role' in book && book.role === 'sharp_benchmark' ? 'Benchmark' : 'Soon'}
+                        {isSporty && !isSample ? 'Coming soon' : 'Soon'}
                       </Text>
                     </View>
                   ) : null}
@@ -236,7 +238,7 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
                 {/* Book Columns */}
                 {BOOKS.map((book) => {
                   if (book.id === 'sportybet') {
-                    if (sportyPrice !== undefined) {
+                    if (sportyPrice !== undefined && isSample) {
                       return (
                         <TouchableOpacity
                           key={book.id}
@@ -295,7 +297,7 @@ export function OddsMatrix({ match, onSelectOdd }: OddsMatrixProps) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: todayTheme.colors.surfaceInset,
-    borderRadius: 8,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: todayTheme.colors.border,
     overflow: 'hidden',
@@ -315,10 +317,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
   matrixTitle: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.6,
     color: todayTheme.colors.textSecondary,
   },
@@ -335,7 +338,7 @@ const styles = StyleSheet.create({
   },
   sampleBadgeText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 9,
+    fontSize: 12,
     letterSpacing: 0.5,
     color: todayTheme.colors.sampleAmber,
   },
@@ -343,7 +346,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   grid: {
-    minWidth: 480,
+    minWidth: 300,
   },
   headerRow: {
     flexDirection: 'row',
@@ -354,25 +357,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   marketLabelCol: {
-    width: 116,
+    width: 78,
     paddingRight: 8,
     justifyContent: 'center',
   },
   colHeaderLabel: {
     fontFamily: todayTheme.fonts.hanken.bold,
-    fontSize: 9,
+    fontSize: 12,
     letterSpacing: 0.7,
     color: todayTheme.colors.textTertiary,
   },
   bookColHeader: {
-    width: 92,
+    flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
   bookName: {
     fontFamily: todayTheme.fonts.hanken.semiBold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.2,
     textAlign: 'center',
   },
@@ -387,7 +391,7 @@ const styles = StyleSheet.create({
   },
   soonPillText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 8,
+    fontSize: 12,
     color: todayTheme.colors.textMuted,
   },
   dataRow: {
@@ -400,11 +404,12 @@ const styles = StyleSheet.create({
   },
   marketRowText: {
     fontFamily: todayTheme.fonts.hanken.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: todayTheme.colors.textSecondary,
   },
   cell: {
-    width: 92,
+    flex: 1,
+    minWidth: 0,
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
@@ -441,7 +446,7 @@ const styles = StyleSheet.create({
   },
   edgeTagText: {
     fontFamily: todayTheme.fonts.mono.bold,
-    fontSize: 7,
+    fontSize: 12,
     color: todayTheme.colors.primary,
   },
 });

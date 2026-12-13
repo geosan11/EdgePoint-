@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ViewProps, ViewStyle } from 'react-native';
 import { useTheme } from '../../stores/useThemeStore';
+import { apixerShadow } from '../../theme/apixer';
 
 export type CardElevation = 'base' | 'raised' | 'inset';
 
@@ -26,9 +27,10 @@ export function Card({ elevation = 'base', padded = true, style, children, ...re
         {
           backgroundColor: background,
           borderWidth: 1,
-          borderColor: tokens.colors.border,
-          borderRadius: tokens.radius.lg,
+          borderColor: elevation === 'inset' ? tokens.colors.border : 'rgba(15, 23, 42, 0.04)',
+          borderRadius: elevation === 'inset' ? 14 : 20,
           padding: padded ? tokens.spacing.md : 0,
+          ...(elevation === 'inset' ? null : apixerShadow),
         },
         style,
       ]}

@@ -14,7 +14,7 @@ const badgeVariants = cva(
         destructive: 'border-transparent bg-destructive/15',
         outline: 'border-border bg-transparent',
         amber: 'border-amber-200 bg-amber-50',
-        green: 'border-emerald-200 bg-emerald-50',
+        green: 'border-teal-200 bg-teal-50',
       },
     },
     defaultVariants: {
@@ -31,7 +31,7 @@ const badgeTextVariants = cva('text-xs font-semibold', {
       destructive: 'text-destructive',
       outline: 'text-foreground',
       amber: 'text-amber-800',
-      green: 'text-emerald-800',
+      green: 'text-teal-800',
     },
   },
   defaultVariants: {

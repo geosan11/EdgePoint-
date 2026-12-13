@@ -30,6 +30,8 @@ This directory contains the database schema, security policies, and seed data fo
    - Run `migrations/20260905_02_rls_policies.sql`
    - Run `migrations/20260905_03_revenuecat_webhook.sql`
    - Run `migrations/20260905_04_denormalize_display_fields.sql`
+   - Run `migrations/20261210_09_profiles_subscription_column_lock.sql` (apply only with owner approval; never run `supabase db push` automatically)
+   - Run `migrations/20261210_10_paystack_billing.sql` (apply only with owner approval; never run `supabase db push` automatically)
    - (Optional) Run `seed_mock_data.sql` to populate sample live picks for testing.
 
 ### Method 2: Supabase CLI
