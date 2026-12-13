@@ -24,6 +24,16 @@ import {
   TrendingUp,
 } from 'lucide-react-native';
 import { InstallApp } from '../../../components/InstallApp';
+import { KpiGrid, KpiItem, PillBarChart, SectionHeader } from '../../../components/apixer';
+import {
+  computeDashboardMetrics,
+  defaultTimeframe,
+  edgeSignalsByKickoff,
+  filterByTimeframe,
+  Timeframe,
+  TIMEFRAMES,
+} from '../../../lib/dashboardMetrics';
+import { Activity, Layers3, Target } from 'lucide-react-native';
 import {
   Badge,
   Button,
@@ -104,6 +114,64 @@ export default function HomeScreen() {
   const hasSampleData = useMemo(() => {
     return fixtures.some((f) => f.dataSource !== 'live');
   }, [fixtures]);
+
+  // ---- APIXER board overview: every number below comes from the loaded fixtures/predictions ----
+  const [timeframe, setTimeframe] = useState<Timeframe | null>(null);
+  const activeTimeframe: Timeframe = timeframe ?? defaultTimeframe(fixtures);
+  const windowFixtures = useMemo(() => filterByTimeframe(fixtures, activeTimeframe), [fixtures, activeTimeframe]);
+  const boardMetrics = useMemo(() => computeDashboardMetrics(windowFixtures, predictions), [windowFixtures, predictions]);
+  const chartSlots = useMemo(
+    () => edgeSignalsByKickoff(windowFixtures, predictions, activeTimeframe),
+    [windowFixtures, predictions, activeTimeframe]
+  );
+  const sourceTag = boardMetrics.isSample ? 'Sample' : 'Live';
+  const kpis: KpiItem[] = [
+    {
+      key: 'matches',
+      label: 'Matches Tracked',
+      value: String(boardMetrics.matchesTracked),
+      icon: CalendarDays,
+      tone: 'purple',
+      delta: boardMetrics.liveMatches > 0
+        ? { tone: boardMetrics.isSample ? 'sample' : 'up', label: boardMetrics.liveMatches + ' in play' }
+        : { tone: boardMetrics.isSample ? 'sample' : 'neutral', label: sourceTag },
+    },
+    {
+      key: 'signals',
+      label: 'Value Signals',
+      value: String(boardMetrics.valueSignals),
+      icon: Activity,
+      tone: 'tealBlue',
+      delta: {
+        tone: 'neutral',
+        label: boardMetrics.matchesTracked > 0
+          ? Math.round((boardMetrics.valueSignals / boardMetrics.matchesTracked) * 100) + '% of board'
+          : '—',
+      },
+    },
+    {
+      key: 'top-edge',
+      label: 'Top Edge (Est.)',
+      value: boardMetrics.topEdgePct !== null ? '+' + boardMetrics.topEdgePct.toFixed(1) + '%' : '—',
+      icon: Target,
+      tone: 'lime',
+      delta: boardMetrics.topEdgePct !== null
+        ? { tone: 'up', label: 'vs fair', arrow: 'up' }
+        : { tone: 'neutral', label: 'None yet' },
+    },
+    {
+      key: 'markets',
+      label: 'Markets Compared',
+      value: String(boardMetrics.marketsCompared),
+      icon: Layers3,
+      tone: 'amber',
+      delta: {
+        tone: boardMetrics.isSample ? 'sample' : 'neutral',
+        label: boardMetrics.booksCovered + (boardMetrics.booksCovered === 1 ? ' book' : ' books') + (boardMetrics.isSample ? ' (sample)' : ''),
+      },
+    },
+  ];
+  const totalSignals = chartSlots.reduce((n, sl) => n + sl.signals, 0);
 
   // Hero calculations via single-source edge selector
   const heroProb = winProb(heroPick) || winProb(heroFixture);
@@ -202,12 +270,12 @@ export default function HomeScreen() {
   if (loading && !refreshing) {
     return (
       <ScrollView
-        className="flex-1 bg-[#F8FAFC]"
+        className="flex-1 bg-[#F5F6F8]"
         contentContainerStyle={{
           alignItems: 'center',
           paddingHorizontal: 16,
           paddingTop: 16,
-          paddingBottom: 100,
+          paddingBottom: 128,
         }}
       >
         <View className="w-full max-w-[560px]">
@@ -215,15 +283,15 @@ export default function HomeScreen() {
           <Skeleton className="h-7 w-full rounded-xl mb-4" />
 
           {/* Hero Card Skeleton */}
-          <View className="rounded-2xl bg-white border border-[#E2E8F0] p-5 mb-6 shadow-xs">
+          <View className="rounded-[20px] bg-white border border-[#ECEEF1] p-5 mb-6 shadow-xs">
             <View className="flex-row justify-between mb-4">
               <Skeleton className="h-6 w-32 rounded-lg" />
               <Skeleton className="h-6 w-16 rounded-full" />
             </View>
             <View className="flex-row items-center justify-between py-4">
-              <Skeleton className="h-14 w-14 rounded-2xl" />
+              <Skeleton className="h-14 w-14 rounded-[20px]" />
               <Skeleton className="h-6 w-12 rounded-lg" />
-              <Skeleton className="h-14 w-14 rounded-2xl" />
+              <Skeleton className="h-14 w-14 rounded-[20px]" />
             </View>
             <Skeleton className="h-14 w-full rounded-xl my-3" />
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -233,15 +301,15 @@ export default function HomeScreen() {
           <View className="mb-6">
             <Skeleton className="h-6 w-40 rounded-lg mb-3" />
             <View className="flex-row gap-3">
-              <Skeleton className="h-32 w-44 rounded-2xl" />
-              <Skeleton className="h-32 w-44 rounded-2xl" />
+              <Skeleton className="h-32 w-44 rounded-[20px]" />
+              <Skeleton className="h-32 w-44 rounded-[20px]" />
             </View>
           </View>
 
           {/* List Skeleton */}
           <Skeleton className="h-6 w-36 rounded-lg mb-3" />
-          <Skeleton className="h-20 w-full rounded-2xl mb-2" />
-          <Skeleton className="h-20 w-full rounded-2xl" />
+          <Skeleton className="h-20 w-full rounded-[20px] mb-2" />
+          <Skeleton className="h-20 w-full rounded-[20px]" />
         </View>
       </ScrollView>
     );
@@ -252,15 +320,15 @@ export default function HomeScreen() {
   // ========================================================
   if (error && fixtures.length === 0) {
     return (
-      <View className="flex-1 bg-[#F8FAFC] items-center justify-center p-6">
-        <View className="w-14 h-14 rounded-2xl bg-red-50 border border-red-200 items-center justify-center mb-4">
+      <View className="flex-1 bg-[#F5F6F8] items-center justify-center p-6">
+        <View className="w-14 h-14 rounded-[20px] bg-red-50 border border-red-200 items-center justify-center mb-4">
           <AlertCircle size={28} color="#DC2626" />
         </View>
-        <Text className="text-lg font-bold text-[#0F172A] mb-1">Slate Unavailable</Text>
-        <Text className="text-sm text-[#64748B] text-center mb-6 max-w-[320px]">
+        <Text className="text-lg font-bold text-[#111315] mb-1">Slate Unavailable</Text>
+        <Text className="text-sm text-[#6B7280] text-center mb-6 max-w-[320px]">
           {error}
         </Text>
-        <Button variant="default" className="bg-[#059669] px-6 h-11" onPress={loadData}>
+        <Button variant="default" className="bg-[#3A8E8C] px-6 h-11" onPress={loadData}>
           <View className="flex-row items-center">
             <RefreshCw size={16} color="#FFFFFF" className="mr-2" />
             <Text className="text-white font-semibold">Retry Loading</Text>
@@ -275,15 +343,15 @@ export default function HomeScreen() {
   // ========================================================
   if (!loading && fixtures.length === 0 && predictions.length === 0) {
     return (
-      <View className="flex-1 bg-[#F8FAFC] items-center justify-center p-6">
-        <View className="w-16 h-16 rounded-2xl bg-[#059669]/10 items-center justify-center mb-4">
-          <CalendarDays size={32} color="#059669" />
+      <View className="flex-1 bg-[#F5F6F8] items-center justify-center p-6">
+        <View className="w-16 h-16 rounded-[20px] bg-[#3A8E8C]/10 items-center justify-center mb-4">
+          <CalendarDays size={32} color="#3A8E8C" />
         </View>
-        <Text className="text-xl font-bold text-[#0F172A] mb-1">No Analysed Matches Yet</Text>
-        <Text className="text-sm text-[#64748B] text-center mb-6 max-w-[360px] leading-relaxed">
+        <Text className="text-xl font-bold text-[#111315] mb-1">No Analysed Matches Yet</Text>
+        <Text className="text-sm text-[#6B7280] text-center mb-6 max-w-[360px] leading-relaxed">
           The quant models are currently processing upcoming lines for today's slate. Check back shortly.
         </Text>
-        <Button variant="default" className="bg-[#059669] px-6" onPress={() => router.push('/app/(tabs)/matches')}>
+        <Button variant="default" className="bg-[#3A8E8C] px-6" onPress={() => router.push('/app/(tabs)/matches')}>
           <Text className="text-white font-semibold">View Live Board</Text>
         </Button>
       </View>
@@ -295,14 +363,14 @@ export default function HomeScreen() {
   // ========================================================
   return (
     <ScrollView
-      className="flex-1 bg-[#F8FAFC]"
+      className="flex-1 bg-[#F5F6F8]"
       contentContainerStyle={{
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingTop: 12,
-        paddingBottom: 100,
+        paddingBottom: 128,
       }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3A8E8C" />}
       showsVerticalScrollIndicator={false}
     >
       <View className="w-full max-w-[560px]">
@@ -321,25 +389,51 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {/* APIXER Board Overview: time range, 2x2 KPIs, edge signals chart */}
+        <View style={{ marginBottom: 24, zIndex: 10 }}>
+          <SectionHeader
+            title="Board Overview"
+            subtitle={boardMetrics.isSample ? 'Sample slate · figures are illustrative' : 'From the odds we track right now'}
+            options={TIMEFRAMES}
+            value={activeTimeframe}
+            onChange={setTimeframe}
+          />
+          <KpiGrid items={kpis} />
+          <View style={{ height: 12 }} />
+          <PillBarChart
+            title="Edge Signals by Kickoff"
+            badge={{ tone: boardMetrics.isSample ? 'sample' : 'up', label: totalSignals + (totalSignals === 1 ? ' signal' : ' signals') + (boardMetrics.isSample ? ' · sample' : '') }}
+            data={chartSlots.map((sl) => ({
+              key: sl.key,
+              label: sl.label,
+              title: sl.title,
+              value: sl.signals,
+              detail: sl.matches + (sl.matches === 1 ? ' match' : ' matches') + ' kicking off',
+            }))}
+            unit={(v) => v + (v === 1 ? ' signal' : ' signals')}
+            emptyText="No value signals in this window yet. Model edges are estimates and can change before kickoff."
+          />
+        </View>
+
         {/* 2. Best Analysis Pick of the Day Hero Card */}
         {heroPick && (
           <View className="mb-6">
-            <Card className="bg-white border-[#E2E8F0] shadow-sm rounded-2xl p-5">
+            <Card className="bg-white border-[#ECEEF1] shadow-sm rounded-[20px] p-5">
               {/* Card Header: League Tag + Kickoff + Sample pill */}
               <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-[#F1F5F9]">
                 <View className="flex-row items-center flex-wrap gap-1.5 shrink">
-                  <Badge variant="outline" className="border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5">
+                  <Badge variant="outline" className="border-[#ECEEF1] bg-[#F5F6F8] px-2 py-0.5">
                     <Text className="text-xs font-bold text-[#475569]">{heroTeams.league}</Text>
                   </Badge>
                   <View className="flex-row items-center ml-1 shrink-0">
-                    <Clock size={12} color="#64748B" />
-                    <Text className="text-xs text-[#64748B] ml-1 font-medium">{formatKickoffWAT(heroTeams.commence)}</Text>
+                    <Clock size={12} color="#6B7280" />
+                    <Text className="text-xs text-[#6B7280] ml-1 font-medium">{formatKickoffWAT(heroTeams.commence)}</Text>
                   </View>
                 </View>
 
                 <View className="flex-row items-center flex-wrap gap-1.5 shrink-0">
-                  <View className="bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    <Text className="text-xs font-bold text-emerald-800">PICK OF THE DAY</Text>
+                  <View className="bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                    <Text className="text-xs font-bold text-teal-800">PICK OF THE DAY</Text>
                   </View>
                   {heroFixture?.dataSource !== 'live' && (
                     <Badge variant="amber" className="px-1.5 py-0.5">
@@ -376,23 +470,23 @@ export default function HomeScreen() {
                       {awayCrest.initials}
                     </Text>
                   </View>
-                  <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={2}>
+                  <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={2}>
                     {heroTeams.away}
                   </Text>
                 </View>
 
                 {/* Center Edge Rating Ring */}
                 <View className="px-3 items-center">
-                  <Text className="text-xs font-extrabold text-[#64748B] uppercase tracking-wider mb-1">
+                  <Text className="text-xs font-extrabold text-[#6B7280] uppercase tracking-wider mb-1">
                     Edge Rating
                   </Text>
                   {hasValidHeroScore ? (
-                    <View className="h-12 w-12 rounded-full border-[2.5px] border-[#059669] items-center justify-center bg-white shadow-xs">
-                      <Text className="text-base font-black text-[#059669]">{Math.round(heroEdgeScore)}</Text>
+                    <View className="h-12 w-12 rounded-full border-[2.5px] border-[#3A8E8C] items-center justify-center bg-white shadow-xs">
+                      <Text className="text-base font-black text-[#3A8E8C]">{Math.round(heroEdgeScore)}</Text>
                     </View>
                   ) : (
-                    <View className="bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                      <Text className="text-sm font-black text-[#059669]">+{heroEdgePct.toFixed(1)}%</Text>
+                    <View className="bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                      <Text className="text-sm font-black text-[#3A8E8C]">+{heroEdgePct.toFixed(1)}%</Text>
                     </View>
                   )}
                   <Text className="text-xs text-[#94A3B8] mt-0.5 font-medium">Model Conf</Text>
@@ -423,45 +517,45 @@ export default function HomeScreen() {
                       {homeCrest.initials}
                     </Text>
                   </View>
-                  <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={2}>
+                  <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={2}>
                     {heroTeams.home}
                   </Text>
                 </View>
               </View>
 
               {/* Metrics Row: Win Prob, SportyBet, Fair Odds */}
-              <View className="flex-row items-center justify-between bg-[#F8FAFC] rounded-xl p-3 border border-[#E2E8F0] my-3">
+              <View className="flex-row items-center justify-between bg-[#F5F6F8] rounded-xl p-3 border border-[#ECEEF1] my-3">
                 <View className="items-center flex-1">
-                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider">Win Prob</Text>
-                  <Text className="text-base font-black text-[#0F172A]">
+                  <Text className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Win Prob</Text>
+                  <Text className="text-base font-black text-[#111315]">
                     {heroProb > 0 ? `${Math.round(heroProb * 100)}%` : '—'}
                   </Text>
                 </View>
 
-                <View className="h-7 w-[1px] bg-[#E2E8F0]" />
+                <View className="h-7 w-[1px] bg-[#ECEEF1]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-xs font-bold text-[#64748B] uppercase text-center">{heroBookLabel}</Text>
-                  <Text className="text-base font-black text-[#0F172A]">
+                  <Text className="text-xs font-bold text-[#6B7280] uppercase text-center">{heroBookLabel}</Text>
+                  <Text className="text-base font-black text-[#111315]">
                     {heroSportyOdds ? heroSportyOdds.toFixed(2) : '—'}
                   </Text>
                 </View>
 
-                <View className="h-7 w-[1px] bg-[#E2E8F0]" />
+                <View className="h-7 w-[1px] bg-[#ECEEF1]" />
 
                 <View className="items-center flex-1">
-                  <Text className="text-xs font-bold text-[#64748B] uppercase tracking-wider" numberOfLines={1}>
+                  <Text className="text-xs font-bold text-[#6B7280] uppercase tracking-wider" numberOfLines={1}>
                     {heroMarketLabel}
                   </Text>
-                  <Text className="text-base font-black text-[#059669]">+{heroEdgePct.toFixed(1)}%</Text>
+                  <Text className="text-base font-black text-[#3A8E8C]">+{heroEdgePct.toFixed(1)}%</Text>
                 </View>
               </View>
 
               {/* Key Insight Block */}
-              <View className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 mb-4">
+              <View className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 mb-4">
                 <View className="flex-row items-center mb-1">
-                  <Sparkles size={13} color="#059669" />
-                  <Text className="text-xs font-bold text-emerald-950 ml-1.5">
+                  <Sparkles size={13} color="#3A8E8C" />
+                  <Text className="text-xs font-bold text-teal-950 ml-1.5">
                     Recommended: {heroPickName}
                   </Text>
                 </View>
@@ -472,7 +566,7 @@ export default function HomeScreen() {
               <View className="gap-2">
                 <Button
                   variant="default"
-                  className="w-full bg-[#059669] h-11 rounded-xl"
+                  className="w-full bg-[#3A8E8C] h-11 rounded-xl"
                   onPress={() => navigateToFixture(heroFixture?.id || heroPick.fixture_id)}
                 >
                   <View className="flex-row items-center justify-center">
@@ -488,13 +582,13 @@ export default function HomeScreen() {
                 >
                   {isHeroInSlip ? (
                     <>
-                      <Check size={14} color="#059669" />
-                      <Text className="text-xs font-bold text-[#059669] ml-1.5">Saved in Watchlist</Text>
+                      <Check size={14} color="#3A8E8C" />
+                      <Text className="text-xs font-bold text-[#3A8E8C] ml-1.5">Saved in Watchlist</Text>
                     </>
                   ) : (
                     <>
-                      <Bookmark size={14} color="#64748B" />
-                      <Text className="text-xs font-semibold text-[#64748B] ml-1.5">+ Add to Watchlist</Text>
+                      <Bookmark size={14} color="#6B7280" />
+                      <Text className="text-xs font-semibold text-[#6B7280] ml-1.5">+ Add to Watchlist</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -508,13 +602,13 @@ export default function HomeScreen() {
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-3 px-1">
               <View className="flex-row items-center">
-                <Text className="text-base font-extrabold text-[#0F172A]">Featured Matches</Text>
-                <Badge variant="outline" className="border-[#E2E8F0] bg-white ml-2 px-2 py-0.5">
-                  <Text className="text-xs font-bold text-[#64748B]">{featuredList.length}</Text>
+                <Text className="text-base font-extrabold text-[#111315]">Featured Matches</Text>
+                <Badge variant="outline" className="border-[#ECEEF1] bg-white ml-2 px-2 py-0.5">
+                  <Text className="text-xs font-bold text-[#6B7280]">{featuredList.length}</Text>
                 </Badge>
               </View>
               <TouchableOpacity onPress={() => router.push('/app/(tabs)/matches')}>
-                <Text className="text-xs font-bold text-[#059669]">See Board →</Text>
+                <Text className="text-xs font-bold text-[#3A8E8C]">See Board →</Text>
               </TouchableOpacity>
             </View>
 
@@ -534,13 +628,13 @@ export default function HomeScreen() {
                 return (
                   <TouchableOpacity
                     key={m.id}
-                    className="w-[175px] bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-xs"
+                    className="w-[175px] bg-white border border-[#ECEEF1] rounded-[20px] p-3.5 shadow-xs"
                     onPress={() => navigateToFixture(m.id)}
                     activeOpacity={0.8}
                   >
                     {/* Top row: league and live or kickoff */}
                     <View className="flex-row flex-wrap items-center justify-between mb-2.5 gap-1">
-                      <Text className="text-xs font-bold text-[#64748B]">{m.league}</Text>
+                      <Text className="text-xs font-bold text-[#6B7280]">{m.league}</Text>
                       {isMatchLive ? (
                         <View className="flex-row items-center bg-sky-50 px-1.5 py-0.5 rounded-full border border-sky-200">
                           <View className="w-1.5 h-1.5 rounded-full bg-[#0284C7] mr-1" />
@@ -558,9 +652,9 @@ export default function HomeScreen() {
                       <View className="items-center flex-1">
                         <View
                           style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 16,
+                            width: 38,
+                            height: 38,
+                            borderRadius: 19,
                             backgroundColor: awayM.bgColor,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -570,7 +664,7 @@ export default function HomeScreen() {
                           <Text
                             style={{
                               color: awayM.textColor,
-                              fontSize: awayM.initials.length > 2 ? 8.5 : 10,
+                              fontSize: 12,
                               fontWeight: '800',
                               textAlign: 'center',
                               letterSpacing: -0.2,
@@ -579,11 +673,11 @@ export default function HomeScreen() {
                             {awayM.initials}
                           </Text>
                         </View>
-                        <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={1}>
+                        <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={1}>
                           {m.awayTeam.split(' ').pop()}
                         </Text>
                         {isMatchLive && m.awayScore !== undefined && (
-                          <Text className="text-xs font-bold text-[#0F172A]">{m.awayScore}</Text>
+                          <Text className="text-xs font-bold text-[#111315]">{m.awayScore}</Text>
                         )}
                       </View>
 
@@ -594,9 +688,9 @@ export default function HomeScreen() {
                       <View className="items-center flex-1">
                         <View
                           style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 16,
+                            width: 38,
+                            height: 38,
+                            borderRadius: 19,
                             backgroundColor: homeM.bgColor,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -606,7 +700,7 @@ export default function HomeScreen() {
                           <Text
                             style={{
                               color: homeM.textColor,
-                              fontSize: homeM.initials.length > 2 ? 8.5 : 10,
+                              fontSize: 12,
                               fontWeight: '800',
                               textAlign: 'center',
                               letterSpacing: -0.2,
@@ -615,22 +709,22 @@ export default function HomeScreen() {
                             {homeM.initials}
                           </Text>
                         </View>
-                        <Text className="text-xs font-bold text-[#0F172A] text-center" numberOfLines={1}>
+                        <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={1}>
                           {m.homeTeam.split(' ').pop()}
                         </Text>
                         {isMatchLive && m.homeScore !== undefined && (
-                          <Text className="text-xs font-bold text-[#0F172A]">{m.homeScore}</Text>
+                          <Text className="text-xs font-bold text-[#111315]">{m.homeScore}</Text>
                         )}
                       </View>
                     </View>
 
                     {/* Bottom Edge Pill */}
                     <View className="mt-2 pt-2 border-t border-[#F1F5F9] flex-row items-center justify-between">
-                      <Text className="text-xs text-[#64748B] font-semibold" numberOfLines={1}>
+                      <Text className="text-xs text-[#6B7280] font-semibold" numberOfLines={1}>
                         {edgeMarketLabel}
                       </Text>
                       {edge > 0 ? (
-                        <Text className="text-xs font-extrabold text-[#059669]">+{edge.toFixed(1)}%</Text>
+                        <Text className="text-xs font-extrabold text-[#3A8E8C]">+{edge.toFixed(1)}%</Text>
                       ) : (
                         <Text className="text-xs font-semibold text-[#94A3B8]">Review</Text>
                       )}
@@ -647,11 +741,11 @@ export default function HomeScreen() {
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-3 px-1">
               <View>
-                <Text className="text-base font-extrabold text-[#0F172A]">Today's Top Picks</Text>
-                <Text className="text-xs text-[#64748B]">Ranked by quantified edge score</Text>
+                <Text className="text-base font-extrabold text-[#111315]">Today's Top Picks</Text>
+                <Text className="text-xs text-[#6B7280]">Ranked by quantified edge score</Text>
               </View>
               <TouchableOpacity onPress={() => router.push('/app/(tabs)/edges')}>
-                <Text className="text-xs font-bold text-[#059669]">See all →</Text>
+                <Text className="text-xs font-bold text-[#3A8E8C]">See all →</Text>
               </TouchableOpacity>
             </View>
 
@@ -664,23 +758,23 @@ export default function HomeScreen() {
                 return (
                   <TouchableOpacity
                     key={p.id}
-                    className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-xs flex-row items-center justify-between"
+                    className="bg-white border border-[#ECEEF1] rounded-[20px] p-3.5 shadow-xs flex-row items-center justify-between"
                     onPress={() => navigateToFixture(p.fixture_id)}
                     activeOpacity={0.7}
                   >
                     <View className="flex-1 mr-3">
                       <View className="flex-row items-center gap-1.5 mb-1">
-                        <Badge variant="outline" className="border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2">
-                          <Text className="text-xs font-bold text-[#64748B]">{p.league_name || p.sport}</Text>
+                        <Badge variant="outline" className="border-[#ECEEF1] bg-[#F5F6F8] px-1.5 py-0.2">
+                          <Text className="text-xs font-bold text-[#6B7280]">{p.league_name || p.sport}</Text>
                         </Badge>
                         <Text className="text-xs text-[#94A3B8]">{formatKickoffWAT(p.commence_time)}</Text>
                       </View>
 
-                      <Text className="text-xs font-bold text-[#0F172A] mb-0.5" numberOfLines={1}>
+                      <Text className="text-xs font-bold text-[#111315] mb-0.5" numberOfLines={1}>
                         {p.match_title}
                       </Text>
-                      <Text className="text-xs font-extrabold text-[#059669]">
-                        {p.selection} {p.line ? p.line : ''} <Text className="text-xs font-normal text-[#64748B]">({p.market_type})</Text>
+                      <Text className="text-xs font-extrabold text-[#3A8E8C]">
+                        {p.selection} {p.line ? p.line : ''} <Text className="text-xs font-normal text-[#6B7280]">({p.market_type})</Text>
                       </Text>
                     </View>
 
@@ -688,11 +782,11 @@ export default function HomeScreen() {
                     <View className="items-end gap-1">
                       <View className="flex-row items-center gap-2">
                         <View className="items-end">
-                          <Text className="text-xs text-[#64748B] font-bold">ODDS</Text>
-                          <Text className="text-xs font-black text-[#0F172A]">{sporty.toFixed(2)}</Text>
+                          <Text className="text-xs text-[#6B7280] font-bold">ODDS</Text>
+                          <Text className="text-xs font-black text-[#111315]">{sporty.toFixed(2)}</Text>
                         </View>
-                        <View className="h-6 w-10 rounded-lg bg-emerald-50 border border-emerald-200 items-center justify-center">
-                          <Text className="text-xs font-black text-[#059669]">
+                        <View className="h-6 w-10 rounded-lg bg-teal-50 border border-teal-200 items-center justify-center">
+                          <Text className="text-xs font-black text-[#3A8E8C]">
                             {score > 0 ? Math.round(score) : `+${p.ev_percentage.toFixed(0)}%`}
                           </Text>
                         </View>
@@ -715,7 +809,7 @@ export default function HomeScreen() {
 
         {/* 5. Footer Line */}
         <View className="items-center py-4">
-          <Text className="text-xs text-[#64748B] text-center">
+          <Text className="text-xs text-[#6B7280] text-center">
             Analysis, not betting advice. Edges can lose.
           </Text>
           <Text className="text-xs text-[#94A3B8] text-center mt-1">

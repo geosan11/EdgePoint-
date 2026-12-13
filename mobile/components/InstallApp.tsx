@@ -99,14 +99,14 @@ export function InstallApp({ dismissible = false, variant = 'card' }: InstallApp
           onPress={handleInstallPress}
           activeOpacity={0.8}
         >
-          <Download size={16} color="#059669" />
+          <Download size={16} color="#3A8E8C" />
           <Text variant="title" style={styles.secondaryCtaText}>
             Install EdgePoint on your phone
           </Text>
         </TouchableOpacity>
         {showInstructions && !deferredPrompt ? (
           <View style={styles.inlineSteps}>
-            {isIosSafari ? <Share size={14} color="#059669" /> : <Smartphone size={14} color="#059669" />}
+            {isIosSafari ? <Share size={14} color="#3A8E8C" /> : <Smartphone size={14} color="#3A8E8C" />}
             <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
               {instructionsText}
             </Text>
@@ -120,7 +120,7 @@ export function InstallApp({ dismissible = false, variant = 'card' }: InstallApp
     <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={styles.iconBox}>
-          <Smartphone size={18} color="#059669" />
+          <Smartphone size={18} color="#3A8E8C" />
         </View>
         <View style={styles.cardCopy}>
           <Text variant="title" style={styles.cardTitle}>
@@ -139,7 +139,7 @@ export function InstallApp({ dismissible = false, variant = 'card' }: InstallApp
             accessibilityLabel="Dismiss install prompt"
             activeOpacity={0.7}
           >
-            <X size={16} color="#64748B" />
+            <X size={16} color="#6B7280" />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#059669',
+    borderColor: '#3A8E8C',
     backgroundColor: '#FFFFFF',
   },
   secondaryCtaText: {
-    color: '#059669',
+    color: '#3A8E8C',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#ECEEF1',
     borderRadius: 14,
     padding: 14,
     gap: 12,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(5, 150, 105, 0.10)',
+    backgroundColor: 'rgba(58, 142, 140, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    color: '#0F172A',
+    color: '#111315',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#059669',
+    backgroundColor: '#3A8E8C',
     paddingVertical: 10,
     borderRadius: 10,
   },

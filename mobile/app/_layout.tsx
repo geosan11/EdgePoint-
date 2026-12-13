@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#ECEEF1',
   },
 });

@@ -1,169 +1,88 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
-import {
-  CalendarDays,
-  Home,
-  LineChart,
-  MoreHorizontal,
-  ScanSearch,
-} from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CalendarDays, LayoutDashboard, LineChart, MoreHorizontal } from 'lucide-react-native';
+import { apixer, apixerFonts } from '../../../theme/apixer';
 
+/**
+ * APIXER floating dark pill nav with exactly four tabs.
+ *   Dashboard -> index
+ *   Matches   -> matches
+ *   Analysis  -> edges (Analysis + Odds Scanner segments)
+ *   More      -> profile (Watchlist, Track Record, Community, Billing/Trial, Install App, Settings)
+ * Every other screen stays routable with href: null.
+ */
 export default function TabLayout() {
-  const activeColor = '#059669'; // EdgePoint light emerald
-  const inactiveColor = '#64748B'; // slate-500
-  const activePillBg = 'rgba(5, 150, 105, 0.12)';
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 0) + Platform.select({ ios: 8, default: 14 })!;
+
+  const icon = (Icon: React.ComponentType<any>) =>
+    function TabIcon({ color, focused }: { color: string; focused: boolean }) {
+      return (
+        <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+          <Icon size={20} color={color} strokeWidth={focused ? 2.4 : 1.6} />
+        </View>
+      );
+    };
 
   return (
     <Tabs
       initialRouteName="index"
+      sceneContainerStyle={{ backgroundColor: apixer.canvas }}
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
           position: 'absolute',
-          bottom: Platform.select({ ios: 24, default: 12 }),
-          left: 10,
-          right: 10,
-          maxWidth: 500,
+          bottom,
+          left: 16,
+          right: 16,
+          maxWidth: 488,
           alignSelf: 'center',
-          ...(Platform.OS === 'web' ? { marginHorizontal: 'auto' as any } : {}),
-          height: 62,
-          borderRadius: 20,
-          backgroundColor: '#FFFFFF',
-          borderWidth: 1,
-          borderColor: '#E2E8F0',
-          borderTopWidth: 1,
-          borderTopColor: '#E2E8F0',
-          paddingBottom: 6,
-          paddingTop: 6,
-          paddingHorizontal: 4,
+          ...(Platform.OS === 'web' ? ({ marginHorizontal: 'auto', width: 'calc(100% - 32px)' } as any) : {}),
+          height: 68,
+          borderRadius: 32,
+          backgroundColor: apixer.nav,
+          borderTopWidth: 0,
+          borderWidth: 0,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingHorizontal: 6,
           shadowColor: '#0F172A',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.08,
-          shadowRadius: 12,
-          elevation: 8,
+          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: 0.22,
+          shadowRadius: 24,
+          elevation: 12,
         },
-        tabBarActiveTintColor: activeColor,
-        tabBarInactiveTintColor: inactiveColor,
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: apixer.navInactive,
         tabBarLabelStyle: {
+          fontFamily: apixerFonts.bodyBold,
           fontWeight: '600',
-          fontSize: 11,
-          letterSpacing: -0.2,
-          marginTop: 1,
+          fontSize: 12,
+          lineHeight: 16,
+          marginTop: 2,
         },
-        tabBarItemStyle: {
-          borderRadius: 14,
-          marginHorizontal: 0,
-          paddingHorizontal: 0,
-        },
+        tabBarItemStyle: { borderRadius: 24 },
       }}
     >
-      {/* 1. Home */}
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
-              <Home size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />
-            </View>
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: icon(LayoutDashboard) }} />
+      <Tabs.Screen name="matches" options={{ title: 'Matches', tabBarIcon: icon(CalendarDays) }} />
+      <Tabs.Screen name="edges" options={{ title: 'Analysis', tabBarIcon: icon(LineChart) }} />
+      <Tabs.Screen name="profile" options={{ title: 'More', tabBarIcon: icon(MoreHorizontal) }} />
 
-      {/* 2. Matches (PR #5 Today board) */}
-      <Tabs.Screen
-        name="matches"
-        options={{
-          title: 'Matches',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
-              <CalendarDays size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />
-            </View>
-          ),
-        }}
-      />
-
-      {/* 3. Analysis (edges / picks) */}
-      <Tabs.Screen
-        name="edges"
-        options={{
-          title: 'Analysis',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
-              <LineChart size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />
-            </View>
-          ),
-        }}
-      />
-
-      {/* 4. Odds Scanner */}
-      <Tabs.Screen
-        name="scanner"
-        options={{
-          title: 'Odds Scanner',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
-              <ScanSearch size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />
-            </View>
-          ),
-        }}
-      />
-
-      {/* 5. More (profile + links) */}
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'More',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconPill, focused && { backgroundColor: activePillBg }]}>
-              <MoreHorizontal size={19} color={color} strokeWidth={focused ? 2.4 : 1.8} />
-            </View>
-          ),
-        }}
-      />
-
-      {/* Hidden routable tabs */}
-      <Tabs.Screen
-        name="tracker"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="record"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="insights"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="parlay"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="radar"
-        options={{
-          href: null,
-        }}
-      />
+      {/* Hidden but routable */}
+      <Tabs.Screen name="scanner" options={{ href: null }} />
+      <Tabs.Screen name="tracker" options={{ href: null }} />
+      <Tabs.Screen name="record" options={{ href: null }} />
+      <Tabs.Screen name="insights" options={{ href: null }} />
+      <Tabs.Screen name="parlay" options={{ href: null }} />
+      <Tabs.Screen name="radar" options={{ href: null }} />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  iconPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  iconWrap: { paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  iconWrapActive: { backgroundColor: 'rgba(255, 255, 255, 0.10)' },
 });

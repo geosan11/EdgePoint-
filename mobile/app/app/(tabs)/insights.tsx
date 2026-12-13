@@ -97,11 +97,7 @@ export default function InsightsScreen() {
       </View>
       {/* 1. Top Primary Section Tabs */}
       <View style={[styles.navBar, { borderBottomColor: tokens.colors.border, backgroundColor: tokens.colors.surfaceInset }]}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.navScroll}
-        >
+        <View style={styles.navScroll}>
           {viewOptions.map((opt) => {
             const active = activeView === opt.value;
             return (
@@ -127,7 +123,7 @@ export default function InsightsScreen() {
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </View>
       </View>
 
       {/* 2. COMMUNITY FEED VIEW */}
@@ -161,11 +157,7 @@ export default function InsightsScreen() {
               </View>
 
               {/* Feed Sub-filters */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.subFilterScroll}
-              >
+              <View style={styles.subFilterScroll}>
                 {feedFilterOptions.map((f) => {
                   const active = feedFilter === f.value;
                   return (
@@ -187,7 +179,7 @@ export default function InsightsScreen() {
                     </TouchableOpacity>
                   );
                 })}
-              </ScrollView>
+              </View>
             </View>
           }
           renderItem={({ item }) => <CommunityFeedCard post={item} />}
@@ -381,13 +373,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   navScroll: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingHorizontal: 16,
     gap: 8,
   },
   navChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: 999,
     borderWidth: 1,
   },
   chipText: {
@@ -416,13 +410,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   subFilterScroll: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingHorizontal: 16,
     gap: 8,
   },
   subFilterChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: 999,
     borderWidth: 1,
   },
   tipstersHeader: {
@@ -486,11 +482,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   listPadding: {
-    paddingBottom: 96,
+    paddingBottom: 128,
   },
   scrollPadding: {
     paddingTop: 10,
-    paddingBottom: 96,
+    paddingBottom: 128,
   },
   emptyContainer: {
     padding: 32,
