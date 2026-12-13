@@ -156,12 +156,12 @@ const styles = StyleSheet.create({
   },
   bookText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
   odds: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: -0.3,
   },
   edgeTag: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   edgeText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.2,
   },
 });

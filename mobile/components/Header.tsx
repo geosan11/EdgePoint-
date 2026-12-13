@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Bell, UserRound } from 'lucide-react-native';
+import { Bell, UserRound } from './icons/EdgeIcons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBetStore } from '../stores/useBetStore';
@@ -37,7 +37,7 @@ export function Header() {
           onPress={() => router.push('/app/(tabs)/tracker')}
           activeOpacity={0.8}
         >
-          <Bell size={18} color={apixer.text} strokeWidth={2} />
+          <Bell size={18} color={apixer.ink} />
           {slipLegs.length > 0 ? <View style={styles.dot} /> : null}
         </TouchableOpacity>
         <TouchableOpacity
@@ -47,7 +47,7 @@ export function Header() {
           onPress={() => router.push('/app/(tabs)/profile')}
           activeOpacity={0.8}
         >
-          {initial ? <Text style={styles.avatarText}>{initial}</Text> : <UserRound size={18} color="#FFFFFF" strokeWidth={2} />}
+          {initial ? <Text style={styles.avatarText}>{initial}</Text> : <UserRound size={18} color="#FFFFFF" />}
         </TouchableOpacity>
       </View>
     </View>
@@ -65,9 +65,9 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     fontFamily: apixerFonts.heading,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
-    letterSpacing: -0.6,
+    letterSpacing: 1.6,
     color: apixer.text,
     flexShrink: 1,
   },
@@ -82,8 +82,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: apixer.hairline,
   },
-  avatar: { backgroundColor: apixer.teal, borderColor: apixer.teal },
-  avatarText: { fontFamily: apixerFonts.heading, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  avatar: { backgroundColor: apixer.nav, borderColor: apixer.nav },
+  avatarText: { fontFamily: apixerFonts.mono, fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
   dot: {
     position: 'absolute',
     top: 9,

@@ -96,20 +96,41 @@ const HEADING_BOLD = Platform.select({
   default: 'SpaceGrotesk_700Bold',
 });
 
-// Hanken Grotesk body + Space Grotesk headings/numbers
+const MONO_MEDIUM = Platform.select({
+  web: "'JetBrains Mono', JetBrainsMono_500Medium, monospace",
+  default: 'JetBrainsMono_500Medium',
+});
+
+const MONO_SEMIBOLD = Platform.select({
+  web: "'JetBrains Mono', JetBrainsMono_600SemiBold, monospace",
+  default: 'JetBrainsMono_600SemiBold',
+});
+
+const MONO_BOLD = Platform.select({
+  web: "'JetBrains Mono', JetBrainsMono_700Bold, monospace",
+  default: 'JetBrainsMono_700Bold',
+});
+
+/**
+ * EdgePoint type system (Dec 2026 polish):
+ *   Space Grotesk  - display, wordmark, headings (tight tracking)
+ *   Hanken Grotesk - UI + body copy, all-caps micro labels (+0.07em)
+ *   JetBrains Mono - every number: odds, edges, %, KPIs, kickoff times (tabular-nums)
+ * Sizes: 12 / 13 / 14 / 16 / 20 / 24 / 26 (7 steps). Weights: 400 / 500 / 600 / 700.
+ */
 const typography: Typography = {
-  display: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
-  headline: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  headlineSm: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
+  display: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 26, lineHeight: 30, letterSpacing: -0.9 },
+  headline: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 20, lineHeight: 26, letterSpacing: -0.6 },
+  headlineSm: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.3 },
   title: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 14, lineHeight: 20, letterSpacing: -0.1 },
   body: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 14, lineHeight: 20 },
-  bodySm: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 12, lineHeight: 17 },
-  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 14, letterSpacing: 0.5 },
-  dataHero: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
-  dataLg: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
-  dataMd: { fontFamily: HEADING_BOLD, fontWeight: '700', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
-  dataSm: { fontFamily: HEADING_SEMIBOLD, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 13, letterSpacing: 0.4 },
+  bodySm: { fontFamily: BODY_REGULAR, fontWeight: '400', fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 0.84 },
+  dataHero: { fontFamily: MONO_BOLD, fontWeight: '700', fontSize: 24, lineHeight: 28, letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
+  dataLg: { fontFamily: MONO_SEMIBOLD, fontWeight: '600', fontSize: 20, lineHeight: 24, letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
+  dataMd: { fontFamily: MONO_SEMIBOLD, fontWeight: '600', fontSize: 14, lineHeight: 20, letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  dataSm: { fontFamily: MONO_MEDIUM, fontWeight: '500', fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] },
+  badge: { fontFamily: BODY_BOLD, fontWeight: '700', fontSize: 12, lineHeight: 16, letterSpacing: 0.84 },
 };
 
 const spacing: Spacing = {
@@ -176,12 +197,12 @@ export const lightTokens: ThemeTokens = {
     background: '#F5F6F8',
     surface: '#FFFFFF',
     surfaceElevated: '#FFFFFF',
-    surfaceInset: '#F1F3F5',
-    border: '#ECEEF1',
+    surfaceInset: '#F0F2F5',
+    border: '#E5E7EB',
     borderStrong: '#D9DDE3',
-    textPrimary: '#111315',
-    textSecondary: '#4B5563',
-    textTertiary: '#6B7280',
+    textPrimary: '#0B0D10',
+    textSecondary: '#4B5260',
+    textTertiary: '#717886',
     primary: '#3A8E8C',
     primarySoft: 'rgba(58, 142, 140, 0.12)',
     onPrimary: '#FFFFFF',

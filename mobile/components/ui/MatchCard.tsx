@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertCircle, ChevronDown, ChevronUp, MapPin, Zap } from 'lucide-react-native';
+import { AlertCircle, ChevronDown, ChevronUp, MapPin, Zap } from '../icons/EdgeIcons';
 import { MatchFixture } from '../../lib/types';
 import { useBetStore } from '../../stores/useBetStore';
 import { todayTheme } from '../../theme/todayTheme';
@@ -78,7 +78,7 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
       <View style={styles.headerRow}>
         <View style={styles.badgeWrap}>
           <Badge
-            label={match.league === 'NBA' ? 'NBA 🏀' : 'PREMIER LEAGUE ⚽'}
+            label={match.league === 'NBA' ? 'NBA' : 'PREMIER LEAGUE'}
             tone={leagueTone}
             size="sm"
           />
@@ -103,7 +103,7 @@ export function MatchCard({ match, onSelectOdd }: MatchCardProps) {
 
         {match.modelEdge ? (
           <View style={styles.edgePill}>
-            <Zap size={11} color={todayTheme.colors.primary} />
+            <Zap size={11} color="#0B0D10" />
             <Text style={styles.edgePillText}>
               +{match.modelEdge.edgePct.toFixed(1)}% EDGE{isSample ? ' · SAMPLE' : ''}
             </Text>

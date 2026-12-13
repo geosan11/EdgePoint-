@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { AlertCircle, Check, Sparkles, TrendingUp } from 'lucide-react-native';
+import { AlertCircle, Check, Sparkles, TrendingUp } from './icons/EdgeIcons';
 import { BOOKS, BookConfig, BookId } from '../lib/books';
 import { MatchFixture } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
@@ -158,12 +158,12 @@ export function OddsMatrix({
       {/* Matrix Header Strip */}
       <View style={styles.topHeader}>
         <View style={styles.topHeaderLeft}>
-          <TrendingUp size={12} color={todayTheme.colors.primary} />
+          <TrendingUp size={12} color="#0B0D10" />
           <Text style={styles.matrixTitle} numberOfLines={1}>ODDS MATRIX</Text>
         </View>
         {isSample ? (
           <View style={styles.sampleBadge}>
-            <AlertCircle size={10} color={todayTheme.colors.sampleAmber} />
+            <AlertCircle size={10} color="#0B0D10" />
             <Text style={styles.sampleBadgeText}>SAMPLE</Text>
           </View>
         ) : null}

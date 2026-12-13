@@ -38,7 +38,7 @@ export function ProbabilityBar({
             </View>
           </View>
 
-          <View style={[styles.edgePill, { backgroundColor: edgePct >= 0 ? 'rgba(0, 229, 153, 0.12)' : 'rgba(239, 68, 68, 0.12)', borderColor: edgePct >= 0 ? tokens.colors.primary : tokens.colors.negative }]}>
+          <View style={[styles.edgePill, { backgroundColor: edgePct >= 0 ? tokens.colors.primarySoft : tokens.colors.negativeSoft, borderColor: edgePct >= 0 ? tokens.colors.primary : tokens.colors.negative }]}>
             <Text variant="badge" tone={edgePct >= 0 ? 'brand' : 'negative'}>
               {edgePct >= 0 ? `+${edgePct.toFixed(1)}% PROB SURPLUS` : `${edgePct.toFixed(1)}% NEGATIVE EV`}
             </Text>
@@ -99,6 +99,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   labelRow: {
+    flexWrap: 'wrap',
+    rowGap: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',

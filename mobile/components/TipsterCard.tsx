@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Check, Crown, Flame, ShieldCheck, Users, Zap } from 'lucide-react-native';
+import { Check, Crown, Flame, ShieldCheck, Users, Zap } from './icons/EdgeIcons';
 import { TipsterProfile } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
 import { useCommunityStore } from '../stores/useCommunityStore';
@@ -47,7 +47,7 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
             text: 'Confirm & Subscribe',
             onPress: () => {
               subscribeToTipster(tipster.id);
-              Alert.alert('Subscribed! 👑', `You are now subscribed to @${tipster.username}. All VIP picks are unlocked.`);
+              Alert.alert('Subscribed', `You are now subscribed to @${tipster.username}. All VIP picks are unlocked.`);
             },
           },
         ]
@@ -61,17 +61,17 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
       <View style={styles.header}>
         <View style={styles.identityLeft}>
           <View style={[styles.avatarBox, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.primary }]}>
-            <Text style={{ fontSize: 20 }}>{tipster.avatar}</Text>
+            <Text variant="dataMd">{tipster.avatar}</Text>
           </View>
           <View style={{ gap: 2 }}>
             <View style={styles.nameRow}>
               <Text variant="headlineSm">{tipster.displayName}</Text>
               {tipster.badge === 'verified_sharp' ? (
-                <ShieldCheck size={16} color={tokens.colors.primary} />
+                <ShieldCheck size={16} color="#0B0D10" />
               ) : tipster.badge === 'algo_model' ? (
-                <Zap size={16} color={tokens.colors.primary} />
+                <Zap size={16} color="#0B0D10" />
               ) : (
-                <Crown size={16} color={tokens.colors.warning} />
+                <Crown size={16} color="#0B0D10" />
               )}
             </View>
             <View style={styles.handleRow}>
@@ -116,9 +116,9 @@ export function TipsterCard({ tipster }: TipsterCardProps) {
         </View>
 
         <Button
-          label={subscribed ? 'Subscribed 👑' : 'Subscribe'}
+          label={subscribed ? 'Subscribed' : 'Subscribe'}
           variant={subscribed ? 'ghost' : 'primary'}
-          icon={subscribed ? <Check size={16} color={tokens.colors.primary} /> : <Crown size={16} color={tokens.colors.onPrimary} />}
+          icon={subscribed ? <Check size={16} color="#0B0D10" /> : <Crown size={16} color={tokens.colors.onPrimary} />}
           onPress={handleToggleSubscription}
           style={styles.subBtn}
         />

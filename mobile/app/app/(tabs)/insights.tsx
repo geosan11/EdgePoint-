@@ -17,7 +17,7 @@ import {
   Sparkles,
   Users,
   Zap,
-} from 'lucide-react-native';
+} from '../../../components/icons/EdgeIcons';
 import { CommunityFeedCard } from '../../../components/CommunityFeedCard';
 import { CreatePostModal } from '../../../components/CreatePostModal';
 import { DevigCalculator } from '../../../components/DevigCalculator';
@@ -78,16 +78,16 @@ export default function InsightsScreen() {
   const viewOptions: { label: string; value: CommunityView }[] = [
     { label: 'FEED', value: 'feed' },
     { label: 'ANALYSTS', value: 'tipsters' },
-    { label: 'LINE MOVES ⚡', value: 'steam' },
-    { label: 'DEVIG CALCULATOR 🧮', value: 'devig' },
-    { label: 'LEAGUE TRENDS 📊', value: 'trends' },
+    { label: 'LINE MOVES', value: 'steam' },
+    { label: 'DEVIG CALCULATOR', value: 'devig' },
+    { label: 'LEAGUE TRENDS', value: 'trends' },
   ];
 
   const feedFilterOptions: { label: string; value: FeedFilter }[] = [
     { label: 'ALL ACTIVITY', value: 'all' },
-    { label: 'PICKS 🎯', value: 'predictions' },
-    { label: 'NEWS & INTEL 📰', value: 'news' },
-    { label: `SUBSCRIBED (${subscribedTipsterIds.length}) 👑`, value: 'subscribed' },
+    { label: 'PICKS', value: 'predictions' },
+    { label: 'NEWS & INTEL', value: 'news' },
+    { label: `SUBSCRIBED (${subscribedTipsterIds.length})`, value: 'subscribed' },
   ];
 
   return (
@@ -137,7 +137,7 @@ export default function InsightsScreen() {
               <View style={[styles.actionBanner, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Sparkles size={14} color={tokens.colors.primary} />
+                    <Sparkles size={14} color="#0B0D10" />
                     <Text variant="title">Community Intel</Text>
                   </View>
                   <Text variant="bodySm" tone="secondary">
@@ -185,7 +185,7 @@ export default function InsightsScreen() {
           renderItem={({ item }) => <CommunityFeedCard post={item} />}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <MessageSquare size={32} color={tokens.colors.borderStrong} />
+              <MessageSquare size={32} color="#0B0D10" />
               <Text variant="title" tone="secondary" style={{ marginTop: 10, marginBottom: 4 }}>
                 No Posts in This Category
               </Text>
@@ -230,7 +230,7 @@ export default function InsightsScreen() {
           ListHeaderComponent={
             <View style={styles.tipstersHeader}>
               <View style={styles.tipstersTitleRow}>
-                <Users size={16} color={tokens.colors.primary} />
+                <Users size={16} color="#0B0D10" />
                 <Text variant="headlineSm">Community Analysts</Text>
               </View>
               <Text variant="bodySm" tone="secondary">
@@ -252,7 +252,7 @@ export default function InsightsScreen() {
           ListHeaderComponent={
             <View style={styles.radarHeader}>
               <View style={styles.radarStatus}>
-                <Radio size={14} color={tokens.colors.primary} />
+                <Radio size={14} color="#0B0D10" />
                 <Text variant="badge" tone="brand">
                   RADAR SCANNING 14 SPORTSBOOKS
                 </Text>
@@ -297,8 +297,8 @@ export default function InsightsScreen() {
               <View style={styles.trendFilterRow}>
                 {[
                   { label: 'All', value: 'all' as const },
-                  { label: 'NBA 🏀', value: 'nba' as const },
-                  { label: 'Premier League ⚽', value: 'epl' as const },
+                  { label: 'NBA', value: 'nba' as const },
+                  { label: 'Premier League', value: 'epl' as const },
                 ].map((t) => (
                   <TouchableOpacity
                     key={t.value}
@@ -322,7 +322,7 @@ export default function InsightsScreen() {
             <Card style={styles.insightCard}>
               <View style={styles.cardHeader}>
                 <Badge
-                  label={item.league === 'NBA' ? 'NBA 🏀' : 'PREMIER LEAGUE ⚽'}
+                  label={item.league === 'NBA' ? 'NBA' : 'PREMIER LEAGUE'}
                   tone={item.league === 'NBA' ? 'positive' : 'info'}
                   size="sm"
                 />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2 } from '../../components/icons/EdgeIcons';
 import { Button, Card, Text } from '../../components/ui';
 import { refreshProFromProfile, useAuth } from '../../lib/auth';
 import { BillingState, verifyCheckout } from '../../lib/billing';
@@ -84,7 +84,7 @@ export default function BillingReturnScreen() {
           </View>
         ) : status === 'success' ? (
           <View style={styles.center}>
-            <CheckCircle2 size={42} color={tokens.colors.primary} />
+            <CheckCircle2 size={42} color="#0B0D10" />
             <Text variant="headline" style={styles.title}>
               {billing?.status === 'trialing' ? 'Free trial active' : 'EdgePoint+ Pro active'}
             </Text>

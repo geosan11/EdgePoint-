@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CalendarDays, LayoutDashboard, LineChart, MoreHorizontal } from 'lucide-react-native';
+import { CalendarDays, LayoutDashboard, LineChart, MoreHorizontal } from '../../../components/icons/EdgeIcons';
 import { apixer, apixerFonts } from '../../../theme/apixer';
 
 /**
@@ -21,7 +21,7 @@ export default function TabLayout() {
     function TabIcon({ color, focused }: { color: string; focused: boolean }) {
       return (
         <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-          <Icon size={20} color={color} strokeWidth={focused ? 2.4 : 1.6} />
+          <Icon size={20} color={color} strokeWidth={focused ? 2 : 1.75} />
         </View>
       );
     };
@@ -61,6 +61,7 @@ export default function TabLayout() {
           fontWeight: '600',
           fontSize: 12,
           lineHeight: 16,
+          letterSpacing: 0.2,
           marginTop: 2,
         },
         tabBarItemStyle: { borderRadius: 24 },
@@ -84,5 +85,5 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   iconWrap: { paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  iconWrapActive: { backgroundColor: 'rgba(255, 255, 255, 0.10)' },
+  iconWrapActive: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
 });

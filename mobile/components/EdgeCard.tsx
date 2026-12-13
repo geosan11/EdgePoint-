@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { BarChart2, Check, ChevronDown, ChevronUp, Lock, Plus, Sparkles, TrendingUp, Zap } from 'lucide-react-native';
+import { BarChart2, Check, ChevronDown, ChevronUp, Lock, Plus, Sparkles, TrendingUp, Zap, Football, Shield } from './icons/EdgeIcons';
 import { Prediction } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
 import { useTheme } from '../stores/useThemeStore';
@@ -42,19 +42,21 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
       <View style={[styles.cardHeader, { borderBottomColor: tokens.colors.border }]}>
         <View style={styles.headerLeft}>
           <Badge
-            label={prediction.league_name || (prediction.sport === 'basketball' ? 'NBA 🏀' : 'EPL ⚽')}
+            label={prediction.league_name || (prediction.sport === 'basketball' ? 'NBA' : 'EPL')}
             tone={leagueTone}
             size="sm"
           />
-          <Text variant="bodySm" tone="secondary" style={styles.matchTitleText} numberOfLines={2}>
-            {prediction.match_title}
-          </Text>
+          <View style={styles.matchTitleText}>
+            <Text variant="bodySm" tone="secondary" numberOfLines={1}>
+              {prediction.match_title}
+            </Text>
+            <Text variant="dataSm" tone="tertiary" numberOfLines={1}>
+              {prediction.commence_time}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.headerRight}>
-          <Text variant="dataSm" tone="tertiary">
-            {prediction.commence_time}
-          </Text>
           <EdgeScoreBadge score={prediction.edge_score} size="md" />
         </View>
       </View>
@@ -78,7 +80,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
 
             {cushion !== null ? (
               <View style={[styles.cushionPill, { backgroundColor: 'rgba(0, 229, 153, 0.12)', borderColor: tokens.colors.primary }]}>
-                <Sparkles size={10} color={tokens.colors.primary} />
+                <Sparkles size={10} color="#0B0D10" />
                 <Text variant="badge" tone="brand">
                   +{cushion.toFixed(1)} CUSHION
                 </Text>
@@ -95,9 +97,12 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
         <View style={styles.contextPillsRow}>
           {prediction.analysis_notes?.game_pace !== undefined && (
             <View style={[styles.contextChip, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-              <Text variant="dataSm" tone={prediction.analysis_notes.game_pace >= 101 ? 'brand' : 'tertiary'}>
-                ⚡ {prediction.analysis_notes.game_pace} Pace
-              </Text>
+              <View style={styles.chipIconRow}>
+                <Zap size={14} color={tokens.colors.textPrimary} />
+                <Text variant="dataSm" tone={prediction.analysis_notes.game_pace >= 101 ? 'brand' : 'tertiary'}>
+                  {prediction.analysis_notes.game_pace} Pace
+                </Text>
+              </View>
               <Text variant="label" tone="secondary">
                 {prediction.analysis_notes.game_pace >= 101 ? 'Fast' : 'Controlled'}
               </Text>
@@ -106,9 +111,12 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
 
           {prediction.analysis_notes?.combined_xg !== undefined && (
             <View style={[styles.contextChip, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-              <Text variant="dataSm" tone="brand">
-                ⚽ {prediction.analysis_notes.combined_xg} xG
-              </Text>
+              <View style={styles.chipIconRow}>
+                <Football size={14} color={tokens.colors.textPrimary} />
+                <Text variant="dataSm" tone="brand">
+                  {prediction.analysis_notes.combined_xg} xG
+                </Text>
+              </View>
               <Text variant="label" tone="secondary">
                 Expectancy
               </Text>
@@ -117,12 +125,15 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
 
           {prediction.analysis_notes?.opp_def_rank !== undefined && (
             <View style={[styles.contextChip, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border }]}>
-              <Text
-                variant="dataSm"
-                tone={prediction.analysis_notes.opp_def_rank >= 20 ? 'brand' : 'secondary'}
-              >
-                🛡️ #{prediction.analysis_notes.opp_def_rank} Def Rank
-              </Text>
+              <View style={styles.chipIconRow}>
+                <Shield size={14} color={tokens.colors.textPrimary} />
+                <Text
+                  variant="dataSm"
+                  tone={prediction.analysis_notes.opp_def_rank >= 20 ? 'brand' : 'secondary'}
+                >
+                  #{prediction.analysis_notes.opp_def_rank} Def Rank
+                </Text>
+              </View>
             </View>
           )}
         </View>
@@ -260,7 +271,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
           onPress={() => setAnalyticsVisible(true)}
           activeOpacity={0.7}
         >
-          <BarChart2 size={14} color={tokens.colors.primary} />
+          <BarChart2 size={14} color="#0B0D10" />
           <Text variant="badge" tone="brand">
             Deep Analytics
           </Text>
@@ -295,7 +306,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
           ]}
         >
           <View style={[styles.lockBadge, { backgroundColor: tokens.colors.surface, borderColor: tokens.colors.primary }]}>
-            <Lock size={16} color={tokens.colors.primary} />
+            <Lock size={16} color="#0B0D10" />
             <Text variant="title" tone="brand">
               Pro Value Pick
             </Text>
@@ -316,6 +327,7 @@ export function EdgeCard({ prediction }: EdgeCardProps) {
 }
 
 const styles = StyleSheet.create({
+  chipIconRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   disclaimer: {
     textAlign: 'center',
     marginTop: 8,
@@ -340,6 +352,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   headerRight: {
     flexDirection: 'row',
@@ -348,6 +362,8 @@ const styles = StyleSheet.create({
   },
   matchTitleText: {
     flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   propHeroSection: {
     gap: 4,

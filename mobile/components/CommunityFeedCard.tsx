@@ -13,7 +13,7 @@ import {
   TrendingUp,
   X,
   Zap,
-} from 'lucide-react-native';
+} from './icons/EdgeIcons';
 import { CommunityPost } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
 import { useCommunityStore } from '../stores/useCommunityStore';
@@ -70,7 +70,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
           text: 'Subscribe',
           onPress: () => {
             subscribeToTipster(post.authorId);
-            Alert.alert('Subscribed! 👑', `You are now subscribed to @${post.authorUsername}. All VIP picks are unlocked.`);
+            Alert.alert('Subscribed', `You are now subscribed to @${post.authorUsername}. All VIP picks are unlocked.`);
           },
         },
       ]
@@ -83,19 +83,21 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
       <View style={styles.authorRow}>
         <View style={styles.authorLeft}>
           <View style={[styles.avatarBox, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.primary }]}>
-            <Text style={{ fontSize: 16 }}>
-              {post.authorBadge === 'algo_model' ? '⚡' : post.authorUsername.charAt(0)}
-            </Text>
+            {post.authorBadge === 'algo_model' ? (
+              <Zap size={18} color={tokens.colors.textPrimary} />
+            ) : (
+              <Text variant="dataMd">{post.authorUsername.charAt(0).toUpperCase()}</Text>
+            )}
           </View>
           <View style={{ gap: 2 }}>
             <View style={styles.nameRow}>
               <Text variant="title">{post.authorName}</Text>
               {post.authorBadge === 'verified_sharp' ? (
-                <ShieldCheck size={14} color={tokens.colors.primary} />
+                <ShieldCheck size={14} color="#0B0D10" />
               ) : post.authorBadge === 'algo_model' ? (
-                <Zap size={14} color={tokens.colors.primary} />
+                <Zap size={14} color="#0B0D10" />
               ) : (
-                <Crown size={14} color={tokens.colors.warning} />
+                <Crown size={14} color="#0B0D10" />
               )}
               <Text variant="label" tone="tertiary">
                 @{post.authorUsername}
@@ -111,7 +113,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
         </View>
 
         <Badge
-          label={post.type === 'prediction' ? 'PICK 🎯' : 'INTEL 📰'}
+          label={post.type === 'prediction' ? 'PICK' : 'INTEL'}
           tone={post.type === 'prediction' ? 'positive' : 'info'}
           size="sm"
         />
@@ -134,11 +136,11 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
           <View style={[styles.lockedCard, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.primary }]}>
             <View style={styles.lockedHeader}>
               <View style={[styles.lockIconBox, { backgroundColor: tokens.colors.surface }]}>
-                <Lock size={15} color={tokens.colors.primary} />
+                <Lock size={15} color="#0B0D10" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="title" tone="brand">
-                  🔒 VIP Syndicate Selection
+                  VIP Syndicate Selection
                 </Text>
                 <Text variant="label" tone="secondary">
                   Exclusive to @{post.authorUsername} subscribers
@@ -176,7 +178,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
 
               {post.isVip ? (
                 <Badge
-                  label="VIP UNLOCKED 👑"
+                  label="VIP UNLOCKED"
                   tone="positive"
                   filled
                   size="sm"
@@ -223,7 +225,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
                   </>
                 ) : (
                   <>
-                    <Plus size={13} color={tokens.colors.primary} />
+                    <Plus size={13} color="#0B0D10" />
                     <Text variant="badge" tone="brand">
                       Watchlist
                     </Text>
@@ -263,7 +265,7 @@ export function CommunityFeedCard({ post }: CommunityFeedCardProps) {
             onPress={() => toggleReaction(post.id, 'tail')}
             activeOpacity={0.7}
           >
-            <TrendingUp size={14} color={post.userReaction === 'tail' ? tokens.colors.primary : tokens.colors.textSecondary} />
+            <TrendingUp size={14} color={post.userReaction === 'tail' ? '#0B0D10' : tokens.colors.textSecondary} />
             <Text variant="badge" tone={post.userReaction === 'tail' ? 'brand' : 'secondary'}>
               Agree ({post.tailCount})
             </Text>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Sparkles, TrendingUp } from 'lucide-react-native';
+import { Sparkles, SportIcon, TrendingUp } from '../../../components/icons/EdgeIcons';
 import { EdgeCard } from '../../../components/EdgeCard';
 import { OddsScannerPanel } from '../../../components/OddsScannerPanel';
 import { SegmentedToggle } from '../../../components/apixer';
@@ -47,8 +47,8 @@ function AnalysisFeed() {
 
   const sportsOptions: { label: string; value: Sport | 'all' }[] = [
     { label: 'All Slates', value: 'all' },
-    { label: 'Basketball 🏀', value: 'basketball' },
-    { label: 'Football ⚽', value: 'football' },
+    { label: 'Basketball', value: 'basketball' },
+    { label: 'Football', value: 'football' },
   ];
 
   const marketOptions: { label: string; value: MarketType | 'all' }[] =
@@ -95,16 +95,17 @@ function AnalysisFeed() {
                 styles.sportTab,
                 {
                   backgroundColor: active ? tokens.colors.surface : 'transparent',
-                  borderColor: active ? tokens.colors.primary : 'transparent',
+                  borderColor: active ? tokens.colors.textPrimary : 'transparent',
                 },
               ]}
               onPress={() => setSport(opt.value)}
               activeOpacity={0.7}
             >
+              <SportIcon sport={opt.value} size={15} color={active ? tokens.colors.textPrimary : tokens.colors.textSecondary} />
               <Text
                 variant="label"
-                tone={active ? 'brand' : 'secondary'}
-                style={{ fontWeight: active ? '800' : '600', letterSpacing: 0.6 }}
+                tone={active ? 'primary' : 'secondary'}
+                style={{ fontWeight: active ? '700' : '600', letterSpacing: 0.84 }}
               >
                 {opt.label.toUpperCase()}
               </Text>
@@ -156,7 +157,7 @@ function AnalysisFeed() {
         ]}
       >
         <View style={styles.alertLeft}>
-          <Sparkles size={13} color={tokens.colors.primary} />
+          <Sparkles size={13} color="#0B0D10" />
           <Text variant="label" tone="brand" style={{ letterSpacing: 0.6 }}>
             {filteredPredictions.length} +EV EDGES
           </Text>
@@ -173,7 +174,7 @@ function AnalysisFeed() {
         renderItem={({ item }) => <EdgeCard prediction={item} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Sparkles size={32} color={tokens.colors.borderStrong} />
+            <Sparkles size={32} color="#0B0D10" />
             <Text variant="title" tone="secondary" style={{ marginTop: 10, marginBottom: 4 }}>
               {error ? 'Analysis unavailable' : 'No Picks in Selected Market'}
             </Text>
@@ -249,6 +250,9 @@ const styles = StyleSheet.create({
   },
   sportTab: {
     flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 8,
     borderRadius: 999,
     alignItems: 'center',

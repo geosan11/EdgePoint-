@@ -15,7 +15,7 @@ import {
   Info,
   TrendingUp,
   XCircle,
-} from 'lucide-react-native';
+} from '../../../components/icons/EdgeIcons';
 import { Badge, Card, MetricTile, Text } from '../../../components/ui';
 import { calculateRecordStats, filterPicksByPeriod, RecordPeriod } from '../../../lib/record';
 import { getTrackRecord } from '../../../lib/supabase';
@@ -273,7 +273,7 @@ export default function RecordScreen() {
               ]}
             >
               <View style={styles.explainerHeader}>
-                <HelpCircle size={14} color={tokens.colors.primary} />
+                <HelpCircle size={14} color="#0B0D10" />
                 <Text variant="label" tone="brand">
                   WHY CLOSING LINE MATTERS
                 </Text>

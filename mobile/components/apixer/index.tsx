@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Check } from 'lucide-react-native';
-import { apixer, apixerCard, apixerFonts, apixerShadow, DeltaTone, PastelTone } from '../../theme/apixer';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Check } from '../icons/EdgeIcons';
+import { apixer, apixerCard, apixerFonts, apixerShadow, DeltaTone, microLabel, PastelTone } from '../../theme/apixer';
 
 const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
@@ -29,13 +29,24 @@ export function DeltaPill({ tone = 'neutral', label, arrow }: { tone?: DeltaTone
 }
 
 /* ------------------------------------------------------------------ */
-/* Pastel icon badge                                                   */
+/* Monochrome icon well                                                */
 /* ------------------------------------------------------------------ */
 export function IconBadge({ tone, icon: Icon, size = 32 }: { tone: PastelTone; icon: React.ComponentType<any>; size?: number }) {
   const c = apixer.pastel[tone];
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2.6, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon size={Math.round(size * 0.5)} color={c.fg} strokeWidth={2.2} />
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 10,
+        backgroundColor: c.bg,
+        borderWidth: 1,
+        borderColor: apixer.iconWellBorder,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Icon size={Math.round(size * 0.55)} color={c.fg} />
     </View>
   );
 }
@@ -129,7 +140,7 @@ export function SectionHeader<T extends string>({
             activeOpacity={0.8}
           >
             <Text style={styles.selectorText}>{current.label}</Text>
-            <ChevronDown size={14} color={apixer.text} strokeWidth={2.4} />
+            <ChevronDown size={14} color={apixer.text} />
           </TouchableOpacity>
           {open ? (
             <View style={[styles.menu, apixerCard]}>
@@ -142,8 +153,8 @@ export function SectionHeader<T extends string>({
                     onChange?.(o.value);
                   }}
                 >
-                  <Text style={[styles.menuText, o.value === value && { color: apixer.teal }]}>{o.label}</Text>
-                  {o.value === value ? <Check size={14} color={apixer.teal} /> : null}
+                  <Text style={[styles.menuText, o.value === value && { color: apixer.ink }]}>{o.label}</Text>
+                  {o.value === value ? <Check size={14} color={apixer.ink} /> : null}
                 </TouchableOpacity>
               ))}
             </View>
@@ -178,7 +189,7 @@ export function SegmentedToggle<T extends string>({
             onPress={() => onChange(o.value)}
             style={[styles.segmentItem, active && [styles.segmentActive, apixerShadow]]}
           >
-            <Text style={[styles.segmentText, active && { color: apixer.text }]} numberOfLines={1}>
+            <Text style={[styles.segmentText, active && { color: '#FFFFFF' }]} numberOfLines={1}>
               {o.label}
             </Text>
           </Pressable>
@@ -332,15 +343,15 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     alignSelf: 'flex-start',
   },
-  pillText: { fontFamily: apixerFonts.bodyBold, fontSize: 12, fontWeight: '700', lineHeight: 16 },
+  pillText: { fontFamily: apixerFonts.mono, fontSize: 12, fontWeight: '600', lineHeight: 16, fontVariant: ['tabular-nums'], letterSpacing: -0.2 },
   kpi: { padding: 14, minHeight: 132 },
   kpiTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 },
-  kpiLabel: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textSecondary, fontWeight: '600' },
-  kpiValue: { fontFamily: apixerFonts.heading, fontSize: 24, lineHeight: 30, color: apixer.text, fontWeight: '700', letterSpacing: -0.6, marginTop: 4 },
+  kpiLabel: { ...microLabel, color: apixer.textSecondary },
+  kpiValue: { fontFamily: apixerFonts.mono, fontSize: 24, lineHeight: 30, color: apixer.text, fontWeight: '600', letterSpacing: -0.8, marginTop: 6 },
   kpiCaption: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textMuted, marginTop: 2 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 },
-  sectionTitle: { fontFamily: apixerFonts.heading, fontSize: 18, lineHeight: 24, color: apixer.text, fontWeight: '700', letterSpacing: -0.4 },
-  sectionSub: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textSecondary },
+  sectionTitle: { fontFamily: apixerFonts.heading, fontSize: 20, lineHeight: 26, color: apixer.text, fontWeight: '700', letterSpacing: -0.6 },
+  sectionSub: { fontFamily: apixerFonts.bodyRegular, fontSize: 13, lineHeight: 18, color: apixer.textSecondary, fontWeight: '400', marginTop: 2 },
   selector: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -356,12 +367,12 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', top: 42, right: 0, minWidth: 150, paddingVertical: 6, borderRadius: 16, zIndex: 50 },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 9 },
   menuText: { fontFamily: apixerFonts.body, fontSize: 13, color: apixer.text, fontWeight: '600' },
-  segment: { flexDirection: 'row', backgroundColor: '#ECEEF1', borderRadius: 999, padding: 4, gap: 4 },
+  segment: { flexDirection: 'row', backgroundColor: '#F0F2F5', borderRadius: 999, padding: 4, gap: 4, borderWidth: 1, borderColor: '#E5E7EB' },
   segmentItem: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 36, borderRadius: 999, paddingHorizontal: 8 },
-  segmentActive: { backgroundColor: '#FFFFFF' },
+  segmentActive: { backgroundColor: '#0B0D10' },
   segmentText: { fontFamily: apixerFonts.bodyBold, fontSize: 13, color: apixer.textSecondary, fontWeight: '700' },
   chartHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  axis: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textMuted },
+  axis: { fontFamily: apixerFonts.monoMedium, fontSize: 12, lineHeight: 16, color: apixer.textMuted, fontVariant: ['tabular-nums'] },
   track: {
     width: 22,
     height: PLOT_H,
@@ -375,6 +386,6 @@ const styles = StyleSheet.create({
   baseline: { borderBottomWidth: 1, borderStyle: 'dashed', borderColor: '#D9DDE3', marginTop: 2 },
   tooltip: { position: 'absolute', width: 156, left: '50%', marginLeft: -78, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14 },
   tooltipTitle: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textSecondary, fontWeight: '600' },
-  tooltipValue: { fontFamily: apixerFonts.heading, fontSize: 16, lineHeight: 20, color: apixer.text, fontWeight: '700' },
+  tooltipValue: { fontFamily: apixerFonts.mono, fontSize: 16, lineHeight: 20, color: apixer.text, fontWeight: '600', fontVariant: ['tabular-nums'] },
   tooltipDetail: { fontFamily: apixerFonts.body, fontSize: 12, lineHeight: 16, color: apixer.textMuted },
 });

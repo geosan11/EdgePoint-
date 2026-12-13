@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Crown, Send, X, Zap } from 'lucide-react-native';
+import { Crown, Send, X, Zap } from './icons/EdgeIcons';
 import { useCommunityStore } from '../stores/useCommunityStore';
 import { useTheme } from '../stores/useThemeStore';
 import { Button, Card, Text } from './ui';
@@ -86,7 +86,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
       });
     }
 
-    Alert.alert('Published! 🚀', 'Your post is now live in the Sharp Community Feed.');
+    Alert.alert('Published', 'Your post is now live in the Sharp Community Feed.');
     // Reset Form
     setTitle('');
     setContent('');
@@ -127,7 +127,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
                 activeOpacity={0.7}
               >
                 <Text variant="title" tone={postType === 'prediction' ? 'brand' : 'secondary'}>
-                  🎯 Prediction Pick
+                  Prediction Pick
                 </Text>
               </TouchableOpacity>
 
@@ -141,7 +141,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
                 activeOpacity={0.7}
               >
                 <Text variant="title" tone={postType === 'news' ? 'brand' : 'secondary'}>
-                  📰 Breaking Intel
+                  Breaking Intel
                 </Text>
               </TouchableOpacity>
             </View>
@@ -162,7 +162,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
                   activeOpacity={0.7}
                 >
                   <Text variant="badge" tone={league === 'NBA' ? 'brand' : 'secondary'}>
-                    NBA 🏀
+                    NBA
                   </Text>
                 </TouchableOpacity>
 
@@ -176,7 +176,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
                   activeOpacity={0.7}
                 >
                   <Text variant="badge" tone={league === 'Premier League' ? 'brand' : 'secondary'}>
-                    Premier League ⚽
+                    Premier League
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -271,7 +271,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
 
                   <View style={[styles.inputGroup, { flex: 1 }]}>
                     <Text variant="label" tone="secondary">
-                      UNITS
+                      CONFIDENCE
                     </Text>
                     <TextInput
                       style={[styles.textInput, { backgroundColor: tokens.colors.surfaceInset, borderColor: tokens.colors.border, color: tokens.colors.textPrimary }]}
@@ -289,7 +289,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
                   <View style={styles.switchRow}>
                     <View style={{ flex: 1, gap: 2 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Crown size={14} color={tokens.colors.primary} />
+                        <Crown size={14} color="#0B0D10" />
                         <Text variant="title">VIP Exclusive Pick</Text>
                       </View>
                       <Text variant="bodySm" tone="secondary">
@@ -330,7 +330,7 @@ export function CreatePostModal({ visible, onClose }: CreatePostModalProps) {
           {/* Footer Submit Button */}
           <View style={[styles.footer, { borderTopColor: tokens.colors.border }]}>
             <Button
-              label={isVip ? 'Publish VIP Prediction 👑' : 'Publish to Feed 🚀'}
+              label={isVip ? 'Publish VIP Prediction' : 'Publish to Feed'}
               variant="primary"
               icon={<Send size={15} color={tokens.colors.onPrimary} />}
               onPress={handlePublish}

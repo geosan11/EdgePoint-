@@ -8,17 +8,22 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Hanken Grotesk"', 'HankenGrotesk_500Medium', 'sans-serif'],
+        display: ['"Space Grotesk"', 'SpaceGrotesk_700Bold', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'JetBrainsMono_500Medium', 'monospace'],
+      },
       boxShadow: {
         xs: '0 4px 12px rgba(15, 23, 42, 0.04)',
         sm: '0 4px 12px rgba(15, 23, 42, 0.04)',
         md: '0 8px 20px rgba(15, 23, 42, 0.06)',
       },
       colors: {
-        border: '#ECEEF1',
-        input: '#ECEEF1',
+        border: '#E5E7EB',
+        input: '#E5E7EB',
         ring: '#3A8E8C',
         background: '#F5F6F8',
-        foreground: '#111315',
+        foreground: '#0B0D10',
         primary: {
           DEFAULT: '#3A8E8C',
           foreground: '#FFFFFF',
@@ -35,7 +40,7 @@ module.exports = {
         },
         muted: {
           DEFAULT: '#F1F5F9',
-          foreground: '#6B7280',
+          foreground: '#4B5260',
         },
         accent: {
           DEFAULT: '#3A8E8C',
@@ -43,7 +48,7 @@ module.exports = {
         },
         card: {
           DEFAULT: '#FFFFFF',
-          foreground: '#111315',
+          foreground: '#0B0D10',
         },
         sporty: {
           DEFAULT: '#E51B24',

@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Activity, BarChart2, Check, Plus, ShieldCheck, Target, X, Zap } from 'lucide-react-native';
+import { Activity, BarChart2, Check, Plus, ShieldCheck, Target, X, Zap } from './icons/EdgeIcons';
 import { getDeepAnalytics } from '../lib/supabase';
 import { Prediction } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
@@ -122,7 +122,7 @@ export function DeepAnalyticsModal({ visible, onClose, prediction }: DeepAnalyti
             {/* 2. Last 10 Games Performance Bar Chart */}
             <Card style={styles.sectionCard}>
               <View style={styles.sectionTitleRow}>
-                <BarChart2 size={16} color={tokens.colors.primary} />
+                <BarChart2 size={16} color="#0B0D10" />
                 <Text variant="title">Last 10 Games Performance</Text>
                 <Badge
                   label={`${analytics.hitRateL10.hits}/${analytics.hitRateL10.total} (${analytics.hitRateL10.pct}%)`}
@@ -198,14 +198,14 @@ export function DeepAnalyticsModal({ visible, onClose, prediction }: DeepAnalyti
             {/* 3. Key Quantitative Drivers */}
             <Card style={styles.sectionCard}>
               <View style={styles.sectionTitleRow}>
-                <Target size={16} color={tokens.colors.primary} />
+                <Target size={16} color="#0B0D10" />
                 <Text variant="title">Model Selection Drivers</Text>
               </View>
 
               <View style={styles.driversList}>
                 {analytics.keyDrivers.map((driver, idx) => (
                   <View key={idx} style={[styles.driverItem, { borderBottomColor: tokens.colors.border }]}>
-                    <ShieldCheck size={14} color={tokens.colors.primary} style={{ marginTop: 2 }} />
+                    <ShieldCheck size={14} color="#0B0D10" style={{ marginTop: 2 }} />
                     <Text variant="bodySm" tone="secondary" style={styles.driverText}>
                       {driver}
                     </Text>
@@ -217,7 +217,7 @@ export function DeepAnalyticsModal({ visible, onClose, prediction }: DeepAnalyti
             {/* 4. Multi-Bookmaker Discrepancy Breakdown */}
             <Card style={styles.sectionCard}>
               <View style={styles.sectionTitleRow}>
-                <Activity size={16} color={tokens.colors.primary} />
+                <Activity size={16} color="#0B0D10" />
                 <Text variant="title">Market Discrepancy Matrix</Text>
               </View>
 
@@ -252,7 +252,7 @@ export function DeepAnalyticsModal({ visible, onClose, prediction }: DeepAnalyti
           {/* Action Footer */}
           <View style={[styles.footer, { borderTopColor: tokens.colors.border }]}>
             <Button
-              label={inSlip ? 'On Watchlist ✓' : '+ Add to Watchlist'}
+              label={inSlip ? 'On Watchlist' : '+ Add to Watchlist'}
               variant={inSlip ? 'primary' : 'primary'}
               icon={inSlip ? <Check size={16} color={tokens.colors.onPrimary} /> : <Plus size={16} color={tokens.colors.onPrimary} />}
               onPress={toggleSlip}
