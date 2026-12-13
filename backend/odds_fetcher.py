@@ -30,6 +30,18 @@ LEAGUE_NAMES: Dict[str, str] = {
 }
 
 
+# Leagues Sanni analyses that The Odds API does not carry. Requesting them returns
+# an error (and can still count against quota), so they are skipped up front and
+# reported in the run summary instead. CBA / PBA need another source.
+UNSUPPORTED_ODDS_API_KEYS = {"basketball_cba", "basketball_pba"}
+
+
+def split_supported_sports(keys: List[str]) -> Tuple[List[str], List[str]]:
+    supported = [k for k in keys if k not in UNSUPPORTED_ODDS_API_KEYS]
+    skipped = [k for k in keys if k in UNSUPPORTED_ODDS_API_KEYS]
+    return supported, skipped
+
+
 def _split_csv(value: str) -> List[str]:
     return [v.strip() for v in (value or "").split(",") if v.strip()]
 
@@ -65,7 +77,8 @@ class OddsFetcher:
         self.api_key = api_key or settings.THE_ODDS_API_KEY
         # No key -> always mock, whatever was requested.
         self.mock_mode = mock_mode if self.api_key else True
-        self.sports = sports or _split_csv(settings.ODDS_SPORTS)
+        self.sports, self.skipped_sports = split_supported_sports(sports or _split_csv(settings.ODDS_SPORTS))
+        self.sport_errors: Dict[str, str] = {}
         self.regions = regions or settings.ODDS_REGIONS
         self.markets = markets or settings.ODDS_MARKETS
         self.requests_remaining: Optional[int] = None
@@ -92,6 +105,7 @@ class OddsFetcher:
         fixtures: List[Fixture] = []
         odds_payloads: List[Dict[str, Any]] = []
         now = datetime.now(timezone.utc)
+        self.sport_errors = {}
 
         async with httpx.AsyncClient(timeout=15.0) as client:
             for sport_key in self.sports:
@@ -107,9 +121,17 @@ class OddsFetcher:
                     resp = await client.get(url, params=params)
                     self._track_quota(resp)
                     if resp.status_code != 200:
+                        # 404 / 422 = unknown or out-of-season sport key: record it, keep going.
+                        self.sport_errors[sport_key] = f"HTTP {resp.status_code}"
                         print(f"[Odds API] {sport_key}: HTTP {resp.status_code}")
                         continue
-                    for event in resp.json():
+                    payload = resp.json()
+                    if not isinstance(payload, list):
+                        self.sport_errors[sport_key] = "unexpected payload"
+                        continue
+                    for event in payload:
+                        if not all(event.get(f) for f in ("id", "home_team", "away_team", "commence_time")):
+                            continue
                         commence = datetime.fromisoformat(event["commence_time"].replace("Z", "+00:00"))
                         fixtures.append(Fixture(
                             id=event["id"],
@@ -124,6 +146,7 @@ class OddsFetcher:
                         ))
                         odds_payloads.append({**event, "sport_key": event.get("sport_key", sport_key)})
                 except Exception as e:
+                    self.sport_errors[sport_key] = str(e)
                     print(f"Error fetching live odds for {sport_key}: {e}")
 
         return fixtures, odds_payloads
@@ -134,7 +157,7 @@ class OddsFetcher:
             return []
         results: List[Dict[str, Any]] = []
         async with httpx.AsyncClient(timeout=15.0) as client:
-            for sport_key in sport_keys:
+            for sport_key in [k for k in sport_keys if k not in UNSUPPORTED_ODDS_API_KEYS]:
                 try:
                     resp = await client.get(
                         f"{self.BASE_ODDS_URL}/{sport_key}/scores/",
@@ -286,7 +309,9 @@ class OddsFetcher:
                     "away_xg": 1.35,
                     "total_line": 2.5,
                     "books_total": {"Bet365": 1.91, "Pinnacle": 1.85, "SportyBet": 1.93},
-                    "books_btts": {"SportyBet": 1.75, "1xBet": 1.78, "Bet365": 1.72}
+                    "books_total_under": {"Bet365": 1.95, "Pinnacle": 2.02, "SportyBet": 1.88},
+                    "books_btts": {"SportyBet": 1.75, "1xBet": 1.78, "Bet365": 1.72},
+                    "books_btts_no": {"SportyBet": 2.02, "1xBet": 2.00, "Bet365": 2.05}
                 }
             },
             {
@@ -297,7 +322,9 @@ class OddsFetcher:
                     "away_xg": 1.65,
                     "total_line": 3.0,
                     "books_total": {"Pinnacle": 1.92, "Bet365": 1.95, "SportyBet": 1.90},
-                    "books_btts": {"Bet365": 1.68, "SportyBet": 1.70, "Pinnacle": 1.65}
+                    "books_total_under": {"Pinnacle": 1.95, "Bet365": 1.93, "SportyBet": 1.88},
+                    "books_btts": {"Bet365": 1.68, "SportyBet": 1.70, "Pinnacle": 1.65},
+                    "books_btts_no": {"Bet365": 2.25, "SportyBet": 2.15, "Pinnacle": 2.30}
                 }
             }
         ]

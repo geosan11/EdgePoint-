@@ -244,3 +244,81 @@ export interface RecordPick {
   model_probability: number;
   result: 'won' | 'lost' | 'push' | 'void' | 'pending';
 }
+
+// ---------------------------------------------------------------------------
+// Analysis sets (backend rules engine v2, GET /api/analysis-sets).
+// Analysis only: no stakes, units or slips.
+// ---------------------------------------------------------------------------
+
+/** 'direct' = a real local-book quote; 'estimated_haircut' = comparison price x haircut, NOT a live quote. */
+export type PriceSource = 'direct' | 'estimated_haircut' | 'mixed';
+
+export interface RuleFlag {
+  code: string;
+  message: string;
+  severity: 'veto' | 'warning' | 'info' | string;
+  multiplier?: number;
+}
+
+export interface AnalysisLeg {
+  prediction_id?: string | null;
+  pick_key: string;
+  fixture_id: string;
+  match_title: string;
+  league?: string | null;
+  sport: string;
+  market: string;
+  period: string;
+  pick: string;
+  line?: number | null;
+  commence_time?: string | null;
+  comparison_book: string;
+  comparison_price: number;
+  local_reference_book: string;
+  local_reference_price: number;
+  price_source: Exclude<PriceSource, 'mixed'>;
+  price_note: string;
+  fair_probability: number;
+  model_edge_pct: number;
+  local_edge_pct: number;
+  edge_score: number;
+  rule_adjusted_score: number;
+  warnings: RuleFlag[];
+}
+
+export interface AnalysisSet {
+  id: string;
+  kind: 'core' | 'high_variance';
+  title: string;
+  slate_date: string;
+  legs: AnalysisLeg[];
+  leg_count: number;
+  combined_comparison_odds: number;
+  combined_local_reference_odds: number;
+  price_source: PriceSource;
+  estimated_price_legs: number;
+  model_probability: number;
+  model_edge_pct: number;
+  badges: string[];
+  warnings: RuleFlag[];
+  notes?: string | null;
+}
+
+export interface DroppedPick {
+  pick_key: string;
+  pick: string;
+  match_title: string;
+  reasons: RuleFlag[];
+}
+
+export interface AnalysisSlate {
+  slate_date: string;
+  generated_at?: string;
+  rules_version?: string;
+  core: AnalysisSet | null;
+  high_variance: AnalysisSet | null;
+  dropped: DroppedPick[];
+  disclaimer?: string;
+  /** Where the client got it from: the backend API, the Supabase table, or the legacy daily set. */
+  origin?: 'api' | 'supabase' | 'legacy';
+}

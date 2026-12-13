@@ -39,7 +39,6 @@ def _minimal_prediction(**overrides) -> dict:
 def test_model_prediction_minimal_construction():
     pred = ModelPrediction(**_minimal_prediction())
     assert pred.tier == Tier.PRO  # default
-    assert pred.recommended_units == 1.0  # default
 
 
 def test_edge_score_rejects_out_of_range_values():
@@ -84,5 +83,5 @@ def test_curated_parlay_default_title_and_tier():
         slate_date="2026-01-01", legs=[], total_sportsbook_odds=2.0, total_fair_odds=1.8,
         model_win_probability=0.5, combined_ev_percentage=10.0, correlation_score=1.0,
     )
-    assert parlay.title == "The Daily PointBlank Slip"
+    assert parlay.title == "Core Analysis Set"
     assert parlay.tier == Tier.PRO

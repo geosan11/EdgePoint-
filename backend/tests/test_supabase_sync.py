@@ -74,20 +74,6 @@ def test_football_match_falls_back_without_fixture(orchestrator):
     assert all(p.league_id == "soccer_epl" for p in preds)
 
 
-def test_positive_ev_prediction_never_gets_zero_recommended_units(orchestrator):
-    """
-    calculate_kelly_units returns 0.0 for non-positive edge (see math_engine fix).
-    Since edge_score/ev_percentage and kelly's sign are derived from the same
-    probability edge, any prediction that clears MIN_EV_PERCENTAGE must also
-    receive a nonzero recommended stake -- otherwise a "qualified" pick would
-    render with a 0u stake in the app.
-    """
-    fixture = _fixture("basketball_nba", Sport.BASKETBALL)
-    pred, _ = orchestrator._process_basketball_prop("nba_lal_gsw", CURRY_PROP, fixture)
-    assert pred.ev_percentage > 0
-    assert pred.recommended_units > 0.0
-
-
 def test_run_pipeline_only_returns_predictions_clearing_the_quality_bar():
     from config import settings
 

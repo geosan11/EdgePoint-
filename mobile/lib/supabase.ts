@@ -389,7 +389,7 @@ export const MOCK_PREDICTIONS: Prediction[] = [
 
 export const MOCK_DAILY_SLIP: CuratedParlay = {
   id: 'daily-slip-01',
-  title: 'PointBlank: NBA & EPL Synergy Ticket',
+  title: 'Core Analysis Set (sample)',
   slate_date: new Date().toISOString().split('T')[0],
   legs: [
     {

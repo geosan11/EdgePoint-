@@ -21,6 +21,10 @@ def settle(market_key: str, side: str, line: Optional[float], home_score: int, a
         home_won = home_score > away_score
         return "won" if (home_won if side == "home" else not home_won) else "lost"
 
+    if market_key == "btts":
+        both = home_score > 0 and away_score > 0
+        return "won" if (both if side == "yes" else not both) else "lost"
+
     if market_key == "spread":
         if line is None:
             raise ValueError("spread needs a line")
