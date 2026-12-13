@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertCircle, Check, Flame, Radio, Sparkles, TrendingUp, Zap } from 'lucide-react-native';
+import { AlertCircle, Check, Flame, Radio, Sparkles, TrendingUp, Zap } from '../../../components/icons/EdgeIcons';
 import { MatchCard } from '../../../components/ui/MatchCard';
 import { getBookColumns } from '../../../lib/books';
 import { getPrimaryOdds } from '../../../lib/homeSelectors';
@@ -124,7 +124,7 @@ export default function MatchesScreen() {
       {hasSampleData ? (
         <View style={styles.sampleBanner}>
           <View style={styles.sampleBannerLeft}>
-            <AlertCircle size={12} color={todayTheme.colors.sampleAmber} />
+            <AlertCircle size={12} color="#0B0D10" />
             <Text style={styles.sampleBannerTitle}>Sample data active</Text>
             <Text style={styles.sampleBannerSubtext}>· Example slate, not live odds</Text>
           </View>
@@ -144,7 +144,7 @@ export default function MatchesScreen() {
 
         <View style={styles.statusRight}>
           <View style={styles.edgeBadge}>
-            <Zap size={10} color={todayTheme.colors.primary} />
+            <Zap size={10} color="#0B0D10" />
             <Text style={styles.edgeBadgeText}>{edgeCount} +EV EDGES</Text>
           </View>
         </View>
@@ -242,13 +242,13 @@ export default function MatchesScreen() {
               <View style={styles.sharpAlertCard}>
                 <View style={styles.sharpAlertHeader}>
                   <View style={styles.sharpHeaderLeft}>
-                    <Sparkles size={13} color={todayTheme.colors.primary} />
+                    <Sparkles size={13} color="#0B0D10" />
                     <Text style={styles.sharpAlertTitle}>SHARP ACTION ALERT</Text>
                   </View>
                   <View style={styles.sharpHeaderRight}>
                     {sharpActionFixture.dataSource !== 'live' ? (
                       <View style={styles.sharpSampleBadge}>
-                        <AlertCircle size={9} color={todayTheme.colors.sampleAmber} />
+                        <AlertCircle size={9} color="#0B0D10" />
                         <Text style={styles.sharpSampleText}>SAMPLE MODEL EDGE</Text>
                       </View>
                     ) : null}
@@ -272,7 +272,7 @@ export default function MatchesScreen() {
                       </Text>
                       <View style={styles.sharpStatsRow}>
                         <View style={styles.sharpEdgeTag}>
-                          <Zap size={10} color={todayTheme.colors.primary} />
+                          <Zap size={10} color="#0B0D10" />
                           <Text style={styles.sharpEdgeTagText}>
                             +{sharpActionFixture.modelEdge.edgePct.toFixed(1)}% EDGE
                           </Text>
@@ -298,7 +298,7 @@ export default function MatchesScreen() {
                         </>
                       ) : (
                         <>
-                          <TrendingUp size={12} color={todayTheme.colors.primary} />
+                          <TrendingUp size={12} color="#0B0D10" />
                           <Text style={styles.sharpWatchlistBtnText}>WATCHLIST</Text>
                         </>
                       )}

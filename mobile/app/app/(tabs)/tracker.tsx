@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Flame, Layers, Trash2, X } from 'lucide-react-native';
+import { Flame, Layers, Trash2, X } from '../../../components/icons/EdgeIcons';
 import { AnalysisSetCard, DroppedByRules } from '../../../components/AnalysisSetCard';
 import { Button, Card, Text } from '../../../components/ui';
 import { getAnalysisSlate } from '../../../lib/analysisSets';
@@ -75,7 +75,7 @@ export default function TrackerScreen() {
       {activeTab === 'slip' ? (
         slipLegs.length === 0 ? (
           <Card style={styles.emptyCard}>
-            <Layers size={36} color={tokens.colors.borderStrong} />
+            <Layers size={36} color="#0B0D10" />
             <Text variant="title" tone="secondary" style={styles.emptyTitle}>
               Your Watchlist is Empty
             </Text>
@@ -173,7 +173,7 @@ export default function TrackerScreen() {
       {activeTab === 'anchor' ? (
         <View style={styles.anchorSection}>
           <View style={styles.anchorHeader}>
-            <Flame size={16} color={tokens.colors.primary} />
+            <Flame size={16} color="#0B0D10" />
             <Text variant="headlineSm">Today's analysis sets</Text>
           </View>
           {analysis?.core ? <AnalysisSetCard set={analysis.core} /> : (

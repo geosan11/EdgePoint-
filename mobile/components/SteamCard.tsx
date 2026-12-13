@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowDownRight, ArrowUpRight, Check, Plus, Zap } from 'lucide-react-native';
+import { ArrowDownRight, ArrowUpRight, Check, Plus, Zap } from './icons/EdgeIcons';
 import { LineMovement } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
 import { useTheme } from '../stores/useThemeStore';
@@ -52,7 +52,7 @@ export function SteamCard({ movement }: SteamCardProps) {
     <Card style={styles.card}>
       {/* Top Header */}
       <View style={styles.topHeader}>
-        <Badge label={alertBadgeText} tone={tone} icon={<Zap size={11} color={toneColor} />} size="sm" />
+        <Badge label={alertBadgeText} tone={tone} icon={<Zap size={11} color="#0B0D10" />} size="sm" />
         <Text variant="dataSm" tone="tertiary">
           {movement.created_at}
         </Text>
@@ -77,9 +77,9 @@ export function SteamCard({ movement }: SteamCardProps) {
               {movement.opening_line !== undefined ? movement.opening_line : movement.opening_odds.toFixed(2)}
             </Text>
             {isShortening ? (
-              <ArrowDownRight size={14} color={tokens.colors.primary} />
+              <ArrowDownRight size={14} color="#0B0D10" />
             ) : (
-              <ArrowUpRight size={14} color={tokens.colors.warning} />
+              <ArrowUpRight size={14} color="#0B0D10" />
             )}
             <Text variant="dataMd" tone="brand">
               {movement.current_line !== undefined ? movement.current_line : movement.current_odds.toFixed(2)}

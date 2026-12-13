@@ -13,7 +13,7 @@ import {
   Mail,
   X,
   Zap,
-} from 'lucide-react-native';
+} from './icons/EdgeIcons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../lib/auth';
 import { startTrial, TRIAL_ALREADY_USED } from '../lib/billing';
@@ -183,7 +183,7 @@ export function PaywallModal() {
                   },
                 ]}
               >
-                <Zap size={22} color={tokens.colors.primary} />
+                <Zap size={22} color="#0B0D10" />
               </View>
 
               <Text variant="headline" style={styles.headline}>
@@ -226,7 +226,7 @@ export function PaywallModal() {
                 <View key={idx} style={styles.benefitRow}>
                   <CheckCircle2
                     size={16}
-                    color={tokens.colors.primary}
+                    color="#0B0D10"
                     style={{ marginTop: 2 }}
                   />
                   <View style={{ flex: 1 }}>
@@ -331,7 +331,7 @@ export function PaywallModal() {
                     },
                   ]}
                 >
-                  <CreditCard size={15} color={tokens.colors.primary} />
+                  <CreditCard size={15} color="#0B0D10" />
                   {needsPaidConfirm ? (
                     <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>
                       You have already used your free trial, so there is no trial this time. Subscribing now charges ₦{selectedPrice.toLocaleString()} to your card today, then ₦{selectedPrice.toLocaleString()} per {selectedPeriodWord}. Cancel any time in More.
@@ -397,7 +397,7 @@ export function PaywallModal() {
                       { borderColor: tokens.colors.primary },
                     ]}
                   >
-                    <CheckCircle2 size={24} color={tokens.colors.primary} />
+                    <CheckCircle2 size={24} color="#0B0D10" />
                     <Text variant="title" tone="brand" style={{ marginTop: 6 }}>
                       You're on the early access list!
                     </Text>

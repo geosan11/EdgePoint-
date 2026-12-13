@@ -14,7 +14,7 @@ import {
   Users,
   X,
   Zap,
-} from 'lucide-react-native';
+} from '../../../components/icons/EdgeIcons';
 import { CreatePostModal } from '../../../components/CreatePostModal';
 import { Badge, Button, Card, Text } from '../../../components/ui';
 import { refreshProFromProfile, useAuth } from '../../../lib/auth';
@@ -177,8 +177,8 @@ export default function ProfileScreen() {
               onPress={() => router.push('/app/(tabs)/tracker')}
               activeOpacity={0.7}
             >
-              <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.primarySoft }]}>
-                <Layers size={18} color={tokens.colors.primary} />
+              <View style={[styles.quickLinkIcon, { backgroundColor: '#F0F2F5', borderWidth: 1, borderColor: '#E5E7EB' }]}>
+                <Layers size={18} color="#0B0D10" />
               </View>
               <View style={styles.quickLinkText}>
                 <Text variant="headlineSm" style={styles.quickLinkTitle}>Watchlist & Pick Log</Text>
@@ -199,8 +199,8 @@ export default function ProfileScreen() {
               onPress={() => router.push('/app/(tabs)/record')}
               activeOpacity={0.7}
             >
-              <View style={[styles.quickLinkIcon, { backgroundColor: tokens.colors.secondarySoft }]}>
-                <BarChart3 size={18} color={tokens.colors.secondary} />
+              <View style={[styles.quickLinkIcon, { backgroundColor: '#F0F2F5', borderWidth: 1, borderColor: '#E5E7EB' }]}>
+                <BarChart3 size={18} color="#0B0D10" />
               </View>
               <View style={styles.quickLinkText}>
                 <Text variant="headlineSm" style={styles.quickLinkTitle}>Track Record</Text>
@@ -214,8 +214,8 @@ export default function ProfileScreen() {
               onPress={() => router.push('/app/(tabs)/insights')}
               activeOpacity={0.7}
             >
-              <View style={[styles.quickLinkIcon, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
-                <Users size={18} color="#F59E0B" />
+              <View style={[styles.quickLinkIcon, { backgroundColor: '#F0F2F5', borderWidth: 1, borderColor: '#E5E7EB' }]}>
+                <Users size={18} color="#0B0D10" />
               </View>
               <View style={styles.quickLinkText}>
                 <Text variant="headlineSm" style={styles.quickLinkTitle}>Community Intel</Text>
@@ -235,7 +235,7 @@ export default function ProfileScreen() {
                 { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
               ]}
             >
-              <User size={24} color={tokens.colors.primary} />
+              <User size={24} color="#0B0D10" />
             </View>
             <View style={styles.userInfo}>
               <Text variant="headlineSm">Subscription</Text>
@@ -254,7 +254,7 @@ export default function ProfileScreen() {
               <Badge
                 label={effectiveStatus.toUpperCase()}
                 tone="warning"
-                icon={<Crown size={12} color={tokens.colors.tertiary} />}
+                icon={<Crown size={12} color="#0B0D10" />}
               />
             )}
           </View>
@@ -325,7 +325,7 @@ export default function ProfileScreen() {
                   { backgroundColor: tokens.colors.primarySoft, borderColor: tokens.colors.primary },
                 ]}
               >
-                <ShieldCheck size={16} color={tokens.colors.primary} />
+                <ShieldCheck size={16} color="#0B0D10" />
                 <Text variant="title" tone="brand" style={{ fontSize: 12 }}>
                   Pro analysis unlocked
                 </Text>
@@ -346,7 +346,7 @@ export default function ProfileScreen() {
         {/* Appearance */}
         <Card style={styles.card}>
           <View style={styles.sectionHeader}>
-            <Palette size={18} color={tokens.colors.primary} />
+            <Palette size={18} color="#0B0D10" />
             <Text variant="headlineSm">Appearance</Text>
           </View>
           <View style={styles.themeChoices}>
@@ -377,7 +377,7 @@ export default function ProfileScreen() {
         {/* Subscribed Analysts Management */}
         <Card style={styles.card}>
           <View style={styles.sectionHeader}>
-            <Users size={18} color={tokens.colors.primary} />
+            <Users size={18} color="#0B0D10" />
             <Text variant="headlineSm">Followed Analysts ({subscribedTipsters.length})</Text>
           </View>
 
@@ -441,7 +441,7 @@ export default function ProfileScreen() {
         {/* Community */}
         <Card style={styles.card}>
           <View style={styles.sectionHeader}>
-            <Crown size={18} color={tokens.colors.primary} />
+            <Crown size={18} color="#0B0D10" />
             <Text variant="headlineSm">Community</Text>
           </View>
 
@@ -449,7 +449,7 @@ export default function ProfileScreen() {
             label="+ Publish Pick to Community Feed"
             variant="ghost"
             fullWidth
-            icon={<PenSquare size={15} color={tokens.colors.primary} />}
+            icon={<PenSquare size={15} color="#0B0D10" />}
             onPress={() => setCreatePostVisible(true)}
             style={{ marginTop: 4 }}
           />

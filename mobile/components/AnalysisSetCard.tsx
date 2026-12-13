@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AlertTriangle, Ban, Layers, Lock, Sparkles, Zap } from 'lucide-react-native';
+import { AlertTriangle, Ban, Layers, Lock, Sparkles, Zap } from './icons/EdgeIcons';
 import { BADGE_LABELS, ESTIMATED_PRICE_NOTE } from '../lib/analysisSets';
 import { AnalysisLeg, AnalysisSet, DroppedPick } from '../lib/types';
 import { useBetStore } from '../stores/useBetStore';
@@ -42,7 +42,7 @@ function LegRow({ leg, index }: { leg: AnalysisLeg; index: number }) {
         <View style={styles.warnings}>
           {leg.warnings.map((w) => (
             <View key={w.code} style={styles.warningRow}>
-              <AlertTriangle size={12} color={tokens.colors.tertiary} style={{ marginTop: 2 }} />
+              <AlertTriangle size={12} color="#0B0D10" style={{ marginTop: 2 }} />
               <Text variant="bodySm" tone="secondary" style={{ flex: 1 }}>{w.message}</Text>
             </View>
           ))}
@@ -81,7 +81,7 @@ export function AnalysisSetCard({ set }: { set: AnalysisSet }) {
     <Card style={styles.card}>
       <View style={styles.topBanner}>
         <View style={styles.titleWrap}>
-          {isHighVariance ? <Zap size={16} color={tokens.colors.tertiary} /> : <Sparkles size={16} color={tokens.colors.primary} />}
+          {isHighVariance ? <Zap size={16} color="#0B0D10" /> : <Sparkles size={16} color="#0B0D10" />}
           <Text variant="title" numberOfLines={1} style={{ flex: 1 }}>{set.title}</Text>
         </View>
         <Badge label={set.leg_count + ' legs'} tone={isHighVariance ? 'warning' : 'info'} size="sm" />

@@ -12,7 +12,8 @@ try {
 const ENTITLEMENT_ID = 'edgepoint_pro';
 
 export async function initRevenueCat(userId?: string) {
-  if (!Purchases) return;
+  // RevenueCat has no web SDK here; web billing runs through Paystack.
+  if (!Purchases || Platform.OS === 'web') return;
 
   const apiKey =
     Platform.OS === 'ios'
@@ -30,7 +31,7 @@ export async function initRevenueCat(userId?: string) {
 }
 
 export async function checkProEntitlement(): Promise<boolean> {
-  if (!Purchases) return false;
+  if (!Purchases || Platform.OS === 'web') return false;
   try {
     const customerInfo = await Purchases.getCustomerInfo();
     return typeof customerInfo.entitlements.active[ENTITLEMENT_ID] !== 'undefined';

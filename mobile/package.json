@@ -14,9 +14,7 @@
     "test": "sucrase-node lib/__tests__/record.test.ts && sucrase-node lib/__tests__/oddsMatrix.test.ts && sucrase-node lib/__tests__/homeSelectors.test.ts && sucrase-node lib/__tests__/liveData.test.ts && sucrase-node lib/__tests__/billing.test.ts && sucrase-node lib/__tests__/billingHandlers.test.ts && sucrase-node lib/__tests__/dashboardMetrics.test.ts"
   },
   "dependencies": {
-    "@expo-google-fonts/chivo": "^0.2.3",
     "@expo-google-fonts/hanken-grotesk": "^0.4.3",
-    "@expo-google-fonts/inter": "^0.2.3",
     "@expo-google-fonts/jetbrains-mono": "^0.2.3",
     "@expo-google-fonts/space-grotesk": "^0.2.3",
     "@react-native-async-storage/async-storage": "~1.23.1",
@@ -35,7 +33,6 @@
     "expo-router": "~3.5.14",
     "expo-splash-screen": "~0.27.5",
     "expo-status-bar": "~1.12.1",
-    "lucide-react-native": "^0.363.0",
     "nativewind": "^4.2.7",
     "react": "18.2.0",
     "react-dom": "18.2.0",

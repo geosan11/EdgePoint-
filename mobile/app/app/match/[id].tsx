@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   Sparkles,
   TrendingUp,
-} from 'lucide-react-native';
+} from '../../../components/icons/EdgeIcons';
 import { OddsMatrix } from '../../../components/OddsMatrix';
 import {
   Badge,
@@ -192,12 +192,12 @@ export default function MatchDetailScreen() {
   if (!fixture) {
     return (
       <View className="flex-1 bg-[#F5F6F8] items-center justify-center p-6">
-        <Text className="text-lg font-bold text-[#111315] mb-2">Match Not Found</Text>
-        <Text className="text-sm text-[#6B7280] text-center mb-6">
+        <Text className="font-display text-lg font-bold text-[#0B0D10] mb-2">Match Not Found</Text>
+        <Text className="font-sans text-sm text-[#4B5260] text-center mb-6">
           The requested fixture could not be located in today's active slate.
         </Text>
         <Button variant="default" onPress={() => router.back()}>
-          <Text className="text-white font-semibold">Go Back</Text>
+          <Text className="font-sans text-white font-semibold">Go Back</Text>
         </Button>
       </View>
     );
@@ -222,17 +222,17 @@ export default function MatchDetailScreen() {
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
-            <ArrowLeft size={16} color="#111315" />
-            <Text className="text-xs font-semibold text-[#111315] ml-1.5">Back</Text>
+            <ArrowLeft size={16} color="#0B0D10" />
+            <Text className="font-sans text-xs font-semibold text-[#0B0D10] ml-1.5">Back</Text>
           </TouchableOpacity>
 
           <View className="flex-row items-center gap-2">
             <Badge variant="outline" className="border-[#ECEEF1] bg-white px-2.5 py-1">
-              <Text className="text-xs font-bold text-[#475569]">{fixture.league}</Text>
+              <Text className="font-sans text-xs font-bold text-[#4B5260]">{fixture.league}</Text>
             </Badge>
             {isSample && (
               <Badge variant="amber" className="px-2.5 py-1">
-                <Text className="text-xs font-semibold text-amber-800">Sample Data</Text>
+                <Text className="font-sans text-xs font-semibold text-amber-800">Sample Data</Text>
               </Badge>
             )}
           </View>
@@ -246,18 +246,18 @@ export default function MatchDetailScreen() {
               {isLive ? (
                 <View className="flex-row items-center bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full">
                   <View className="w-2 h-2 rounded-full bg-[#0284C7] mr-1.5" />
-                  <Text className="text-xs font-bold text-[#0284C7]">LIVE {fixture.gameClock}</Text>
+                  <Text className="font-sans text-xs font-bold text-[#0284C7]">LIVE {fixture.gameClock}</Text>
                 </View>
               ) : (
                 <View className="flex-row items-center">
-                  <Clock size={13} color="#6B7280" />
-                  <Text className="text-xs font-medium text-[#6B7280] ml-1.5">{formatKickoffWAT(fixture.commenceTime)}</Text>
+                  <Clock size={13} color="#0B0D10" />
+                  <Text className="font-sans text-xs font-medium text-[#4B5260] ml-1.5">{formatKickoffWAT(fixture.commenceTime)}</Text>
                 </View>
               )}
             </View>
 
             {fixture.stadium && (
-              <Text className="text-xs text-[#94A3B8]" numberOfLines={1}>
+              <Text className="font-sans text-xs text-[#717886]" numberOfLines={1}>
                 {fixture.stadium}
               </Text>
             )}
@@ -282,7 +282,7 @@ export default function MatchDetailScreen() {
                   style={{
                     color: awayCrest.textColor,
                     fontSize: awayCrest.initials.length > 2 ? 12 : 14,
-                    fontWeight: '800',
+                    fontWeight: '700',
                     textAlign: 'center',
                     letterSpacing: -0.2,
                   }}
@@ -290,18 +290,18 @@ export default function MatchDetailScreen() {
                   {awayCrest.initials}
                 </Text>
               </View>
-              <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={2}>
+              <Text className="font-sans text-xs font-bold text-[#0B0D10] text-center" numberOfLines={2}>
                 {fixture.awayTeam}
               </Text>
               {isLive && fixture.awayScore !== undefined && (
-                <Text className="text-2xl font-black text-[#111315] mt-1">{fixture.awayScore}</Text>
+                <Text className="font-mono text-2xl font-bold text-[#0B0D10] mt-1">{fixture.awayScore}</Text>
               )}
             </View>
 
             {/* Score / VS Center */}
             <View className="px-4 items-center">
               <View className="bg-[#F1F5F9] px-2.5 py-1 rounded-full">
-                <Text className="text-xs font-extrabold text-[#6B7280]">
+                <Text className="font-sans text-xs font-bold text-[#4B5260]">
                   {isLive ? 'LIVE' : 'VS'}
                 </Text>
               </View>
@@ -324,7 +324,7 @@ export default function MatchDetailScreen() {
                   style={{
                     color: homeCrest.textColor,
                     fontSize: homeCrest.initials.length > 2 ? 12 : 14,
-                    fontWeight: '800',
+                    fontWeight: '700',
                     textAlign: 'center',
                     letterSpacing: -0.2,
                   }}
@@ -332,11 +332,11 @@ export default function MatchDetailScreen() {
                   {homeCrest.initials}
                 </Text>
               </View>
-              <Text className="text-xs font-bold text-[#111315] text-center" numberOfLines={2}>
+              <Text className="font-sans text-xs font-bold text-[#0B0D10] text-center" numberOfLines={2}>
                 {fixture.homeTeam}
               </Text>
               {isLive && fixture.homeScore !== undefined && (
-                <Text className="text-2xl font-black text-[#111315] mt-1">{fixture.homeScore}</Text>
+                <Text className="font-mono text-2xl font-bold text-[#0B0D10] mt-1">{fixture.homeScore}</Text>
               )}
             </View>
           </View>
@@ -347,13 +347,13 @@ export default function MatchDetailScreen() {
           <View className="flex-row flex-wrap items-center justify-between mb-3 gap-2">
             <View className="flex-row items-center">
               <View className="h-6 w-6 rounded-md bg-[#3A8E8C]/10 items-center justify-center mr-2">
-                <Sparkles size={14} color="#3A8E8C" />
+                <Sparkles size={14} color="#0B0D10" />
               </View>
-              <Text className="text-sm font-bold text-[#111315]">Model valuation</Text>
+              <Text className="font-sans text-sm font-bold text-[#0B0D10]">Model valuation</Text>
             </View>
 
             <Badge variant="green" className="px-2 py-0.5">
-              <Text className="text-xs font-bold text-teal-800">+{edgePct.toFixed(1)}% {marketLabel} Edge</Text>
+              <Text className="font-mono text-xs font-bold text-teal-800">+{edgePct.toFixed(1)}% {marketLabel} Edge</Text>
             </Badge>
           </View>
 
@@ -361,15 +361,15 @@ export default function MatchDetailScreen() {
           <View className="flex-row items-center justify-between bg-[#F5F6F8] rounded-xl p-3 border border-[#ECEEF1] mb-4">
             {/* Edge Rating / Score */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#6B7280] uppercase text-center mb-1">
+              <Text className="font-sans text-xs font-bold text-[#4B5260] uppercase text-center mb-1 tracking-[0.07em]">
                 {marketLabel}
               </Text>
               {hasValidEdgeScore ? (
                 <View className="h-11 w-11 rounded-full border-2 border-[#3A8E8C] items-center justify-center bg-white shadow-xs">
-                  <Text className="text-sm font-black text-[#3A8E8C]">{Math.round(edgeScore)}</Text>
+                  <Text className="font-mono text-sm font-bold text-[#3A8E8C]">{Math.round(edgeScore)}</Text>
                 </View>
               ) : (
-                <Text className="text-base font-extrabold text-[#3A8E8C]">+{edgePct.toFixed(1)}%</Text>
+                <Text className="font-mono text-base font-bold text-[#3A8E8C]">+{edgePct.toFixed(1)}%</Text>
               )}
             </View>
 
@@ -377,10 +377,10 @@ export default function MatchDetailScreen() {
 
             {/* Win Probability */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-1">
+              <Text className="font-sans text-xs font-bold text-[#4B5260] uppercase tracking-[0.07em] mb-1">
                 Win Prob
               </Text>
-              <Text className="text-base font-black text-[#111315]">
+              <Text className="font-mono text-base font-bold text-[#0B0D10]">
                 {probability > 0 ? `${Math.round(probability * 100)}%` : '—'}
               </Text>
             </View>
@@ -389,10 +389,10 @@ export default function MatchDetailScreen() {
 
             {/* Primary book line */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#6B7280] uppercase text-center mb-1">
+              <Text className="font-sans text-xs font-bold text-[#4B5260] uppercase text-center mb-1 tracking-[0.07em]">
                 {primaryLabel}
               </Text>
-              <Text className="text-base font-black text-[#111315]">
+              <Text className="font-mono text-base font-bold text-[#0B0D10]">
                 {sportyOdds ? sportyOdds.toFixed(2) : '—'}
               </Text>
             </View>
@@ -401,10 +401,10 @@ export default function MatchDetailScreen() {
 
             {/* Fair Odds */}
             <View className="items-center flex-1">
-              <Text className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-1">
+              <Text className="font-sans text-xs font-bold text-[#4B5260] uppercase tracking-[0.07em] mb-1">
                 Fair Odds
               </Text>
-              <Text className="text-base font-black text-[#0284C7]">
+              <Text className="font-mono text-base font-bold text-[#0284C7]">
                 {fairOddsVal > 0 ? fairOddsVal.toFixed(2) : '—'}
               </Text>
             </View>
@@ -413,11 +413,11 @@ export default function MatchDetailScreen() {
           {/* Model Pick Highlight */}
           <View className="bg-teal-50/60 border border-teal-200/80 rounded-xl p-3 mb-3">
             <View className="flex-row items-center justify-between mb-1">
-              <Text className="text-xs font-bold text-teal-900">Recommended Model Pick</Text>
-              <Text className="text-xs font-semibold text-teal-700">{primaryLabel}</Text>
+              <Text className="font-sans text-xs font-bold text-teal-900">Recommended Model Pick</Text>
+              <Text className="font-sans text-xs font-semibold text-teal-700">{primaryLabel}</Text>
             </View>
-            <Text className="text-sm font-extrabold text-[#111315] mb-1">{pickName}</Text>
-            <Text className="text-xs text-[#475569] leading-relaxed">{keyInsight}</Text>
+            <Text className="font-sans text-sm font-bold text-[#0B0D10] mb-1">{pickName}</Text>
+            <Text className="font-sans text-xs text-[#4B5260] leading-relaxed">{keyInsight}</Text>
           </View>
 
           {/* Add to Watchlist CTA */}
@@ -429,13 +429,13 @@ export default function MatchDetailScreen() {
             <View className="flex-row items-center justify-center">
               {legInSlip ? (
                 <>
-                  <Check size={16} color="#3A8E8C" className="mr-2" />
-                  <Text className="text-xs font-bold text-[#3A8E8C]">Added to Watchlist</Text>
+                  <Check size={16} color="#0B0D10" style={{ marginRight: 8 }} />
+                  <Text className="font-sans text-xs font-bold text-[#3A8E8C]">Added to Watchlist</Text>
                 </>
               ) : (
                 <>
-                  <Bookmark size={16} color="#FFFFFF" className="mr-2" />
-                  <Text className="text-xs font-bold text-white">Add Pick to Watchlist</Text>
+                  <Bookmark size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
+                  <Text className="font-sans text-xs font-bold text-white">Add Pick to Watchlist</Text>
                 </>
               )}
             </View>
@@ -446,13 +446,13 @@ export default function MatchDetailScreen() {
         <View className="mb-6">
           <View className="flex-row items-center justify-between mb-2.5 px-1">
             <View>
-              <Text className="text-base font-extrabold text-[#111315]">Cross-Book Odds Matrix</Text>
-              <Text className="text-xs text-[#6B7280]">
+              <Text className="font-display text-base font-bold text-[#0B0D10]">Cross-Book Odds Matrix</Text>
+              <Text className="font-sans text-xs text-[#4B5260]">
                 {isSample ? 'Sample SportyBet lines vs benchmark sportsbooks' : 'Live prices at the consensus line, Pinnacle as the sharp benchmark'}
               </Text>
             </View>
             <Badge variant="outline" className="border-[#ECEEF1] bg-white px-2 py-0.5">
-              <Text className="text-xs font-bold text-[#475569]">Multi-Book</Text>
+              <Text className="font-sans text-xs font-bold text-[#4B5260]">Multi-Book</Text>
             </Badge>
           </View>
 
@@ -464,10 +464,10 @@ export default function MatchDetailScreen() {
 
         {/* Disclaimer Footer */}
         <View className="items-center py-4">
-          <Text className="text-xs text-[#94A3B8] text-center">
+          <Text className="font-sans text-xs text-[#717886] text-center">
             Analysis, not betting advice. Edges can lose.
           </Text>
-          <Text className="text-xs text-[#CBD5E1] text-center mt-1">
+          <Text className="font-sans text-xs text-[#CBD5E1] text-center mt-1">
             EdgePoint+ Quantitative Research Engine • Lagos WAT
           </Text>
         </View>

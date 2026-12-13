@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
-import { Calculator, Check, Info, RefreshCw, Zap } from 'lucide-react-native';
+import { Calculator, Check, Info, RefreshCw, Zap } from './icons/EdgeIcons';
 import { useTheme } from '../stores/useThemeStore';
 import { Badge, Button, Card, MetricTile, Text } from './ui';
 
@@ -75,7 +75,7 @@ export function DevigCalculator() {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.titleWrap}>
-          <Calculator size={18} color={tokens.colors.primary} />
+          <Calculator size={18} color="#0B0D10" />
           <Text variant="headlineSm">Devig & Fair Line Calculator</Text>
         </View>
         <Badge
