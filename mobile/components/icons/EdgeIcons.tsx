@@ -90,6 +90,13 @@ export const AmericanFootball = make('AmericanFootball', [
   'M10 12l2 2',
   'M12 10l2 2',
 ]);
+export const Tennis = make('Tennis', [
+  'M10 3.5l5 1.5 2 4.5-2 4.5-5 1.5-4-3.5v-5z',
+  'M9.5 9l3.5 3.5',
+  'M13 8l-4 4',
+  'M13.5 14.2L18 19.5',
+  'M16.8 18.4l2.2-1.9',
+]);
 export const AllSlates = make('AllSlates', ['M4 8h16v12H4z', 'M6.5 5h11', 'M9 2.5h6', 'M4 14h16']);
 
 /* ---------------- Navigation ---------------- */

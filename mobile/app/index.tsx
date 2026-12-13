@@ -17,6 +17,8 @@ import {
   Basketball,
   Clock,
   Football,
+  Tennis,
+  AmericanFootball,
   LayoutDashboard,
   OddsMatrix,
   Layers3,
@@ -88,6 +90,13 @@ const BALLS_MOBILE: BallSpec[] = [
   { src: '/balls/ball-soccer.png', size: 48, rot: '12deg', pos: { bottom: 58, left: -22 } },
   { src: '/balls/ball-americanfootball.png', size: 62, rot: '-8deg', pos: { top: 70, right: -26 } },
   { src: '/balls/ball-tennis.png', size: 40, rot: '20deg', pos: { bottom: 28, right: -16 } },
+];
+
+const PLAYERS: { src: string; icon: EdgeIconComponent; sport: string; tags: string; alt: string }[] = [
+  { src: '/players/player-basketball.jpg', icon: Basketball, sport: 'Basketball', tags: 'NBA · NCAAB · CBA', alt: 'Basketball player dribbling in a plain navy kit' },
+  { src: '/players/player-soccer.jpg', icon: Football, sport: 'Football', tags: 'EPL · UCL · LA LIGA', alt: 'Football player striking the ball in a plain white kit' },
+  { src: '/players/player-americanfootball.jpg', icon: AmericanFootball, sport: 'American football', tags: 'NFL · NCAAF', alt: 'Quarterback about to throw in a plain green kit' },
+  { src: '/players/player-tennis.jpg', icon: Tennis, sport: 'Tennis', tags: 'ATP · WTA', alt: 'Tennis player hitting a forehand in plain white' },
 ];
 
 const SPECS: { icon: EdgeIconComponent; label: string }[] = [
@@ -266,18 +275,7 @@ export default function LandingPage() {
             })}
           </View>
 
-          <View style={[styles.coverageRow, !isTablet && { alignItems: 'flex-start', flexDirection: 'column' }]}>
-            <View style={styles.coverageList}>
-              <Text style={micro}>Coverage</Text>
-              <View style={styles.coverageItem}>
-                <Basketball size={16} color="#0B0D10" />
-                <Text style={styles.coverageText}>Basketball</Text>
-              </View>
-              <View style={styles.coverageItem}>
-                <Football size={16} color="#0B0D10" />
-                <Text style={styles.coverageText}>Football</Text>
-              </View>
-            </View>
+          <View style={styles.coverageRow}>
             <View style={styles.midCtaRow}>
               <TouchableOpacity style={styles.outlineCta} onPress={() => router.push('/app/(tabs)/matches')} activeOpacity={0.8}>
                 <Text style={styles.outlineCtaText}>Compare odds now</Text>
@@ -291,11 +289,45 @@ export default function LandingPage() {
         </View>
       </View>
 
+      {/* Multi-sport coverage */}
+      <View style={styles.playersSection}>
+        <View style={styles.container}>
+          <View style={[styles.sectionIntro, isDesktop && { maxWidth: 900 }]}>
+            <Text style={micro}>02 / Coverage</Text>
+            <Text style={[styles.sectionTitle, isDesktop && { fontSize: 36, lineHeight: 40, letterSpacing: -1.2 }]}>
+              Built for every slate.
+            </Text>
+            <Text style={styles.sectionSub}>One board across the leagues you follow, with the same odds comparison on every game.</Text>
+          </View>
+          <View style={[styles.playersGrid, { gap: isDesktop ? 20 : 12 }]}>
+            {PLAYERS.map((pl) => {
+              const Icon = pl.icon;
+              return (
+                <View key={pl.sport} style={[styles.playerCard, { width: isDesktop ? '23.5%' : '48%' }]}>
+                  <View style={styles.playerPhotoWrap}>
+                    {Platform.OS === 'web' ? (
+                      <Image source={{ uri: pl.src }} style={styles.playerPhoto} resizeMode="cover" accessibilityLabel={pl.alt} />
+                    ) : null}
+                  </View>
+                  <View style={[styles.playerMeta, !isDesktop && { padding: 12 }]}>
+                    <View style={[styles.playerTitleRow, !isDesktop && { flexDirection: 'column', alignItems: 'flex-start', gap: 6 }]}>
+                      <Icon size={16} color={INK} />
+                      <Text style={[styles.playerTitle, !isDesktop && { fontSize: 15, lineHeight: 20 }]} numberOfLines={1}>{pl.sport}</Text>
+                    </View>
+                    <Text style={[styles.playerTags, !isDesktop && { fontSize: 12, letterSpacing: 0 }]} numberOfLines={1}>{pl.tags}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+
       {/* Inside the app */}
       <View style={styles.gallerySection}>
         <View style={styles.container}>
           <View style={[styles.sectionIntro, isDesktop && { maxWidth: 900 }]}>
-            <Text style={micro}>02 / Inside the app</Text>
+            <Text style={micro}>03 / Inside the app</Text>
             <Text style={[styles.sectionTitle, isDesktop && { fontSize: 36, lineHeight: 40, letterSpacing: -1.2 }]}>
               Built for mobile speed, readable on desktop.
             </Text>
@@ -413,6 +445,15 @@ const styles = StyleSheet.create({
   moduleTitle: { fontFamily: F.heading, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: INK },
   moduleCopy: { fontFamily: F.bodyRegular, fontWeight: '400', fontSize: 14, lineHeight: 20, color: INK_2 },
 
+  playersSection: { paddingTop: 8, paddingBottom: 56 },
+  playersGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  playerCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 18, overflow: 'hidden', marginBottom: 0 },
+  playerPhotoWrap: { width: '100%', aspectRatio: 0.75, backgroundColor: '#ECEEF2' },
+  playerPhoto: { width: '100%', height: '100%' },
+  playerMeta: { padding: 14, gap: 6, borderTopWidth: 1, borderTopColor: LINE },
+  playerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  playerTitle: { fontFamily: F.heading, fontWeight: '700', fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: INK, flexShrink: 1 },
+  playerTags: { fontFamily: F.monoMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0.3, color: INK_3, ...tab },
   coverageRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 24 },
   coverageList: { flexDirection: 'row', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
   coverageItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
