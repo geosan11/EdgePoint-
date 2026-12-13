@@ -75,6 +75,21 @@ const FEATURES: { icon: EdgeIconComponent; title: string; copy: string }[] = [
   },
 ];
 
+type BallSpec = { src: string; size: number; rot: string; pos: Record<string, number> };
+/* Four transparent studio renders tucked around the hero phone. Decorative only. */
+const BALLS_DESKTOP: BallSpec[] = [
+  { src: '/balls/ball-basketball.png', size: 92, rot: '-14deg', pos: { top: 40, left: -80 } },
+  { src: '/balls/ball-soccer.png', size: 76, rot: '12deg', pos: { bottom: 70, left: -68 } },
+  { src: '/balls/ball-americanfootball.png', size: 96, rot: '-8deg', pos: { top: 96, right: -88 } },
+  { src: '/balls/ball-tennis.png', size: 58, rot: '20deg', pos: { bottom: 40, right: -48 } },
+];
+const BALLS_MOBILE: BallSpec[] = [
+  { src: '/balls/ball-basketball.png', size: 58, rot: '-14deg', pos: { top: 28, left: -22 } },
+  { src: '/balls/ball-soccer.png', size: 48, rot: '12deg', pos: { bottom: 58, left: -22 } },
+  { src: '/balls/ball-americanfootball.png', size: 62, rot: '-8deg', pos: { top: 70, right: -26 } },
+  { src: '/balls/ball-tennis.png', size: 40, rot: '20deg', pos: { bottom: 28, right: -16 } },
+];
+
 const SPECS: { icon: EdgeIconComponent; label: string }[] = [
   { icon: OddsMatrix, label: 'ML · Spread · Totals' },
   { icon: Sparkles, label: 'No-vig fair price' },
@@ -93,6 +108,7 @@ export default function LandingPage() {
   const isDesktop = width >= 960;
   const isTablet = width >= 640;
   const cols = isDesktop ? 3 : isTablet ? 2 : 1;
+  const balls = isTablet ? BALLS_DESKTOP : BALLS_MOBILE;
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
@@ -172,6 +188,28 @@ export default function LandingPage() {
           </View>
 
           <View style={styles.heroPhoneCol}>
+            {Platform.OS === 'web'
+              ? balls.map((b) =>
+                  React.createElement('img', {
+                    key: b.src,
+                    src: b.src,
+                    alt: '',
+                    'aria-hidden': true,
+                    draggable: false,
+                    style: {
+                      position: 'absolute',
+                      width: b.size,
+                      height: 'auto',
+                      zIndex: 3,
+                      pointerEvents: 'none',
+                      userSelect: 'none',
+                      transform: 'rotate(' + b.rot + ')',
+                      filter: 'drop-shadow(0 10px 12px rgba(11,13,16,0.20))',
+                      ...b.pos,
+                    },
+                  }),
+                )
+              : null}
             <View style={styles.phoneFrame}>
               <View style={styles.phoneNotch} />
               {Platform.OS === 'web' ? (
@@ -344,7 +382,7 @@ const styles = StyleSheet.create({
   trustNoteRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   trustText: { flex: 1, fontFamily: F.bodyRegular, fontWeight: '400', fontSize: 13, lineHeight: 18, color: INK_2 },
 
-  heroPhoneCol: { alignItems: 'center', justifyContent: 'center' },
+  heroPhoneCol: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
   phoneFrame: {
     width: 280,
     height: 572,

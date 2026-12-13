@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edgepoint-shell-v2';
+const CACHE_NAME = 'edgepoint-shell-v3';
 const STATIC_ASSETS = [
   '/',
   '/app',
